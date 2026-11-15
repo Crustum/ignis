@@ -9,7 +9,6 @@ use Crustum\Ignis\Mcp\Methods\CallToolWithExecutor;
 use Crustum\Ignis\Mcp\Prompts\CakePhpCodeSimplifier\CakePhpCodeSimplifier;
 use Crustum\Ignis\Mcp\Prompts\UpgradeCakePhp5\UpgradeCakePhp5;
 use Crustum\Ignis\Mcp\Resources\ApplicationInfo as ApplicationInfoResource;
-use Crustum\Ignis\Mcp\Tools\ApplicationInfo;
 use Crustum\Ignis\Mcp\Tools\BrowserLogs;
 use Crustum\Ignis\Mcp\Tools\CurrentTime;
 use Crustum\Ignis\Mcp\Tools\DatabaseConnections;
@@ -56,7 +55,6 @@ class Ignis extends Server
     protected function boot(): void
     {
         $this->tools = $this->filterPrimitives([
-            ApplicationInfo::class,
             BrowserLogs::class,
             CurrentTime::class,
             DatabaseConnections::class,

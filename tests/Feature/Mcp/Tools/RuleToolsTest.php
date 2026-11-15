@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Cake\Core\Configure;
 use Crustum\Ignis\Mcp\Tools\RecordRule;
+use Crustum\Ignis\Rules\RuleFrontmatter;
 use Crustum\Mcp\Request;
 
 beforeEach(function (): void {
@@ -63,31 +64,49 @@ it('groups a second rule for the same glob into the same file', function (): voi
         ->toContain('## Form Requests over inline validation');
 });
 
-it('merges a new glob into an existing area file without losing entries', function (): void {
+it('keeps rules for different globs in the same area in separate files', function (string $first, string $second, string $secondFile): void {
     $tool = new RecordRule($this->repository);
 
-    $tool->handle(new Request([
-        'glob' => 'app/Models/**',
-        'title' => 'First model note',
-        'note' => 'Keep models thin.',
-    ]));
+    $tool->handle(new Request(['glob' => $first, 'title' => 'First rule', 'note' => 'First only.']));
 
-    $tool->handle(new Request([
-        'glob' => 'app/Models/*.php',
-        'title' => 'Second model note',
-        'note' => 'Watch the users table.',
-    ]));
+    $response = $tool->handle(new Request(['glob' => $second, 'title' => 'Second rule', 'note' => 'Second only.']));
 
-    expect(featureRuleFiles($this->rulesDir))->toHaveCount(1);
+    expect($response)->isToolResult()->toolHasNoError()->toolTextContains($secondFile);
+    expect(featureRuleFiles($this->rulesDir))->toHaveCount(2);
 
-    $contents = file_get_contents($this->rulesDir . '/models.md');
-    expect($contents)
-        ->toContain('app/Models/**')
-        ->toContain('app/Models/*.php')
-        ->toContain('## First model note')
-        ->toContain('Keep models thin.')
-        ->toContain('## Second model note')
-        ->toContain('Watch the users table.');
+    $models = file_get_contents($this->rulesDir . '/models.md');
+    expect(RuleFrontmatter::parse($models)['paths'])->toBe([$first]);
+    expect($models)->toContain('## First rule')->not->toContain('## Second rule');
+
+    $other = file_get_contents($this->rulesDir . '/' . $secondFile);
+    expect(RuleFrontmatter::parse($other)['paths'])->toBe([$second]);
+    expect($other)->toContain('## Second rule')->not->toContain('## First rule');
+})->with([
+    'narrow after broad' => ['app/Models/**', 'app/Models/User.php', 'models-user-php.md'],
+    'broad after narrow' => ['app/Models/User.php', 'app/Models/**', 'app-models.md'],
+    'wildcard after broad' => ['app/Models/**', 'app/Models/*.php', 'models-php.md'],
+]);
+
+it('does not append a new rule to a legacy file with multiple globs', function (): void {
+    ensureDirectoryExists($this->rulesDir);
+
+    $legacyFile = $this->rulesDir . '/models.md';
+    $legacyContents = "---\npaths:\n  - app/Models/**\n  - app/Models/User.php\n---\n\n# Models\n\n## Existing rule\nKeep models thin.\n";
+    file_put_contents($legacyFile, $legacyContents);
+
+    $first = $this->repository->write('app/Models/User.php', 'User rule', 'Only for users.');
+    $second = $this->repository->write('app/Models/User.php', 'Another user rule', 'Also only for users.');
+
+    expect($first)->toBe($this->rulesDir . DIRECTORY_SEPARATOR . 'models-user-php.md');
+    expect($second)->toBe($first);
+    expect(featureRuleFiles($this->rulesDir))->toHaveCount(2);
+    expect(file_get_contents($legacyFile))->toBe($legacyContents);
+
+    $dedicated = file_get_contents($first);
+    expect(RuleFrontmatter::parse($dedicated)['paths'])->toBe(['app/Models/User.php']);
+    expect($dedicated)
+        ->toContain('## User rule', '## Another user rule')
+        ->not->toContain('## Existing rule');
 });
 
 it('routes different globs to their own area files', function (): void {
@@ -188,6 +207,19 @@ it('regenerates index.md mapping globs to rule files on every write', function (
         ->toContain('.ai/rules/controllers.md')
         ->toContain('app/Models/*.php')
         ->toContain('.ai/rules/models.md');
+});
+
+it('instructs agents to read every rule file matching a path', function (): void {
+    $this->repository->write('app/Models/**', 'Model rule', 'Every model.');
+    $this->repository->write('app/Models/User.php', 'User rule', 'Only users.');
+
+    $index = file_get_contents($this->rulesDir . '/index.md');
+
+    expect($index)
+        ->toContain("check every row for a glob matching the file's path and read every matching rule file")
+        ->toContain('A file may match multiple rows.')
+        ->toContain('| app/Models/** | .ai/rules/models.md |')
+        ->toContain('| app/Models/User.php | .ai/rules/models-user-php.md |');
 });
 
 it('excludes a rule file with no paths frontmatter from the index', function (): void {

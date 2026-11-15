@@ -34,6 +34,21 @@ it('parses valid repository input', function (string $input, string $owner, stri
     'repository named blob' => ['https://github.com/owner/blob/blob/main/skills/my-skill', 'owner', 'blob', 'skills/my-skill'],
 ]);
 
+it('decodes URL paths without treating literal paths as URLs', function (string $input, string $path): void {
+    expect(GitHubRepository::fromInput($input)->path)->toBe($path);
+})->with([
+    'tree URL with spaces' => ['https://github.com/owner/repo/tree/main/Agent%20Skills/my-skill', 'Agent Skills/my-skill'],
+    'blob URL with a hash' => ['https://github.com/owner/repo/blob/main/skills/c%23/SKILL.md', 'skills/c#'],
+    'URL with a literal percent escape' => ['https://github.com/owner/repo/tree/main/skills/notes%2520draft', 'skills/notes%20draft'],
+    'plain URL with spaces' => ['https://github.com/owner/repo/Agent%20Skills', 'Agent Skills'],
+    'URL with a plus sign' => ['https://github.com/owner/repo/tree/main/skills/c++', 'skills/c++'],
+    'literal path with a percent escape' => ['owner/repo/skills/notes%20draft', 'skills/notes%20draft'],
+]);
+
+it('decodes the branch from a GitHub URL', function (): void {
+    expect(GitHubRepository::fromInput('https://github.com/owner/repo/tree/c%23/skills')->branch)->toBe('c#');
+});
+
 it('throws for invalid input', function (string $input, string $message): void {
     expect(fn (): GitHubRepository => GitHubRepository::fromInput($input))
         ->toThrow(InvalidArgumentException::class, $message);

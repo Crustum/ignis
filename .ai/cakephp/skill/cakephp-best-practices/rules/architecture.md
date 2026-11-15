@@ -1,8 +1,8 @@
-# Architecture Best Practices
+# Architecture best practices
 
 Book: [Application](https://book.cakephp.org/5/en/development/application.html) · [Dependency Injection](https://book.cakephp.org/5/en/development/dependency-injection.html) · [Plugins](https://book.cakephp.org/5/en/plugins.html) · [Structure & Conventions](https://book.cakephp.org/5/en/intro/conventions.html)
 
-## Keep Controllers Thin; Put Domain Work in Services or Tables
+## Keep controllers thin; put domain work in services or tables
 
 Controllers should accept the request, call a Table/service, `set()` view vars, and return a response/redirect. Extract a discrete business operation into an action or service class when doing so makes the operation easier to reuse or test — not to satisfy an arbitrary line limit. An action class has no special meaning to the framework; follow the project's naming and invocation conventions.
 
@@ -16,7 +16,7 @@ public function checkout(PaymentService $payments): void
 }
 ```
 
-## Use Constructor / Action Injection
+## Use constructor / action injection
 
 Register services in `Application::services()` (or a service provider) and type-hint them. Prefer constructor injection for dependencies needed throughout an object's lifetime; action/method injection fits dependencies needed by one action. Avoid locator/service-locator style lookups inside domain classes when DI already covers the type.
 
@@ -50,7 +50,7 @@ public function ssoCallback(UsersService $users): void
 
 For Tables as constructor dependencies, the DI book documents delegating `TableContainer` — use it when the application already injects Tables that way.
 
-## Depend on Boundaries You Can Swap
+## Depend on boundaries you can swap
 
 At payment, mail, or external API edges, prefer interfaces (or narrow service classes) when testability or interchangeable implementations justify the abstraction, so tests can substitute fakes. Bind implementations in `services()`.
 
@@ -59,7 +59,7 @@ $container->add(EmailService::class)
     ->addArgument(Mailer::class);
 ```
 
-## Structure Plugins the Cake Way
+## Structure plugins the Cake way
 
 Plugins own a namespace, `*Plugin` class, and optional routes/bootstrap/middleware hooks. Load via `Application::bootstrap()` with `addPlugin()` / `addOptionalPlugin()`.
 
@@ -75,7 +75,7 @@ public function bootstrap(): void
 
 Bake new plugins with `bin/cake bake plugin ContactManager` when starting from scratch. Reference plugin classes with `PluginName.Alias` (behaviors, helpers, etc.).
 
-## Respect Layer Boundaries
+## Respect layer boundaries
 
 | Layer | Responsibility |
 |-------|----------------|
@@ -87,7 +87,7 @@ Bake new plugins with `bin/cake bake plugin ContactManager` when starting from s
 
 Do not query the ORM from templates for primary page data. Do not put HTML generation in Tables.
 
-## Order Lists Explicitly
+## Order lists explicitly
 
 Databases do not guarantee order without `ORDER BY`. Choose an order that matches the feature, and add a unique tie-breaker when stable pagination matters. Paginated indexes should set `order` in `$paginate` or on the query.
 
@@ -97,7 +97,7 @@ protected array $paginate = [
 ];
 ```
 
-## Prefer Framework Locks / Transactions Over Ad Hoc Races
+## Prefer framework locks / transactions over ad hoc races
 
 Use connection `transactional()` ([Database Basics](https://book.cakephp.org/5/en/orm/database-basics.html)) and documented locking/`epilog('FOR UPDATE')` patterns from the Query Builder when concurrent updates matter. Do not invent helpers that are not in the book.
 
@@ -109,12 +109,12 @@ $connection->transactional(function () use ($order) {
 });
 ```
 
-## Stay Inside the Application Skeleton Layout
+## Stay inside the application skeleton layout
 
 Place code under the conventional `src/` folders (`Controller`, `Model`, `Mailer`, `Command`, `View`, …). Do not invent parallel top-level trees without an existing project precedent.
 
 Wire HTTP cross-cutting concerns as middleware in `Application::middleware()` (CSRF, HTTPS enforcer, routing middleware) rather than duplicating checks in every controller action.
 
-## Compose the App Through `Application`
+## Compose the app through `Application`
 
 Bootstrap, routes, middleware, and `services()` live on the Application class (and plugins). Prefer those hooks over random `require` side effects in config files when adding new infrastructure.

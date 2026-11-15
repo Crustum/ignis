@@ -143,8 +143,6 @@ class RuleRepository
 
         if (!is_file($target['path'])) {
             $this->createFile($target['path'], $target['heading'], [$glob]);
-        } else {
-            $this->ensureGlobApplied($target['path'], $glob, $target['parsed']);
         }
 
         $this->appendEntry($target['path'], $title, $note);
@@ -173,7 +171,7 @@ class RuleRepository
             : "| Applies to | Rule file |\n| --- | --- |\n" . $rows;
 
         $body = "# Project Rules Index\n\n"
-            . "Before planning or editing, find the row whose globs match the file's path and read that rule file.\n\n"
+            . "Before planning or editing, check every row for a glob matching the file's path and read every matching rule file. A file may match multiple rows.\n\n"
             . $table . "\n";
 
         $path = $this->indexPath();
@@ -260,32 +258,26 @@ class RuleRepository
     /**
      * Resolve the target markdown file for a glob.
      *
+     * Only a file with the requested glob as its sole path can accept another rule.
+     *
      * @param string $glob Target glob
-     * @return array{path: string, heading: string, parsed: array<string, mixed>|null}
+     * @return array{path: string, heading: string}
      */
     protected function resolveTargetFile(string $glob): array
     {
         $allParsed = new Collection($this->parsedFiles());
-        $area = $this->areaKey($glob);
 
         $existing = null;
 
         foreach ($allParsed as $parsed) {
-            if (in_array($glob, $parsed['paths'], true)) {
+            if ($parsed['paths'] === [$glob]) {
                 $existing = $parsed;
                 break;
-            }
-
-            foreach ($parsed['paths'] as $path) {
-                if ($this->areaKey($path) === $area) {
-                    $existing = $parsed;
-                    break 2;
-                }
             }
         }
 
         if ($existing !== null) {
-            return ['path' => $existing['file'], 'heading' => '', 'parsed' => $existing];
+            return ['path' => $existing['file'], 'heading' => ''];
         }
 
         $path = $this->uniqueFilePath($glob, $allParsed);
@@ -293,7 +285,6 @@ class RuleRepository
         return [
             'path' => $path,
             'heading' => Inflector::humanize(basename($path, '.md')),
-            'parsed' => null,
         ];
     }
 
@@ -310,16 +301,20 @@ class RuleRepository
         $taken = $allParsed->map(fn(array $parsed): string => $parsed['file'])->toList();
         $reserved = $this->joinPaths($this->rulesDirectory(), self::INDEX_FILENAME);
 
-        $candidates = [];
+        $slugs = [
+            $this->slugForSegments(array_slice($segments, -1)),
+            $this->slugForSegments(array_slice($this->segments($glob), -2)),
+        ];
         $counter = count($segments);
 
-        for ($take = 1; $take <= $counter; $take++) {
-            $slug = $this->slugForSegments(array_slice($segments, -$take));
-
-            if ($slug !== '') {
-                $candidates[] = $slug;
-            }
+        for ($take = 2; $take <= $counter; $take++) {
+            $slugs[] = $this->slugForSegments(array_slice($segments, -$take));
         }
+
+        $candidates = array_values(array_unique(array_filter(
+            $slugs,
+            static fn(string $slug): bool => $slug !== '',
+        )));
 
         if ($candidates === []) {
             $candidates[] = 'general';
@@ -345,14 +340,19 @@ class RuleRepository
     }
 
     /**
-     * Build an area key from a glob.
+     * Split a glob into non-empty path segments.
      *
      * @param string $glob Target glob
-     * @return string
+     * @return array<int, string>
      */
-    protected function areaKey(string $glob): string
+    protected function segments(string $glob): array
     {
-        return implode('/', $this->meaningfulSegments($glob));
+        /** @var \Cake\Collection\CollectionInterface<int, string> $parts */
+        $parts = new Collection(explode('/', $glob));
+
+        return $parts
+            ->filter(static fn(string $segment): bool => $segment !== '')
+            ->toList();
     }
 
     /**
@@ -363,31 +363,14 @@ class RuleRepository
      */
     protected function meaningfulSegments(string $glob): array
     {
-        $segments = [];
+        /** @var \Cake\Collection\CollectionInterface<int, string> $segments */
+        $segments = new Collection($this->segments($glob));
 
-        foreach (explode('/', $glob) as $segment) {
-            if ($segment === '') {
-                continue;
-            }
+        $directories = $segments
+            ->filter(static fn(string $segment): bool => !str_contains($segment, '*') && !str_contains($segment, '.'))
+            ->toList();
 
-            $segments[] = $segment;
-        }
-
-        $directories = [];
-
-        foreach ($segments as $segment) {
-            if (str_contains($segment, '*')) {
-                continue;
-            }
-
-            if (str_contains($segment, '.')) {
-                continue;
-            }
-
-            $directories[] = $segment;
-        }
-
-        return $directories !== [] ? $directories : $segments;
+        return $directories !== [] ? $directories : $segments->toList();
     }
 
     /**
@@ -423,36 +406,6 @@ class RuleRepository
     {
         $this->ensureDirectoryExists(dirname($path));
         file_put_contents($path, $this->renderFrontmatter($paths) . '# ' . $heading . "\n");
-    }
-
-    /**
-     * Ensure a glob is present in a rule file frontmatter.
-     *
-     * @param string $path File path
-     * @param string $glob Target glob
-     * @param array<string, mixed>|null $parsed Parsed file data
-     * @return void
-     */
-    protected function ensureGlobApplied(string $path, string $glob, ?array $parsed = null): void
-    {
-        if ($parsed === null) {
-            try {
-                $parsed = $this->parse($path);
-            } catch (Throwable) {
-                $raw = str_replace(["\r\n", "\r"], "\n", (string)file_get_contents($path));
-                $parsed = ['paths' => [], 'body' => $raw];
-            }
-        }
-
-        if (in_array($glob, $parsed['paths'], true)) {
-            return;
-        }
-
-        $paths = [...$parsed['paths'], $glob];
-        $frontmatter = $this->renderFrontmatter($paths);
-        $body = (string)preg_replace('/^---\r?\n.*?\r?\n---\r?\n?/s', '', (string)$parsed['body']);
-
-        file_put_contents($path, $frontmatter . ltrim($body, "\n"));
     }
 
     /**

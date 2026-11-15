@@ -57,6 +57,45 @@ it('returns entries written to the debug log channel', function (): void {
         ->toolTextContains('Debug channel log message');
 });
 
+it('keeps timestamps inside log messages in the same entry', function (string $eol): void {
+    $logFile = configureFeatureLogChannel('error', 'error', options: [
+        'levels' => ['error', 'info'],
+    ]);
+
+    $lastEntry = '2024-01-15 10:01:00 Error: Import failed for record 2024-01-15 09:30:00: invalid date'
+        . $eol . '#0 /app/Import.php(42): importRecord()';
+
+    writeFeatureLogFile($logFile, '2024-01-15 10:00:00 Info: Import started' . $eol . $lastEntry);
+
+    $response = (new ReadLogEntries())->handle(new Request([
+        'channel' => 'error',
+        'entries' => 1,
+    ]));
+
+    expect($response)->isToolResult()->toolHasNoError()
+        ->and(toolResponseText($response))->toBe($lastEntry);
+})->with(['LF' => ["\n"], 'CRLF' => ["\r\n"]]);
+
+it('splits entries with custom timestamp formats', function (string $timestamp): void {
+    $logFile = configureFeatureLogChannel('error', 'error', options: [
+        'levels' => ['error', 'info'],
+    ]);
+
+    writeFeatureLogFile($logFile, "[{$timestamp}] local.INFO: Import started\n[{$timestamp}] local.ERROR: Import failed");
+
+    $response = (new ReadLogEntries())->handle(new Request([
+        'channel' => 'error',
+        'entries' => 1,
+    ]));
+
+    expect($response)->isToolResult()->toolHasNoError()
+        ->and(toolResponseText($response))->toBe("[{$timestamp}] local.ERROR: Import failed");
+})->with([
+    'microseconds' => ['2024-01-15 10:00:00.123456'],
+    'ISO 8601' => ['2024-01-15T10:00:00.123456+00:00'],
+    'UTC suffix' => ['2024-01-15T10:00:00Z'],
+]);
+
 it('returns entries written to a scoped queries log channel', function (): void {
     configureFeatureAppLogChannels();
 

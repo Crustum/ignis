@@ -38,6 +38,8 @@ trait RendersTwigGuidelinesTrait
             return $content;
         }
 
+        [$content, $escapes] = $this->extractTwigEscapes($content);
+
         $placeholders = [
             '`' => '___SINGLE_BACKTICK___',
             '<?php' => '___OPEN_PHP_TAG___',
@@ -66,6 +68,7 @@ trait RendersTwigGuidelinesTrait
 
         $rendered = html_entity_decode((string)$rendered, ENT_QUOTES | ENT_HTML5);
         $rendered = str_replace('___AMPERSAND___', '&', $rendered);
+        $rendered = str_replace(array_keys($escapes), array_values($escapes), $rendered);
 
         return str_replace(array_values($placeholders), array_keys($placeholders), $rendered);
     }
@@ -87,6 +90,47 @@ trait RendersTwigGuidelinesTrait
         }
 
         return new RenderFailures();
+    }
+
+    /**
+     * Extract escaped Twig sequences to placeholders before rendering.
+     *
+     * Authors document Twig syntax with `@{{ }}`, `@{% %}`, and `@@name`;
+     * without extraction Twig would silently evaluate or drop them. A match
+     * stops at a blank line or a fence so an escape in prose cannot swallow
+     * a later code block. Placeholders restore the sequence minus the `@`.
+     * Native `{% verbatim %}` blocks are left for Twig itself to preserve.
+     *
+     * @param string $content Raw template content
+     * @return array{string, array<string, string>}
+     */
+    protected function extractTwigEscapes(string $content): array
+    {
+        $escapes = [];
+        $skipVerbatim = '\{%\s*verbatim\s*%\}.*?\{%\s*endverbatim\s*%\}(*SKIP)(*FAIL)|';
+        $bounded = '(?:(?!\n[ \t]*\n|\n[ \t]*`{3,}|\n[ \t]*~{3,}).)*?';
+
+        $patterns = [
+            '/' . $skipVerbatim . '(?<!@)@\{\{' . $bounded . '\}\}/s',
+            '/' . $skipVerbatim . '(?<!@)@\{%' . $bounded . '%\}/s',
+            '/' . $skipVerbatim . '(?<!@)@(?:\{\{|\{%)/s',
+            '/' . $skipVerbatim . '(?<![\w@])@@(?=\w)/s',
+        ];
+
+        foreach ($patterns as $pattern) {
+            $content = preg_replace_callback(
+                $pattern,
+                function (array $matches) use (&$escapes): string {
+                    $placeholder = '___TWIG_ESCAPE_' . count($escapes) . '___';
+                    $escapes[$placeholder] = substr($matches[0], 1);
+
+                    return $placeholder;
+                },
+                $content,
+            ) ?? $content;
+        }
+
+        return [$content, $escapes];
     }
 
     /**

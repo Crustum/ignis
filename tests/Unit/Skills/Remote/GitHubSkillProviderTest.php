@@ -133,6 +133,139 @@ it('downloads nested directory structure', function (): void {
     @rmdir($targetDir);
 });
 
+it('preserves executable permissions on downloaded scripts', function (): void {
+    if (PHP_OS_FAMILY === 'Windows') {
+        $this->markTestSkipped('POSIX executable permission bits are not available on Windows.');
+    }
+
+    $targetDir = sys_get_temp_dir() . '/ignis-test-' . uniqid();
+
+    $fetcher = githubProvider(new GitHubRepository('owner', 'repo'), [
+        ...githubDiscoverResponses([
+            ['path' => 'skill-one', 'mode' => '040000', 'type' => 'tree', 'sha' => 'def'],
+            ['path' => 'skill-one/SKILL.md', 'mode' => '100644', 'type' => 'blob', 'sha' => 'ghi', 'size' => 123],
+            ['path' => 'skill-one/scripts', 'mode' => '040000', 'type' => 'tree', 'sha' => 'jkl'],
+            ['path' => 'skill-one/scripts/check.sh', 'mode' => '100755', 'type' => 'blob', 'sha' => 'mno', 'size' => 456],
+        ]),
+        githubRawFileResponse('# SKILL'),
+        githubRawFileResponse("#!/bin/sh\necho ok\n"),
+    ]);
+
+    $skill = new RemoteSkill(
+        name: 'skill-one',
+        repo: 'owner/repo',
+        path: 'skill-one',
+    );
+
+    try {
+        expect($fetcher->downloadSkill($skill, $targetDir))->toBeTrue()
+            ->and(is_executable($targetDir . '/scripts/check.sh'))->toBeTrue()
+            ->and(is_executable($targetDir . '/SKILL.md'))->toBeFalse();
+    } finally {
+        @unlink($targetDir . '/scripts/check.sh');
+        @rmdir($targetDir . '/scripts');
+        @unlink($targetDir . '/SKILL.md');
+        @rmdir($targetDir);
+    }
+});
+
+it('discovers skills from an encoded GitHub directory URL', function (): void {
+    $fetcher = githubProvider(
+        GitHubRepository::fromInput('https://github.com/owner/repo/tree/main/Agent%20Skills/my-skill'),
+        [
+            githubTreeResponse([
+                ['path' => 'Agent Skills/my-skill/SKILL.md', 'type' => 'blob', 'sha' => 'aaa'],
+                ['path' => 'other-skill/SKILL.md', 'type' => 'blob', 'sha' => 'bbb'],
+            ]),
+        ],
+    );
+
+    $skills = $fetcher->discoverSkills();
+
+    expect($skills)->toHaveCount(1);
+    expect(remoteSkillNamed($skills, 'my-skill')?->path)->toBe('Agent Skills/my-skill');
+});
+
+it('encodes remote file paths while preserving local filenames', function (string $filename, string $encodedFilename): void {
+    $targetDir = sys_get_temp_dir() . '/ignis-test-' . uniqid();
+    $history = [];
+    $fileUrl = 'https://raw.githubusercontent.com/owner/repo/main/skill-one/references/' . $encodedFilename;
+
+    $fetcher = githubProvider(new GitHubRepository('owner', 'repo'), [
+        ...githubDiscoverResponses([
+            ['path' => 'skill-one/SKILL.md', 'type' => 'blob', 'sha' => 'aaa'],
+            ['path' => 'skill-one/references/' . $filename, 'type' => 'blob', 'sha' => 'bbb'],
+        ]),
+        githubRawFileResponse('# SKILL'),
+        githubRawFileResponse('# Reference'),
+    ], $history);
+
+    $skill = new RemoteSkill(
+        name: 'skill-one',
+        repo: 'owner/repo',
+        path: 'skill-one',
+    );
+
+    try {
+        expect($fetcher->downloadSkill($skill, $targetDir))->toBeTrue()
+            ->and(file_get_contents($targetDir . '/references/' . $filename))->toBe('# Reference')
+            ->and((string)$history[3]['request']->getUri())->toBe($fileUrl);
+    } finally {
+        @unlink($targetDir . '/references/' . $filename);
+        @rmdir($targetDir . '/references');
+        @unlink($targetDir . '/SKILL.md');
+        @rmdir($targetDir);
+    }
+})->with([
+    'hash' => ['c#-notes.md', 'c%23-notes.md'],
+    'literal percent escape' => ['notes%20draft.md', 'notes%2520draft.md'],
+]);
+
+it('downloads skills whose branch and paths need URL encoding', function (): void {
+    $targetDir = sys_get_temp_dir() . '/ignis-test-' . uniqid();
+    $history = [];
+
+    $fetcher = githubProvider(
+        GitHubRepository::fromInput('https://github.com/owner/repo/tree/c%23/skills'),
+        [
+            githubTreeResponse([
+                ['path' => 'skills/c#/SKILL.md', 'type' => 'blob', 'sha' => 'aaa'],
+                ['path' => 'skills/notes%20draft/SKILL.md', 'type' => 'blob', 'sha' => 'bbb'],
+            ]),
+            githubRawFileResponse('# C Sharp'),
+            githubRawFileResponse('# Notes'),
+        ],
+        $history,
+    );
+
+    $skills = $fetcher->discoverSkills();
+
+    expect($skills)->toHaveCount(2);
+
+    try {
+        expect($fetcher->downloadSkill(remoteSkillNamed($skills, 'c#'), $targetDir . '/c'))->toBeTrue()
+            ->and($fetcher->downloadSkill(remoteSkillNamed($skills, 'notes%20draft'), $targetDir . '/notes'))->toBeTrue()
+            ->and(file_get_contents($targetDir . '/c/SKILL.md'))->toBe('# C Sharp')
+            ->and(file_get_contents($targetDir . '/notes/SKILL.md'))->toBe('# Notes');
+
+        $requestedUrls = array_map(
+            static fn(array $entry): string => (string)$entry['request']->getUri(),
+            $history,
+        );
+
+        expect($requestedUrls)->toContain(
+            'https://raw.githubusercontent.com/owner/repo/c%23/skills/c%23/SKILL.md',
+            'https://raw.githubusercontent.com/owner/repo/c%23/skills/notes%2520draft/SKILL.md',
+        );
+    } finally {
+        @unlink($targetDir . '/c/SKILL.md');
+        @rmdir($targetDir . '/c');
+        @unlink($targetDir . '/notes/SKILL.md');
+        @rmdir($targetDir . '/notes');
+        @rmdir($targetDir);
+    }
+});
+
 it('rejects remote tree paths that escape the skill target with parent segments', function (): void {
     $parentDir = sys_get_temp_dir() . '/ignis-jail-parent-' . uniqid();
     $targetDir = $parentDir . '/skill-target';

@@ -142,12 +142,6 @@ Codex support is typically enabled automatically. If you find it isn't, open a s
 codex mcp add cake-ignis -- php "bin/cake.php" "ignis" "mcp"
 ```
 
-```text tab=Gemini CLI
-Gemini CLI support is typically enabled automatically. If you find it isn't, open a shell in the project's directory and run:
-
-gemini mcp add -s project -t stdio cake-ignis php bin/cake.php ignis mcp
-```
-
 ```text tab=GitHub Copilot (VS Code)
 1. Open the command palette (`Cmd+Shift+P` or `Ctrl+Shift+P`)
 2. Press `enter` on "MCP: List Servers"
@@ -272,7 +266,7 @@ This delegates to the Crustum MCP stack (`bin/cake mcp start cake-ignis`).
 
 | Name | Notes |
 |------|-------|
-| Application Info | PHP & CakePHP versions, database engine, ecosystem packages with versions |
+| Application Info | PHP & CakePHP versions, database engine, ecosystem packages with versions (MCP resource, not a tool) |
 | Browser Logs | Read logs and errors from the browser watcher |
 | Database Connections | Inspect available database connections, including the default |
 | Database Query | Execute a query against the database |
@@ -286,6 +280,13 @@ This delegates to the Crustum MCP stack (`bin/cake mcp start cake-ignis`).
 | Config Read | Read Configure / config values |
 | Tinker / Execute | Run PHP in the application context |
 | List Commands | Discover Cake console commands |
+
+Inspect the same tool list from the console without starting the server:
+
+```bash
+bin/cake ignis list-tools
+bin/cake ignis list-tools --format json
+```
 
 Agents should prefer package docs, skills, and guidelines shipped with Ignis and your plugins when they need library-specific guidance.
 
@@ -597,13 +598,21 @@ In addition, Ignis maintains an `.ai/rules/index.md` file which maps globs to th
 ```markdown
 # Project Rules Index
 
-Before planning or editing, find the row whose globs match the file's path and read that rule file.
+Before planning or editing, check every row for a glob matching the file's path and read every matching rule file. A file may match multiple rows.
 
 | Applies to | Rule file |
 | --- | --- |
 | src/Controller/** | .ai/rules/controllers.md |
-| src/Model/** | .ai/rules/models.md |
+| src/Model/Table/ArticlesTable.php | .ai/rules/articles-table.md |
 ```
+
+Rules with the same glob share a file; a narrower glob gets its own file even when a broader glob covers the same area. Regenerate the index any time rule files change by hand:
+
+```bash
+bin/cake ignis index-rules
+```
+
+The command reports merge conflicts that must be resolved first, warns about rule files without `paths` frontmatter (they are skipped), and succeeds quietly when no rules exist yet.
 
 > [!NOTE]
 > Unlike the `.mcp.json` and generated guideline files, the `.ai/rules` directory should be committed to source control so that your rules are shared with your team.
@@ -617,7 +626,7 @@ To record a rule, you may simply ask your agent to remember it:
 Remember that all money values are stored as integer cents, never as floats.
 ```
 
-The agent will invoke Ignis's `record-rule` MCP tool with a `glob`, a short `title`, and a `note`. Ignis will then file the rule under the matching area, creating the rule file if needed, and update the index.
+The agent will invoke Ignis's `record-rule` MCP tool with a `glob`, a short `title`, and a `note`. Ignis will then file the rule in the file for that exact glob (rules with the same glob share a file), creating the rule file if needed, and update the index.
 
 You should always record rules using the `record-rule` tool rather than creating rule files by hand. Ignis regenerates `.ai/rules/index.md` as part of recording a rule, and agents rely on that index to discover which rules apply to the file they are working on. A rule file that is added manually will not be discovered until the index is next regenerated.
 

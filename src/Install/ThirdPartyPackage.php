@@ -127,7 +127,7 @@ class ThirdPartyPackage
      * @param string $subpath Ignis resources subpath
      * @return array<string, string>
      */
-    private static function ignisDirectories(ProjectManager $project, string $subpath): array
+    protected static function ignisDirectories(ProjectManager $project, string $subpath): array
     {
         /** @var \Cake\Collection\CollectionInterface<int, \Crustum\Inspector\Package> $packages */
         $packages = new Collection([...$project->php()->packages()->all(), ...$project->js()->packages()->all()]);
@@ -156,7 +156,7 @@ class ThirdPartyPackage
      * @param string $name Composer or npm package name
      * @return bool
      */
-    private static function isFirstPartyName(string $name): bool
+    protected static function isFirstPartyName(string $name): bool
     {
         if (Composer::isFirstPartyPackage($name)) {
             return true;
@@ -172,7 +172,7 @@ class ThirdPartyPackage
      * @param string $name Composer or npm package name
      * @return bool
      */
-    private static function isThirdPartyName(string $path, string $name): bool
+    protected static function isThirdPartyName(string $path, string $name): bool
     {
         return !self::isFirstPartyName($name);
     }

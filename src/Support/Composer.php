@@ -173,23 +173,7 @@ class Composer
      */
     public static function packages(): array
     {
-        $composerJsonPath = ProjectRoot::path() . DS . 'composer.json';
-
-        if (!is_file($composerJsonPath)) {
-            return [];
-        }
-
-        $contents = file_get_contents($composerJsonPath);
-
-        if ($contents === false) {
-            return [];
-        }
-
-        $composerData = json_decode($contents, true);
-
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($composerData)) {
-            return [];
-        }
+        $composerData = self::composerJson();
 
         $packages = array_merge(
             $composerData['require'] ?? [],
@@ -205,6 +189,41 @@ class Composer
         }
 
         return $resolved;
+    }
+
+    /**
+     * Whether the project composer.json defines a script.
+     *
+     * @param string $script Script name
+     * @return bool
+     */
+    public static function hasScript(string $script): bool
+    {
+        return array_key_exists($script, self::composerJson()['scripts'] ?? []);
+    }
+
+    /**
+     * Read the project composer.json contents.
+     *
+     * @return array<string, mixed>
+     */
+    protected static function composerJson(): array
+    {
+        $composerJsonPath = ProjectRoot::path() . DS . 'composer.json';
+
+        if (!is_file($composerJsonPath)) {
+            return [];
+        }
+
+        $contents = file_get_contents($composerJsonPath);
+
+        if ($contents === false) {
+            return [];
+        }
+
+        $composerData = json_decode($contents, true);
+
+        return is_array($composerData) ? $composerData : [];
     }
 
     /**

@@ -1,9 +1,9 @@
 {% set pest = assist.hasPackage('pestphp/pest') %}
-# Fixtures, Mocks, and Determinism
+# Fixtures, mocks, and determinism
 
 Tests that depend on actual time, randomness, sleeping, or network calls can fail for reasons unrelated to the code under test. Control all four.
 
-## Mock Table Methods and Container Services
+## Mock table methods and container services
 
 Mock a table method with `getMockForModel()` — it avoids the reflected-property issues plain mocks have with tables. Clear the mock in `tearDown()` so later tests get the real table:
 
@@ -52,7 +52,7 @@ class CartControllerTest extends TestCase
 }
 ```
 
-## Events and Mail
+## Events and mail
 
 Assert dispatched events instead of re-testing their listeners' results. Enable tracking on the manager under test, then assert the event and its payload:
 
@@ -68,10 +68,10 @@ The global `EventManager` is the default for assertions, so global events need n
 {% if pest %}
 - Create each double inside the test that needs it. Do not create doubles in a file-level `beforeEach()`.
 {% else %}
-- Create each double inside the test method that needs it. Do not create doubles in `setUp()`.
+- Create each double inside the test method that needs it. Do not create doubles in `setUp()`, except doubles the base `TestCase` sets up for every test.
 {% endif %}
 
-## Time and Randomness
+## Time and randomness
 
 - Freeze or travel the time in each test that depends on a date, a period, or a timestamp, using the time helper the project already uses.
 - Fix generated values (identifiers, slugs) when the test asserts them, instead of asserting randomness.

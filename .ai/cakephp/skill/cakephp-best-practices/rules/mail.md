@@ -1,8 +1,8 @@
-# Mail Best Practices
+# Mail best practices
 
 Book: [Mailer](https://book.cakephp.org/5/en/core-libraries/email.html)
 
-## Configure Profiles and Transports in Config
+## Configure profiles and transports in config
 
 Define `Email` / `EmailTransport` settings in application config, then construct `Mailer` with a profile name. Avoid scattering host/credentials in call sites.
 
@@ -16,7 +16,7 @@ $mailer
     ->deliver('My message');
 ```
 
-## Prefer Templated Mail Over Inline HTML Strings
+## Prefer templated mail over inline HTML strings
 
 Use `viewBuilder()` templates under the mailer templates path so HTML/text stay maintainable.
 
@@ -34,7 +34,7 @@ $mailer
 $mailer->deliver();
 ```
 
-## Create Reusable Mailer Classes
+## Create reusable mailer classes
 
 Put related messages on a dedicated Mailer subclass with named methods instead of duplicating setup everywhere.
 
@@ -89,11 +89,11 @@ class UsersController extends AppController
 
 Or subscribe the mailer to `Model.afterSave` via `implementedEvents()` so controllers stay free of mail setup (see Mailer book “Creating Reusable Emails”).
 
-## Queue Slow Mail, Keep Urgent Mail Synchronous
+## Queue slow mail, keep urgent mail synchronous
 
 Queue mail that calls out to delivery services when it does not need to complete before the response: add `Cake\Queue\Mailer\QueueTrait` to the mailer and `push()` the action, or route the profile through `QueueTransport` (see the `queue-development` skill). Keep mail synchronous when the caller must know immediately whether delivery was accepted, or when no queue worker is available.
 
-## Keep Content and Delivery Tests Separate
+## Keep content and delivery tests separate
 
 - Render/content: exercise templates or Mailer methods that build messages.
 - Delivery: assert queued mail on the queue (`QueueTrait` asserts) and synchronous mail on delivery, so failures identify the affected behavior — never mix the two in one test.

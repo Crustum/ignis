@@ -1,8 +1,8 @@
-# Query Builder Best Practices
+# Query builder best practices
 
 Book: [Query Builder](https://book.cakephp.org/5/en/orm/query-builder.html) · [Retrieving Data & Result Sets](https://book.cakephp.org/5/en/orm/retrieving-data-and-resultsets.html)
 
-## Start From `Table::find()`
+## Start from `Table::find()`
 
 Build ORM queries from the Table so aliases, hydration, and associations stay consistent.
 
@@ -20,7 +20,7 @@ foreach ($query->all() as $article) {
 }
 ```
 
-## Use `contain()` for Associated Data You Will Read
+## Use `contain()` for associated data you will read
 
 Incorrect (N+1 / missing associations when touching related data later):
 ```php
@@ -54,7 +54,7 @@ $query = $articles->find()->contain([
 ]);
 ```
 
-## Prefer `matching()` to Filter by Associated Data
+## Prefer `matching()` to filter by associated data
 
 Use `matching()` when primary rows must be restricted by related data (for example articles that have a tag). Use `contain()` when you only need to *load* related rows.
 
@@ -65,7 +65,7 @@ $query = $articles->find()
     });
 ```
 
-## Select Only Required Columns
+## Select only required columns
 
 Avoid selecting every column on wide tables for list endpoints.
 
@@ -74,7 +74,7 @@ $query = $articles->find()
     ->select(['Articles.id', 'Articles.title']);
 ```
 
-## Aggregate in SQL, Not in PHP Loops
+## Aggregate in SQL, not in PHP loops
 
 Use `select()` with functions and `groupBy()` for counts and sums instead of loading full collections and reducing in PHP.
 
@@ -107,7 +107,7 @@ $query = $cities->find()
     });
 ```
 
-## Prefer Bound Conditions Over Interpolated SQL
+## Prefer bound conditions over interpolated SQL
 
 Use array conditions or expressions. Do not concatenate untrusted input into SQL fragments.
 
@@ -121,7 +121,7 @@ Correct:
 $query->where(['Articles.title' => $title]);
 ```
 
-## Use Subqueries Instead of Loading Intermediate Sets
+## Use subqueries instead of loading intermediate sets
 
 Compose queries as expressions (`IN`, joins) so you do not pull ID lists into PHP first. Prefer `Table::subquery()` when you need a subquery without generated aliases:
 
@@ -137,7 +137,7 @@ $query = $articles->find()
     ->where(['id IN' => $matchingComment]);
 ```
 
-## Sometimes Two Simple Queries Beat One Complex Query
+## Sometimes two simple queries beat one complex query
 
 A small selective query whose IDs feed a second condition can be clearer and faster than a deeply nested join — when join/`matching()` options become hard to reason about. They also add a round trip, can transfer a large identifier list, and do not provide a single-query consistency snapshot. Prefer the `IN`-subquery form above when the ID set is large, and decide from query plans and production-like measurements.
 
@@ -156,7 +156,7 @@ $articles = $articlesTable->find()
     ->all();
 ```
 
-## Cache Stable Result Sets on the Query
+## Cache stable result sets on the query
 
 ```php
 $query = $articles->find()

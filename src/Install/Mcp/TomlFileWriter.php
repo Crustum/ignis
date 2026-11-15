@@ -23,6 +23,13 @@ class TomlFileWriter
     protected array $serversToAdd = [];
 
     /**
+     * Line ending for written files. New files use LF; existing files keep theirs.
+     *
+     * @var string
+     */
+    protected string $lineEnding = "\n";
+
+    /**
      * Constructor.
      *
      * @param string $filePath Target configuration file path
@@ -71,6 +78,8 @@ class TomlFileWriter
         $rawContents = is_file($this->filePath) ? file_get_contents($this->filePath) : false;
         $content = is_string($rawContents) ? $this->normalizeContent($rawContents) : '';
 
+        $this->lineEnding = str_contains($content, "\r\n") ? "\r\n" : "\n";
+
         if ($content === '') {
             return $this->createNewFile();
         }
@@ -101,7 +110,7 @@ class TomlFileWriter
             $lines[] = $this->buildServerToml($key, $config);
         }
 
-        return $this->writeFile(implode(PHP_EOL, $lines) . PHP_EOL);
+        return $this->writeFile(implode($this->lineEnding, $lines) . $this->lineEnding);
     }
 
     /**
@@ -118,8 +127,8 @@ class TomlFileWriter
             }
 
             $trimmed = rtrim($content);
-            $separator = $trimmed === '' ? '' : PHP_EOL . PHP_EOL;
-            $content = $trimmed . $separator . $this->buildServerToml($key, $config) . PHP_EOL;
+            $separator = $trimmed === '' ? '' : $this->lineEnding . $this->lineEnding;
+            $content = $trimmed . $separator . $this->buildServerToml($key, $config) . $this->lineEnding;
         }
 
         return $this->writeFile($content);
@@ -154,7 +163,7 @@ class TomlFileWriter
             }
         }
 
-        return implode(PHP_EOL, $lines);
+        return implode($this->lineEnding, $lines);
     }
 
     /**
@@ -208,7 +217,7 @@ class TomlFileWriter
      */
     protected function serverExists(string $content, string $key): bool
     {
-        $pattern = '/^\[' . preg_quote($this->configKey, '/') . '\.' . preg_quote($key, '/') . '\]/m';
+        $pattern = '/^[ \t]*\[' . preg_quote($this->configKey, '/') . '\.' . preg_quote($key, '/') . '\]/m';
 
         return preg_match($pattern, $content) === 1;
     }
@@ -222,15 +231,24 @@ class TomlFileWriter
      */
     protected function removeExistingServer(string $content, string $key): string
     {
-        $escapedConfigKey = preg_quote($this->configKey, '/');
-        $escapedKey = preg_quote($key, '/');
+        $table = preg_quote($this->configKey, '/') . '\.' . preg_quote($key, '/');
 
-        $envPattern = '/(\r?\n)*\[' . $escapedConfigKey . '\.' . $escapedKey . '\.env\].*?(?=\r?\n\[|$)/s';
-        $content = preg_replace($envPattern, '', $content) ?? $content;
+        return $this->removeTable($this->removeTable($content, $table . '\.env'), $table);
+    }
 
-        $mainPattern = '/(\r?\n)*\[' . $escapedConfigKey . '\.' . $escapedKey . '\].*?(?=\r?\n\[|$)/s';
+    /**
+     * Remove a TOML table, stopping only at header lines.
+     *
+     * @param string $content Existing file contents
+     * @param string $escapedTable Escaped table path
+     * @return string
+     */
+    protected function removeTable(string $content, string $escapedTable): string
+    {
+        $nextHeader = '\r?\n[ \t]*\[\[?[^\[\]\r\n,]+\]\]?[ \t]*(?:#[^\r\n]*)?\r?$';
+        $pattern = '/(\r?\n)*^[ \t]*\[' . $escapedTable . '\].*?(?=' . $nextHeader . '|\z)/ms';
 
-        return preg_replace($mainPattern, '', $content) ?? $content;
+        return preg_replace($pattern, '', $content) ?? $content;
     }
 
     /**

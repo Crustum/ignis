@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0]
+
+### Added
+
+- `ignis list-tools` command listing available MCP tools (`list` output or `--format json`), with tests
+- Standalone `Manifest\IgnisManifest` provider: plugin manifest without `ManifestInterface` on the plugin class, so Ignis loads and runs without `crustum/plugin-manifest` installed
+
+### Changed
+
+- `record-rule` scope narrowing: exact-glob filing only, legacy multi-glob files untouched, index wording "check every row for a glob matching the file's path and read every matching rule file"
+- Log entry splitting keeps timestamps inside messages: `getEntrySplitRegex()` anchored (`^` + `m`)
+- Frontend Bundling guideline suggests `composer run dev` only when a `dev` script exists: `Composer::hasScript()` + `GuidelineAssist::hasComposerScript()`
+- LF line endings for config files: `TomlFileWriter` `lineEnding` detection (LF for new files), `Config::set()` writes `"\n"`
+- Testing/coding skill prose: unit-vs-feature base class, `setUp()` global-fake exception, sentence-case headings, `RecordRule` glob description ("Rules with the same glob share a file")
+- Remote skill downloads preserve exec bits on `100755` tree entries (non-Windows)
+- Guideline Twig escape extraction: `@{{ }}`, `@{% %}`, `@@` extracted before rendering, bounded at blank lines/fences, `verbatim` skipped
+- `FileWriter::isPlainJson()` tries `json_decode` first; JSON5-feature pre-check dropped
+- `TomlFileWriter` tolerates leading spaces/tabs; `removeExistingServer()` refactored to stop at header lines only
+- Remote skill URLs per-segment `rawurlencode` via shared `encodePath()`; `normalizeUrl()` decodes `%XX` path + branch, `+` kept literal
+- `Fences::PATTERN` accepts `\r` before the closing fence line (CRLF code blocks)
+- `last-error` matched by entry level: `ERROR_LEVELS`, level-capturing `getEntryLevelRegex()`, widened bracket timestamps (fraction + `T` + zone), JSON numeric `>= 400` or named levels
+- Docs: Gemini CLI tab removed, rules-index example + exact-glob filing wording, `bin/cake ignis index-rules` paragraph
+
+### Removed
+
+- `Mcp\Tools\ApplicationInfo`: resource builds the payload directly from `ProjectManager`; docs mark Application Info as a resource
+
 ## [1.0.0]
 
 ### Added

@@ -22,7 +22,6 @@
         "crustum/mcp": "^1.0",
         "crustum/inspector": "^1.0",
         "crustum/cakephp-skills": "^0.1",
-        "crustum/plugin-manifest": "^1.1",
         "crustum/prompts": "^1.0|^2.0",
         "laravel/prompts": "^0.3.21",
         "symfony/filesystem": "^7.2|^8.0",
@@ -33,6 +32,7 @@
     "require-dev": {
         "boundwize/structarmed": "~0.19",
         "cakephp/bake": "^3.0",
+        "crustum/plugin-manifest": "^1.2",
         "phpunit/phpunit": "^10.5.5 || ^11.1.3 || ^12.5.0",
         "pestphp/pest": "^3.0|^4.1",
         "crustum/essentia": "^1.0",
@@ -88,6 +88,9 @@
         "stan": "phpstan analyse src/",
         "stan-baseline": "phpstan analyse --generate-baseline",
         "structarmed": "vendor/bin/structarmed analyze src"
+    },
+    "suggest": {
+        "crustum/plugin-manifest": "CakePHP plugin installer"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

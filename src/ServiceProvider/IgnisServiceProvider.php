@@ -28,7 +28,6 @@ use Crustum\Ignis\Install\SkillComposer;
 use Crustum\Ignis\Mcp\Methods\CallToolWithExecutor;
 use Crustum\Ignis\Mcp\ToolExecutor;
 use Crustum\Ignis\Mcp\ToolRegistry;
-use Crustum\Ignis\Mcp\Tools\ApplicationInfo;
 use Crustum\Ignis\Mcp\Tools\RecordRule;
 use Crustum\Ignis\Mcp\Tools\Tinker;
 use Crustum\Ignis\Rules\RuleRepository;
@@ -129,15 +128,10 @@ class IgnisServiceProvider extends ServiceProvider
      */
     public static function registerMcpTools(ContainerInterface $container): void
     {
-        $container->add(ApplicationInfo::class)->addArgument(ProjectManager::class);
         $container->add(RecordRule::class)->addArgument(RuleRepository::class);
         $container->add(Tinker::class)->addArgument(TinkerExecutor::class);
 
         foreach (ToolRegistry::getAvailableTools() as $toolClass) {
-            if ($toolClass === ApplicationInfo::class) {
-                continue;
-            }
-
             if ($toolClass === RecordRule::class) {
                 continue;
             }

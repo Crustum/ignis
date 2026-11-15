@@ -5,6 +5,7 @@ namespace Crustum\Ignis\Install;
 
 use Cake\Collection\Collection;
 use Cake\Core\Configure;
+use Crustum\Ignis\Support\Composer;
 use Crustum\Ignis\Support\PackageRegistry;
 use Crustum\Inspector\Enums\JsPackageManager;
 use Crustum\Inspector\Package;
@@ -280,6 +281,17 @@ class GuidelineAssist
         }
 
         return "composer {$command}";
+    }
+
+    /**
+     * Whether the project composer.json defines a script.
+     *
+     * @param string $script Script name
+     * @return bool
+     */
+    public function hasComposerScript(string $script): bool
+    {
+        return Composer::hasScript($script);
     }
 
     /**

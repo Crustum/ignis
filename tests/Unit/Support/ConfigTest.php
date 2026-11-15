@@ -98,3 +98,19 @@ it('rejects non-object configuration', function (string $contents): void {
     'number' => ['42'],
     'invalid JSON' => ['{guidelines: true}'],
 ]);
+
+it('writes ignis.json with LF line endings on every platform', function (): void {
+    $config = new Config;
+
+    $config->setGuidelines(true);
+    $config->setAgents(['agent_1', 'agent_2']);
+
+    $contents = file_get_contents(ProjectRoot::path() . DS . 'ignis.json');
+
+    expect($contents)->not->toContain("\r\n")
+        ->and($contents)->toEndWith("}\n")
+        ->and(json_decode($contents, true))->toBe([
+            'agents' => ['agent_1', 'agent_2'],
+            'guidelines' => true,
+        ]);
+});

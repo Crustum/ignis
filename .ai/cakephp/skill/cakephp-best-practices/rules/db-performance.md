@@ -1,8 +1,8 @@
-# Database Performance Best Practices
+# Database performance best practices
 
 Book: [Retrieving Data & Result Sets](https://book.cakephp.org/5/en/orm/retrieving-data-and-resultsets.html) · [Query Builder](https://book.cakephp.org/5/en/orm/query-builder.html) · [CounterCache](https://book.cakephp.org/5/en/orm/behaviors/counter-cache.html) · [Migrations](https://book.cakephp.org/migrations/)
 
-## Always Eager Load Associations You Will Read
+## Always eager load associations you will read
 
 By default, CakePHP does **not** load associated data on `find()`. Accessing unloaded associations later causes extra queries (or missing data). Use `contain()` when you will read related entities.
 
@@ -44,7 +44,7 @@ $query = $articles->find()
     ]);
 ```
 
-## Select Only Needed Columns
+## Select only needed columns
 
 Avoid selecting every column on wide tables, especially large text or JSON fields.
 
@@ -65,7 +65,7 @@ $articles = $articlesTable->find()
     ->all();
 ```
 
-## Prefer Aggregates and Counts in SQL
+## Prefer aggregates and counts in SQL
 
 Do not load full association collections just to call `count()` in PHP.
 
@@ -101,7 +101,7 @@ $this->addBehavior('CounterCache', [
 
 Then list articles using the stored `comment_count` column instead of loading comments.
 
-## Stream Large Result Sets
+## Stream large result sets
 
 Buffered result sets hold rows in memory. For large read-only iteration, disable buffering (and skip hydration when entities are unnecessary).
 
@@ -135,7 +135,7 @@ $rows = $usersTable->find()
 
 Paginate user-facing lists with the framework pagination APIs instead of loading unbounded sets into a template.
 
-## Cache Stable Query Results
+## Cache stable query results
 
 For data that changes infrequently, use query result caching from the Query Builder book:
 
@@ -157,7 +157,7 @@ $query->cache(function ($q) {
 
 Invalidate or shorten TTL when the underlying data changes (see caching rules).
 
-## Add Indexes for Filter, Sort, and Join Columns
+## Add indexes for filter, sort, and join columns
 
 Index columns used in `WHERE`, `ORDER BY`, `JOIN`, and `GROUP BY` — but a column appearing in those clauses does not automatically need its own index. Weigh selectivity and write cost, prefer composite indexes matching common filter + sort patterns, and avoid redundant indexes whose leading columns duplicate an existing index. Migrations support `addIndex()` (and bake can generate indexed columns).
 
@@ -184,7 +184,7 @@ $table->addColumn('status', 'string', [
 
 Composite indexes should match common filter + sort patterns (for example status then created).
 
-## No Queries in Templates
+## No queries in templates
 
 Pass data from controllers (or view cells that encapsulate their own contained finds). Do not run Table finds inside `.php` templates.
 

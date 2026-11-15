@@ -6,17 +6,17 @@ metadata:
   author: cakephp
 ---
 
-# CakePHP Best Practices
+# CakePHP best practices
 
 Best practices for CakePHP, organized as an index of rule files. Each rule file teaches what to do and why. For exact API syntax, verify with the [CakePHP 5 Book](https://book.cakephp.org/5/en/contents.html).
 
-## Consistency First
+## Consistency first
 
 Before applying any rule, check what the application already does. CakePHP offers multiple valid approaches, and the best choice is the one the codebase already uses, even if another pattern would be theoretically better. Inconsistency is worse than a suboptimal pattern.
 
 Check sibling files, related controllers, tables, entities, or tests for established patterns. If one exists, follow it. Don't introduce a second way. These rules are defaults for when no pattern exists yet, not overrides.
 
-## How to Apply
+## How to apply
 
 1. Check the changed files, nearby code, project configuration, and relevant tests for established patterns. Deviate only for a correctness or security defect, and call the deviation out.
 2. Map every affected concern to the rule index below. Read each mapped rule file before editing. Skip unrelated rule files.
@@ -25,7 +25,7 @@ Check sibling files, related controllers, tables, entities, or tests for establi
 5. Run the narrowest relevant PHPUnit / `bin/cake test` filter first, then the project's formatting and static-analysis checks when the change warrants them.
 6. Re-read the diff against every mapped rule before finishing.
 
-## Rule Index
+## Rule index
 
 Cross-cutting changes often need more than one rule file.
 
@@ -51,7 +51,7 @@ Cross-cutting changes often need more than one rule file.
 | Naming conventions, `Text`/`Inflector` helpers, file boundaries, PHP style | [`rules/style.md`](rules/style.md) |
 | Services, DI container, plugins, transactions, layer boundaries | [`rules/architecture.md`](rules/architecture.md) |
 
-## Decision Rules
+## Decision rules
 
 - Prefer framework features and existing application abstractions over new helpers or dependencies.
 - Avoid speculative abstractions. Extract code when it creates a clear domain boundary, removes meaningful duplication, or makes behavior independently testable.

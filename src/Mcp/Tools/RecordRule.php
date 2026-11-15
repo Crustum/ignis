@@ -54,7 +54,7 @@ class RecordRule extends Tool
     {
         return [
             'glob' => $schema->string()
-                ->description('Glob for the files this rule applies to, for example src/Controller/** or templates/**/*.php.')
+                ->description('Glob for the files this rule applies to, for example src/Controller/** or templates/**/*.php. Rules with the same glob share a file, and the glob is how agents find them later.')
                 ->required(),
             'title' => $schema->string()
                 ->description('A short, specific heading for the rule.')

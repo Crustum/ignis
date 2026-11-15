@@ -306,12 +306,16 @@ class GitHubSkillProvider
                 $this->getRelativePath($path, $basePath),
             );
 
-            if (
-                $localPath === null
-                || !$this->ensureDirectoryExists(dirname($localPath))
-                || file_put_contents($localPath, $response->getStringBody()) === false
-            ) {
+            if ($localPath === null || !$this->ensureDirectoryExists(dirname($localPath))) {
                 return false;
+            }
+
+            if (file_put_contents($localPath, $response->getStringBody()) === false) {
+                return false;
+            }
+
+            if (($file['mode'] ?? null) === '100755' && PHP_OS_FAMILY !== 'Windows' && is_writable($localPath)) {
+                chmod($localPath, 0755 & ~umask());
             }
         }
 
@@ -330,9 +334,23 @@ class GitHubSkillProvider
             'https://raw.githubusercontent.com/%s/%s/%s/%s',
             $this->repository->owner,
             $this->repository->repo,
-            $this->resolveBranch(),
-            ltrim($path, '/'),
+            self::encodePath($this->resolveBranch()),
+            self::encodePath(ltrim($path, '/')),
         );
+    }
+
+    /**
+     * Encode each URL path segment, keeping slashes intact.
+     *
+     * @param string $path URL path
+     * @return string Encoded path
+     */
+    protected static function encodePath(string $path): string
+    {
+        /** @var \Cake\Collection\CollectionInterface<int, string> $segments */
+        $segments = new Collection(explode('/', $path));
+
+        return $segments->map(static fn(string $segment): string => rawurlencode($segment))->implode('/');
     }
 
     /**

@@ -1,8 +1,8 @@
-# Controllers Best Practices
+# Controllers best practices
 
 Book: [Controllers](https://book.cakephp.org/5/en/controllers.html) · [Pagination](https://book.cakephp.org/5/en/controllers/pagination.html) · [Request & Response](https://book.cakephp.org/5/en/controllers/request-response.html)
 
-## Access Request and Response Through Getters
+## Access request and response through getters
 
 Always use `$this->getRequest()` and `$this->getResponse()` (and `setResponse()` when replacing the response). Do not read `$this->request` / `$this->response` properties in new code.
 
@@ -26,7 +26,7 @@ public function edit(): void
 }
 ```
 
-## Declare Action Return Types
+## Declare action return types
 
 Every controller action must declare a return type. Use `: void` when the action renders a view. Use `\Cake\Http\Response` (or a nullable Response) when the action returns `$this->redirect()` or another response object.
 
@@ -55,7 +55,7 @@ public function delete($id): ?Response
 }
 ```
 
-## Pass View Vars With Arrays — Not `compact()`
+## Pass view vars with arrays — not `compact()`
 
 Prefer an explicit array (or individual `$this->set('name', $value)` calls). Do not use `compact()`.
 
@@ -72,7 +72,7 @@ $this->set([
 ]);
 ```
 
-## Keep Controllers Thin
+## Keep controllers thin
 
 Controller actions convert the request into a response. Load data, call Table/services, `set()` view vars, and `redirect()` — move domain work into Tables, entities, or application services.
 
@@ -124,7 +124,7 @@ public function add(): ?Response
 }
 ```
 
-## Load Tables With `fetchTable()`
+## Load tables with `fetchTable()`
 
 Use `fetchTable()` for ORM access. Prefer the controller’s default table property when the action is about that resource.
 
@@ -136,7 +136,7 @@ $recent = $this->fetchTable('Articles')->find()
     ->all();
 ```
 
-## Paginate Lists Instead of Unbounded Finds
+## Paginate lists instead of unbounded finds
 
 ```php
 protected array $paginate = [
@@ -152,7 +152,7 @@ public function index(): void
 }
 ```
 
-## Negotiate JSON Explicitly When Needed
+## Negotiate JSON explicitly when needed
 
 Register view classes and return serializable data rather than echoing JSON by hand.
 
@@ -172,7 +172,7 @@ public function view($id): void
 }
 ```
 
-## Redirect With Routing Arrays
+## Redirect with routing arrays
 
 Prefer routing arrays (or named routes) over hard-coded path strings. See also [`routing.md`](routing.md).
 

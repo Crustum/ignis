@@ -184,7 +184,7 @@ class Config
             return;
         }
 
-        file_put_contents($this->filePath(), $encoded . PHP_EOL);
+        file_put_contents($this->filePath(), $encoded . "\n");
     }
 
     /**

@@ -117,8 +117,14 @@ it('gates Pest 5 features on the installed Pest version', function (): void {
         new Package('pestphp/pest', '5.1.0', PackageSource::Composer),
     ]);
 
-    expect($pest4)->not->toContain('Format Expectations')
-        ->and($pest5)->toContain('Format Expectations');
+    expect($pest4)->not->toContain('Format expectations')
+        ->and($pest5)->toContain('Format expectations');
+});
+
+it('tells PHPUnit projects to extend the framework TestCase only for feature tests', function (): void {
+    expect(phpunitTestingSkill())
+        ->toContain('in each feature test class.')
+        ->toContain('Extend `PHPUnit\Framework\TestCase` in each unit test class');
 });
 
 it('ships the skill index with all nine rule files', function (): void {

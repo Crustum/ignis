@@ -1,8 +1,8 @@
-# Collection Best Practices
+# Collection best practices
 
 Book: [Collections](https://book.cakephp.org/5/en/core-libraries/collections.html) · [Result Sets](https://book.cakephp.org/5/en/orm/retrieving-data-and-resultsets.html#working-with-result-sets)
 
-## Prefer Collection Methods Over Manual Loops for Transforms
+## Prefer collection methods over manual loops for transforms
 
 Wrap arrays with `collection()` / `new Collection()` (ResultSets already are collections) and use `map`, `filter`, `extract`, `combine`, and friends.
 
@@ -19,7 +19,7 @@ Correct:
 $names = collection($articles)->extract('author.name');
 ```
 
-## Use `extract()` and `combine()` for Common Shapes
+## Use `extract()` and `combine()` for common shapes
 
 ```php
 $names = $collection->extract('name');
@@ -36,7 +36,7 @@ Nested paths and matchers:
 $numbers = (new Collection($data))->extract('phone_numbers.{*}.number');
 ```
 
-## Chain Lazily; Materialize Deliberately
+## Chain lazily; materialize deliberately
 
 Many collection methods return lazy iterators. Call `toArray()` / `toList()` / `compile()` when you need a concrete structure — especially before serializing or counting after filters.
 
@@ -48,7 +48,7 @@ $filtered = $results->filter(function ($row) {
 $list = $filtered->extract('id')->toList();
 ```
 
-## Watch Memory on Large Result Sets
+## Watch memory on large result sets
 
 Collection operations on buffered ORM results can hold the full set in memory. For large finds, disable buffering (and optionally hydration) on the query first — see database performance rules — then iterate.
 
@@ -60,7 +60,7 @@ $results = $articles->find()
 
 Unbuffered iteration holds one cursor open for the whole pass — keep it for read-only, attribute-level work, and do not update rows in ways that shift the iterated query underneath itself.
 
-## Keep Domain Mutations on Entities/Tables
+## Keep domain mutations on Entities/Tables
 
 Collections are for shaping data. Prefer entity methods or Table updates for persistence; do not hide `save()` calls inside opaque `each()` chains without a clear application pattern.
 

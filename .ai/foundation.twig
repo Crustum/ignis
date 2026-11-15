@@ -29,7 +29,11 @@ This project has domain-specific skills available in `**/skills/**`. Activate th
 - Do not change application dependencies without approval.
 
 ## Frontend Bundling
+{% if assist.hasComposerScript('dev') %}
+- If a frontend change doesn't show in the UI, run `{{ assist.nodePackageManagerCommand('run build') }}` or ask the user to run `{{ assist.nodePackageManagerCommand('run dev') }}` or `{{ assist.composerCommand('run dev') }}`.
+{% else %}
 - If a frontend change doesn't show in the UI, run `{{ assist.nodePackageManagerCommand('run build') }}` or ask the user to run `{{ assist.nodePackageManagerCommand('run dev') }}` or another project asset command.
+{% endif %}
 
 ## Documentation Files
 - Create documentation files only when the user explicitly requests them.

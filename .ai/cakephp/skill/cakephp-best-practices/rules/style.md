@@ -1,8 +1,8 @@
-# Conventions & Style
+# Conventions & style
 
 Book: [Structure & Conventions](https://book.cakephp.org/5/en/intro/conventions.html) · [Text](https://book.cakephp.org/5/en/core-libraries/text.html) · [Inflector](https://book.cakephp.org/5/en/core-libraries/inflector.html)
 
-## Follow CakePHP Naming Conventions
+## Follow CakePHP naming conventions
 
 | What | Convention | Good | Bad |
 |------|------------|------|-----|
@@ -51,7 +51,7 @@ class User extends Entity {}
 
 Treat acronyms as words: `CmsController`, not `CMSController`.
 
-## Prefer Framework Utilities Over Ad Hoc PHP String Code
+## Prefer framework utilities over ad hoc PHP string code
 
 Use `Cake\Utility\Text` for slugs, truncation, and UUIDs instead of brittle `str_replace` / `substr` stacks.
 
@@ -72,7 +72,7 @@ $id = Text::uuid();
 
 Use Inflector when converting between Cake naming forms (pluralize, camelize, underscore) rather than hand-rolled inflection.
 
-## Keep Templates Free of Inline Business Logic and Raw JS Strings
+## Keep templates free of inline business logic and raw JS strings
 
 Do not embed large JS/CSS blocks or JSON-encode entities into inline scripts from templates. Prefer helpers, cells, asset pipelines, and `h()`-escaped output.
 
@@ -88,7 +88,7 @@ Correct — pass data through data attributes or a dedicated JS bootstrap the ap
 </button>
 ```
 
-## No Unnecessary Comments
+## No unnecessary comments
 
 Prefer descriptive method and variable names. Docblocks belong on classes/methods per project PHP standards. Config files may keep explanatory comments; PHP/JS application code should not use inline “narrating” comments.
 
@@ -103,6 +103,6 @@ Correct:
 if ($article->isPublished()) {
 ```
 
-## Match Neighboring Files
+## Match neighboring files
 
 Before introducing a new helper, service layout, or naming pattern, open sibling controllers/tables/tests and match them. Consistency beats theoretical purity.

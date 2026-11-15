@@ -228,6 +228,36 @@ test('includes correct package manager commands in guidelines based on lockfile'
     'bun' => [JsPackageManager::Bun, 'bun'],
 ]);
 
+test('mentions composer run dev only when composer.json defines a dev script', function (?array $scripts, bool $expected): void {
+    mockProjectPackages($this->project, new PackageCollection([
+        inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0'),
+    ]));
+
+    $composerJson = base_path('composer.json');
+
+    if ($scripts !== null) {
+        file_put_contents($composerJson, (string)json_encode(['scripts' => $scripts]));
+    }
+
+    try {
+        $guidelines = $this->composer->compose();
+    } finally {
+        if (is_file($composerJson)) {
+            unlink($composerJson);
+        }
+    }
+
+    if ($expected) {
+        expect($guidelines)->toContain('composer run dev');
+    } else {
+        expect($guidelines)->not->toContain('composer run dev');
+    }
+})->with([
+    'dev script' => [['dev' => 'bin/cake server', 'test' => 'pest'], true],
+    'other scripts only' => [['test' => 'pest'], false],
+    'no composer.json' => [null, false],
+]);
+
 test('excludes Skills Activation section when skills are disabled', function (): void {
     $packages = new PackageCollection([
         inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0'),
