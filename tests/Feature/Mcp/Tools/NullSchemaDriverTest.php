@@ -15,11 +15,11 @@ beforeEach(function (): void {
 });
 
 test('returns tables from the schema collection', function (): void {
-    $tables = (new NullSchemaDriver('default'))->getTables();
+    $tables = new NullSchemaDriver('default')->getTables();
 
     expect(array_column($tables, 'name'))->toBe(['users']);
 });
 
 test('returns empty list for an unknown connection', function (): void {
-    expect((new NullSchemaDriver('missing'))->getTables())->toBe([]);
+    expect(new NullSchemaDriver('missing')->getTables())->toBe([]);
 });

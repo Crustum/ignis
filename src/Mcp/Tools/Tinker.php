@@ -21,6 +21,7 @@ class Tinker extends Tool
      *
      * @var string
      */
+    #[Override]
     protected string $description = 'Execute PHP code in the CakePHP application context. ' .
         'Use for debugging, testing code snippets, and exploring the application. ' .
         'DO NOT create or modify data without explicit user approval. ' .

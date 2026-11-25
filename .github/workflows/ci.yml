@@ -17,12 +17,12 @@ jobs:
   tests:
     uses: Crustum/.github/.github/workflows/testsuite-with-db.yml@v1
     with:
-      php-versions: '["8.2", "8.3", "8.4", "8.5", "8.6"]'
+      php-versions: '["8.5", "8.6"]'
       db-types: '["mysql"]'
       db-name: 'ignis_test'
       extensions-extra: 'sodium, pdo_sqlite, sqlite3, pdo_pgsql'
       test-cmd: 'vendor/bin/pest --compact'
-      coverage-php: '8.2'
+      coverage-php: '8.5'
       coverage-db: 'mysql'
       lowest-env-vars: 'IGNIS_PREFER_LOWEST=1'
       with-windows: true
@@ -32,5 +32,5 @@ jobs:
   cs:
     uses: Crustum/.github/.github/workflows/cs-stan.yml@v1
     with:
-      php: '8.2'
+      php: '8.5'
     secrets: inherit

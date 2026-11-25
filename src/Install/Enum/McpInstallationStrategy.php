@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Crustum\Ignis\Install\Enums;
+namespace Crustum\Ignis\Install\Enum;
 
 /**
  * MCP server installation modes for AI coding agents.

@@ -9,7 +9,7 @@ use Crustum\Mcp\Request;
 test('it returns current time for the app timezone', function (): void {
     Configure::write('App.defaultTimezone', 'UTC');
 
-    $response = (new CurrentTime())->handle(new Request([]));
+    $response = new CurrentTime()->handle(new Request([]));
 
     expect($response)->isToolResult()
         ->toolHasNoError()
@@ -19,7 +19,7 @@ test('it returns current time for the app timezone', function (): void {
 });
 
 test('it returns current time for an explicit timezone', function (): void {
-    $response = (new CurrentTime())->handle(new Request([
+    $response = new CurrentTime()->handle(new Request([
         'timezone' => 'America/New_York',
     ]));
 
@@ -30,7 +30,7 @@ test('it returns current time for an explicit timezone', function (): void {
 });
 
 test('it errors for an invalid timezone', function (): void {
-    $response = (new CurrentTime())->handle(new Request([
+    $response = new CurrentTime()->handle(new Request([
         'timezone' => 'Not/AZone',
     ]));
 

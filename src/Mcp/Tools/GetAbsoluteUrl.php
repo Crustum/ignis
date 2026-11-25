@@ -22,6 +22,7 @@ class GetAbsoluteUrl extends Tool
      *
      * @var string
      */
+    #[Override]
     protected string $description = 'Get the absolute URL for a relative path or named route. If no arguments are provided, returns the absolute URL for /.';
 
     /**

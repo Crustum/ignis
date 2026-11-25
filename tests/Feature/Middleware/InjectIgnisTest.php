@@ -9,7 +9,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 function createInjectIgnisResponse(string $body, string $contentType = 'text/html', int $status = 200): Response
 {
-    return (new Response())
+    return new Response()
         ->withStatus($status)
         ->withType($contentType === 'text/html' ? 'html' : $contentType)
         ->withStringBody($body);

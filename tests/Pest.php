@@ -116,14 +116,14 @@ expect()->extend('toolJsonContentToMatchArray', function (array $expectedArray):
     return $this;
 });
 
-if (!function_exists('fixture')) {
+if (!function_exists('fixturePath')) {
     /**
      * Resolve a path under tests/Fixtures.
      *
      * @param string $name Fixture relative path
      * @return string
      */
-    function fixture(string $name): string
+    function fixturePath(string $name): string
     {
         return testDirectory('Fixtures' . DS . $name);
     }
@@ -138,7 +138,7 @@ if (!function_exists('fixtureContent')) {
      */
     function fixtureContent(string $name): string
     {
-        $contents = file_get_contents(fixture($name));
+        $contents = file_get_contents(fixturePath($name));
 
         if ($contents === false) {
             throw new RuntimeException('Fixture not found: ' . $name);

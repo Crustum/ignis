@@ -4,9 +4,9 @@ declare(strict_types=1);
 namespace Crustum\Ignis;
 
 use Cake\Console\CommandCollection;
+use Cake\Container\ContainerInterface;
 use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
-use Cake\Core\ContainerInterface;
 use Cake\Core\Plugin;
 use Cake\Core\PluginApplicationInterface;
 use Cake\Http\MiddlewareQueue;
@@ -43,6 +43,7 @@ class IgnisPlugin extends BasePlugin
      *
      * @var string|null
      */
+    #[Override]
     protected ?string $name = 'Ignis';
 
     /**
@@ -50,6 +51,7 @@ class IgnisPlugin extends BasePlugin
      *
      * @var bool
      */
+    #[Override]
     protected bool $bootstrapEnabled = true;
 
     /**
@@ -57,6 +59,7 @@ class IgnisPlugin extends BasePlugin
      *
      * @var bool
      */
+    #[Override]
     protected bool $consoleEnabled = true;
 
     /**
@@ -64,6 +67,7 @@ class IgnisPlugin extends BasePlugin
      *
      * @var bool
      */
+    #[Override]
     protected bool $middlewareEnabled = true;
 
     /**
@@ -71,6 +75,7 @@ class IgnisPlugin extends BasePlugin
      *
      * @var bool
      */
+    #[Override]
     protected bool $routesEnabled = true;
 
     /**
@@ -178,7 +183,7 @@ class IgnisPlugin extends BasePlugin
     /**
      * Attach Ignis DI via Cake ServiceProvider.
      *
-     * @param \Cake\Core\ContainerInterface $container Application container
+     * @param \Cake\Container\ContainerInterface $container Application container
      * @return void
      */
     public function services(ContainerInterface $container): void

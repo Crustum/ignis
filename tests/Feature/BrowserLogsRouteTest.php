@@ -39,13 +39,7 @@ function loadIgnisRoutes(): void
  */
 function hasBrowserLogsRoute(): bool
 {
-    foreach (Router::getRouteCollection()->routes() as $route) {
-        if ($route->template === '/_ignis/browser-logs') {
-            return true;
-        }
-    }
-
-    return false;
+    return array_any(Router::getRouteCollection()->routes(), fn(\Cake\Routing\Route\Route $route): bool => $route->template === '/_ignis/browser-logs');
 }
 
 it('registers the browser-logs route when the watcher is enabled', function (): void {

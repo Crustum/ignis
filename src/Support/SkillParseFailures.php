@@ -47,7 +47,7 @@ class SkillParseFailures
     public function all(): array
     {
         /** @var \Cake\Collection\CollectionInterface<int, array{name: string, path: string, reason: string}> $entries */
-        $entries = (new Collection($this->failures))
+        $entries = new Collection($this->failures)
             ->map(static fn(string $reason, string $path): array => [
                 'name' => basename(dirname($path)),
                 'path' => $path,
@@ -64,7 +64,7 @@ class SkillParseFailures
      */
     public function skillNames(): array
     {
-        return (new Collection($this->all()))
+        return new Collection($this->all())
             ->extract('name')
             ->unique()
             ->toList();

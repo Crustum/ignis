@@ -5,8 +5,6 @@ namespace Crustum\Ignis\Command;
 
 use Cake\Collection\Collection;
 use Cake\Command\Command;
-use Cake\Console\Arguments;
-use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Cake\Core\Configure;
 use Crustum\Ignis\Mcp\ToolRegistry;
@@ -24,35 +22,30 @@ class ListToolsCommand extends Command
     /**
      * Execute the command.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return int|null
      */
-    public function execute(Arguments $args, ConsoleIo $io): ?int
+    public function execute(): ?int
     {
         $names = ToolRegistry::getToolNames();
         ksort($names);
         $tools = new Collection($names);
-
         if ($tools->isEmpty()) {
-            $io->info('No Ignis MCP tools available in this project.');
+            $this->io->info('No Ignis MCP tools available in this project.');
 
             return static::CODE_SUCCESS;
         }
 
-        if ((string)$args->getOption('format') === 'json') {
-            $this->displayToolsJson($io, $tools);
+        if ((string)$this->args->getOption('format') === 'json') {
+            $this->displayToolsJson($tools);
 
             return static::CODE_SUCCESS;
         }
 
         $projectName = (string)Configure::read('App.name', 'Application');
-        $this->displayIgnisHeader($io, 'Tools', $projectName);
-
+        $this->displayIgnisHeader('Tools', $projectName);
         $count = $tools->count();
-        $this->displayNote($io, "Found {$count} tool" . ($count === 1 ? '' : 's'));
-
-        $this->displayToolsList($io, $tools);
+        $this->displayNote("Found {$count} tool" . ($count === 1 ? '' : 's'));
+        $this->displayToolsList($tools);
 
         return static::CODE_SUCCESS;
     }
@@ -60,27 +53,25 @@ class ListToolsCommand extends Command
     /**
      * Render tools as a list with highlighted names.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param \Cake\Collection\Collection<string, class-string> $tools Tool names mapped to classes
      * @return void
      */
-    protected function displayToolsList(ConsoleIo $io, Collection $tools): void
+    protected function displayToolsList(Collection $tools): void
     {
         foreach ($tools as $name => $class) {
-            $io->out('');
-            $io->out("<info>{$name}</info>");
-            $io->out($this->describe($class));
+            $this->io->out('');
+            $this->io->out("<info>{$name}</info>");
+            $this->io->out($this->describe($class));
         }
     }
 
     /**
      * Render tools as JSON.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param \Cake\Collection\Collection<string, class-string> $tools Tool names mapped to classes
      * @return void
      */
-    protected function displayToolsJson(ConsoleIo $io, Collection $tools): void
+    protected function displayToolsJson(Collection $tools): void
     {
         $list = [];
 
@@ -88,7 +79,7 @@ class ListToolsCommand extends Command
             $list[] = ['name' => $name, 'description' => $this->describe($class)];
         }
 
-        $io->out((string)json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), 0);
+        $this->io->out((string)json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), 0);
     }
 
     /**
@@ -99,7 +90,7 @@ class ListToolsCommand extends Command
      */
     protected function describe(string $class): string
     {
-        $defaults = (new ReflectionClass($class))->getDefaultProperties();
+        $defaults = new ReflectionClass($class)->getDefaultProperties();
         $description = $defaults['description'] ?? '';
 
         return is_string($description) ? $description : '';

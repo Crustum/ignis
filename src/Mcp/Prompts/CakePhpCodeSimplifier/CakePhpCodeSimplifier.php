@@ -5,6 +5,7 @@ namespace Crustum\Ignis\Mcp\Prompts\CakePhpCodeSimplifier;
 
 use Crustum\Ignis\Mcp\Prompts\AbstractIgnisPrompt;
 use Crustum\Mcp\Response;
+use Override;
 
 /**
  * MCP prompt for refining recently modified CakePHP code.
@@ -16,6 +17,7 @@ class CakePhpCodeSimplifier extends AbstractIgnisPrompt
      *
      * @var string
      */
+    #[Override]
     protected string $name = 'cakephp-code-simplifier';
 
     /**
@@ -23,6 +25,7 @@ class CakePhpCodeSimplifier extends AbstractIgnisPrompt
      *
      * @var string
      */
+    #[Override]
     protected string $title = 'cakephp_code_simplifier';
 
     /**
@@ -30,6 +33,7 @@ class CakePhpCodeSimplifier extends AbstractIgnisPrompt
      *
      * @var string
      */
+    #[Override]
     protected string $description = 'Simplifies and refines PHP/CakePHP code for clarity, consistency, and maintainability while preserving all functionality. Focuses on recently modified code unless instructed otherwise.';
 
     /**

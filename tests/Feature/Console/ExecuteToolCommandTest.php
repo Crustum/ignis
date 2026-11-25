@@ -49,7 +49,7 @@ it('outputs JSON with isError false on successful tool execution', function (): 
 
     $this->assertExitSuccess();
 
-    $json = json_decode($this->_out->messages()[0] ?? '', true);
+    $json = json_decode($this->out->messages()[0] ?? '', true);
 
     expect($json)->toHaveKeys(['isError', 'content'])
         ->and($json['isError'])->toBeFalse();
@@ -60,7 +60,7 @@ it('outputs JSON with isError true when the tool returns an error response', fun
         'query' => 'DELETE FROM users',
     ])));
 
-    $json = json_decode($this->_out->messages()[0] ?? '', true);
+    $json = json_decode($this->out->messages()[0] ?? '', true);
 
     expect($json['isError'])->toBeTrue();
 });

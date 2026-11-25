@@ -67,7 +67,7 @@ it('keeps timestamps inside log messages in the same entry', function (string $e
 
     writeFeatureLogFile($logFile, '2024-01-15 10:00:00 Info: Import started' . $eol . $lastEntry);
 
-    $response = (new ReadLogEntries())->handle(new Request([
+    $response = new ReadLogEntries()->handle(new Request([
         'channel' => 'error',
         'entries' => 1,
     ]));
@@ -83,7 +83,7 @@ it('splits entries with custom timestamp formats', function (string $timestamp):
 
     writeFeatureLogFile($logFile, "[{$timestamp}] local.INFO: Import started\n[{$timestamp}] local.ERROR: Import failed");
 
-    $response = (new ReadLogEntries())->handle(new Request([
+    $response = new ReadLogEntries()->handle(new Request([
         'channel' => 'error',
         'entries' => 1,
     ]));

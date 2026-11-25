@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace Crustum\Ignis\Command;
 
 use Cake\Command\Command;
-use Cake\Console\Arguments;
-use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Crustum\Ignis\Mcp\ToolRegistry;
 use Crustum\Ignis\Trait\ConsolePromptTrait;
@@ -36,44 +34,40 @@ class ExecuteToolCommand extends Command
     /**
      * Execute the command.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return int|null
      */
-    public function execute(Arguments $args, ConsoleIo $io): ?int
+    public function execute(): ?int
     {
-        $toolClass = $args->getArgument('tool');
-        $argumentsEncoded = $args->getArgument('arguments');
-
+        $toolClass = $this->args->getArgument('tool');
+        $argumentsEncoded = $this->args->getArgument('arguments');
         if (!is_string($toolClass) || $toolClass === '') {
-            $io->error('Tool class name is required.');
+            $this->io->error('Tool class name is required.');
 
             return static::CODE_ERROR;
         }
 
         if (!is_string($argumentsEncoded) || $argumentsEncoded === '') {
-            $io->error('Encoded arguments are required.');
+            $this->io->error('Encoded arguments are required.');
 
             return static::CODE_ERROR;
         }
 
         if (!ToolRegistry::isToolAllowed($toolClass)) {
-            $io->error("Tool not registered or not allowed: {$toolClass}");
+            $this->io->error("Tool not registered or not allowed: {$toolClass}");
 
             return static::CODE_ERROR;
         }
 
         $decodedPayload = base64_decode($argumentsEncoded, true);
         $arguments = json_decode($decodedPayload !== false ? $decodedPayload : '', true);
-
         if (json_last_error() !== JSON_ERROR_NONE) {
-            $io->error('Invalid arguments format: ' . json_last_error_msg());
+            $this->io->error('Invalid arguments format: ' . json_last_error_msg());
 
             return static::CODE_ERROR;
         }
 
         if (!$this->container->has($toolClass)) {
-            $io->error("Tool not resolvable from container: {$toolClass}");
+            $this->io->error("Tool not resolvable from container: {$toolClass}");
 
             return static::CODE_ERROR;
         }
@@ -81,9 +75,7 @@ class ExecuteToolCommand extends Command
         /** @var object $tool */
         $tool = $this->container->get($toolClass);
         $request = new Request(is_array($arguments) ? $arguments : []);
-
         ob_start();
-
         try {
             $response = $tool->handle($request);
             if (!$response instanceof Response) {
@@ -94,7 +86,7 @@ class ExecuteToolCommand extends Command
 
             $errorResult = Response::error("Tool execution failed (E_THROWABLE): {$throwable->getMessage()}");
 
-            $io->error(json_encode([
+            $this->io->error(json_encode([
                 'isError' => true,
                 'content' => [
                     $errorResult->content()->toTool($tool),
@@ -105,8 +97,7 @@ class ExecuteToolCommand extends Command
         }
 
         ob_end_clean();
-
-        $io->out(json_encode([
+        $this->io->out(json_encode([
             'isError' => $response->isError(),
             'content' => [
                 $response->content()->toTool($tool),

@@ -6,8 +6,8 @@ namespace Crustum\Ignis\Install\Agents;
 use Crustum\Ignis\Contracts\SupportsGuidelines;
 use Crustum\Ignis\Contracts\SupportsMcp;
 use Crustum\Ignis\Contracts\SupportsSkills;
-use Crustum\Ignis\Install\Enums\McpInstallationStrategy;
-use Crustum\Ignis\Install\Enums\Platform;
+use Crustum\Ignis\Install\Enum\McpInstallationStrategy;
+use Crustum\Ignis\Install\Enum\Platform;
 use Override;
 
 /**
@@ -38,7 +38,7 @@ class ClaudeCode extends Agent implements SupportsGuidelines, SupportsMcp, Suppo
     /**
      * System-wide detection configuration.
      *
-     * @param \Crustum\Ignis\Install\Enums\Platform $platform Target platform
+     * @param \Crustum\Ignis\Install\Enum\Platform $platform Target platform
      * @return array{paths?: array<int, string>, command?: string, files?: array<int, string>}
      */
     public function systemDetectionConfig(Platform $platform): array
@@ -69,7 +69,7 @@ class ClaudeCode extends Agent implements SupportsGuidelines, SupportsMcp, Suppo
     /**
      * MCP installation strategy.
      *
-     * @return \Crustum\Ignis\Install\Enums\McpInstallationStrategy
+     * @return \Crustum\Ignis\Install\Enum\McpInstallationStrategy
      */
     #[Override]
     public function mcpInstallationStrategy(): McpInstallationStrategy

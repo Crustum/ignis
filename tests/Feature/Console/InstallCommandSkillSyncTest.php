@@ -119,9 +119,9 @@ function makeSkillSyncCommand(Config $config, Collection $skills, Agent $agent):
             return new Collection([$this->syncAgent]);
         }
 
-        public function runSkillsSync(ConsoleIo $io): void
+        public function runSkillsSync(): void
         {
-            $this->installSkills($io);
+            $this->installSkills();
         }
 
         /**
@@ -143,7 +143,8 @@ function makeSkillSyncCommand(Config $config, Collection $skills, Agent $agent):
 function runSkillsSync(InstallCommand $command): string
 {
     $out = new StubConsoleOutput();
-    $command->runSkillsSync(new ConsoleIo($out, $out));
+    $command->setIo(new ConsoleIo($out, $out));
+    $command->runSkillsSync();
 
     return implode("\n", $out->messages());
 }

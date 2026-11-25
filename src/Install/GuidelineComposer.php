@@ -462,7 +462,7 @@ class GuidelineComposer
         /** @var array<string, GuidelineEntry> $guidelines */
         $guidelines = [];
 
-        foreach ((new SkillPackDiscovery($this->project))->discoverGuidelines() as $entry) {
+        foreach (new SkillPackDiscovery($this->project)->discoverGuidelines() as $entry) {
             $target = $entry['target'];
             $thirdParty = !Composer::isFirstPartyPackage($target);
             $major = $entry['major'];

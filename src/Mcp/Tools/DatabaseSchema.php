@@ -27,6 +27,7 @@ class DatabaseSchema extends Tool
      *
      * @var string
      */
+    #[Override]
     protected string $description = 'Read table names, columns, indexes, foreign keys, views, routines, triggers, and check constraints from a CakePHP database connection. Use summary mode first, then request full details for specific tables with filter.';
 
     /**

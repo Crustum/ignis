@@ -53,7 +53,7 @@ function managedRuleFiles(string ...$slugs): Collection
  */
 function recordManagedRulesTestRule(RuleRepository $repository, string $glob, string $title, string $note): void
 {
-    (new RecordRule($repository))->handle(new Request([
+    new RecordRule($repository)->handle(new Request([
         'glob' => $glob,
         'title' => $title,
         'note' => $note,

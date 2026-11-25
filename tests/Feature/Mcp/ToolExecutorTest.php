@@ -117,7 +117,7 @@ test('resolves timeout from argument, then config, then default', function (): v
 
     $executor = new ToolExecutor();
 
-    $method = (new ReflectionClass($executor))->getMethod('getTimeout');
+    $method = new ReflectionClass($executor)->getMethod('getTimeout');
 
     expect($method->invoke($executor, ['timeout' => 60]))->toBe(60)
         ->and($method->invoke($executor, []))->toBe(300);

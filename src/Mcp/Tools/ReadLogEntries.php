@@ -24,6 +24,7 @@ class ReadLogEntries extends Tool
      *
      * @var string
      */
+    #[Override]
     protected string $description = 'Read the last N entries from a CakePHP log channel configured with Log::setConfig() in config/app.php.';
 
     /**

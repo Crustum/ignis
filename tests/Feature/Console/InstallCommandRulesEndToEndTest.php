@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Cake\Collection\Collection;
-use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
 use Cake\Console\TestSuite\StubConsoleOutput;
 use Cake\Core\Configure;
@@ -74,16 +73,15 @@ function makeRulesEndToEndInstallCommand(
     $ruleRepository ??= new RuleRepository(ProjectRoot::path() . DS . '.ai' . DS . 'rules');
 
     return new class($detector, $config, $guidelineComposer, $skillComposer, $ruleRepository, $project) extends InstallCommand {
-        protected function displayIgnisHeader(ConsoleIo $io, string $featureName, string $projectName): void
+        protected function displayIgnisHeader(string $featureName, string $projectName): void
         {
         }
 
-        protected function outro(ConsoleIo $io): void
+        protected function outro(): void
         {
         }
 
         protected function installFeature(
-            ConsoleIo $io,
             Collection $agents,
             string $emptyMessage,
             string $headerMessage,
@@ -94,7 +92,6 @@ function makeRulesEndToEndInstallCommand(
             bool $withDelay = false,
         ): void {
             parent::installFeature(
-                $io,
                 $agents,
                 $emptyMessage,
                 $headerMessage,
@@ -102,6 +99,7 @@ function makeRulesEndToEndInstallCommand(
                 $processor,
                 $featureName,
                 $beforeProcess,
+                $withDelay,
             );
         }
     };
@@ -118,12 +116,8 @@ function runRulesEndToEndInstall(InstallCommand $command): ?int
     $out = new StubConsoleOutput();
     $err = new StubConsoleOutput();
     $io = new ConsoleIo($out, $err);
-    $args = new Arguments([], [
-        'guidelines' => true,
-        'no-interaction' => true,
-    ], []);
 
-    return $command->execute($args, $io);
+    return $command->run(['--guidelines', '--no-interaction'], $io);
 }
 
 it('extracts path-scoped rules into .ai/rules/ignis when running ignis install with rules enabled', function (): void {

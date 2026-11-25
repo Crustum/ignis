@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Cake\Collection\Collection;
 use Cake\Command\Command;
-use Cake\Console\Arguments;
 use Cake\Console\CommandInterface;
 use Cake\Console\ConsoleIo;
+use Cake\Console\ConsoleIoInterface;
 use Cake\Console\TestSuite\StubConsoleOutput;
 use Cake\Core\Configure;
 use Crustum\Ignis\Command\InstallCommand;
@@ -69,10 +69,8 @@ it('calls install command with a guidelines flag when guidelines are enabled', f
     $config->setSkills([]);
 
     $command = new TestableUpdateCommand($config);
-    $args = new Arguments([], ['no-discover' => true], ['no-discover']);
-    $io = silentConsoleIo();
 
-    expect($command->execute($args, $io))->toBe(Command::CODE_SUCCESS)
+    expect($command->run(['--no-discover'], silentConsoleIo()))->toBe(Command::CODE_SUCCESS)
         ->and($command->executeCommandCalls)->toBe(1)
         ->and($command->executeCommandClass)->toBe(InstallCommand::class)
         ->and($command->executeCommandArgs)->toBe(['--no-interaction', '--guidelines']);
@@ -85,10 +83,8 @@ it('calls install command with skills flag when skills are configured', function
     $config->setSkills(['test-skill']);
 
     $command = new TestableUpdateCommand($config);
-    $args = new Arguments([], ['no-discover' => true], ['no-discover']);
-    $io = silentConsoleIo();
 
-    expect($command->execute($args, $io))->toBe(Command::CODE_SUCCESS)
+    expect($command->run(['--no-discover'], silentConsoleIo()))->toBe(Command::CODE_SUCCESS)
         ->and($command->executeCommandCalls)->toBe(1)
         ->and($command->executeCommandClass)->toBe(InstallCommand::class)
         ->and($command->executeCommandArgs)->toBe(['--no-interaction', '--skills']);
@@ -101,10 +97,8 @@ it('calls install command with both flags when guidelines and skills are enabled
     $config->setSkills(['test-skill']);
 
     $command = new TestableUpdateCommand($config);
-    $args = new Arguments([], ['no-discover' => true], ['no-discover']);
-    $io = silentConsoleIo();
 
-    expect($command->execute($args, $io))->toBe(Command::CODE_SUCCESS)
+    expect($command->run(['--no-discover'], silentConsoleIo()))->toBe(Command::CODE_SUCCESS)
         ->and($command->executeCommandCalls)->toBe(1)
         ->and($command->executeCommandClass)->toBe(InstallCommand::class)
         ->and($command->executeCommandArgs)->toBe(['--no-interaction', '--guidelines', '--skills']);
@@ -117,10 +111,8 @@ it('does not pass mcp flag to install command even when mcp is configured', func
     $config->setMcp(true);
 
     $command = new TestableUpdateCommand($config);
-    $args = new Arguments([], ['no-discover' => true], ['no-discover']);
-    $io = silentConsoleIo();
 
-    expect($command->execute($args, $io))->toBe(Command::CODE_SUCCESS)
+    expect($command->run(['--no-discover'], silentConsoleIo()))->toBe(Command::CODE_SUCCESS)
         ->and($command->executeCommandCalls)->toBe(1)
         ->and($command->executeCommandClass)->toBe(InstallCommand::class)
         ->and($command->executeCommandArgs)->toBe(['--no-interaction', '--guidelines']);
@@ -134,10 +126,8 @@ it('calls install command with skills flag when .ai/skills directory exists but 
     ensureDirectoryExists(base_path('.ai/skills'));
 
     $command = new TestableUpdateCommand($config);
-    $args = new Arguments([], ['no-discover' => true], ['no-discover']);
-    $io = silentConsoleIo();
 
-    expect($command->execute($args, $io))->toBe(Command::CODE_SUCCESS)
+    expect($command->run(['--no-discover'], silentConsoleIo()))->toBe(Command::CODE_SUCCESS)
         ->and($command->executeCommandCalls)->toBe(1)
         ->and($command->executeCommandClass)->toBe(InstallCommand::class)
         ->and($command->executeCommandArgs)->toBe(['--no-interaction', '--skills']);
@@ -149,10 +139,8 @@ it('does not run discovery when --no-discover flag is set', function (): void {
     $config->setSkills(['existing-skill']);
 
     $command = new TestableUpdateCommand($config);
-    $args = new Arguments([], ['no-discover' => true], ['no-discover']);
-    $io = silentConsoleIo();
 
-    expect($command->execute($args, $io))->toBe(Command::CODE_SUCCESS)
+    expect($command->run(['--no-discover'], silentConsoleIo()))->toBe(Command::CODE_SUCCESS)
         ->and($command->discoverNewContentCalled)->toBeFalse()
         ->and($command->executeCommandCalls)->toBe(1)
         ->and($command->executeCommandClass)->toBe(InstallCommand::class)
@@ -166,10 +154,8 @@ it('runs discovery by default when --no-discover is not set', function (): void 
     $config->setSkills(['existing-skill']);
 
     $command = new TestableUpdateCommand($config);
-    $args = new Arguments([], [], []);
-    $io = silentConsoleIo();
 
-    expect($command->execute($args, $io))->toBe(Command::CODE_SUCCESS)
+    expect($command->run([], silentConsoleIo()))->toBe(Command::CODE_SUCCESS)
         ->and($command->discoverNewContentCalled)->toBeTrue()
         ->and($command->executeCommandCalls)->toBe(1)
         ->and($config->getSkills())->toBe(['existing-skill']);
@@ -184,10 +170,7 @@ it('does not change config when no new packages are found during discovery', fun
     $command = new TestableUpdateCommand($config);
     $command->resolvedNewPackages = new Collection([]);
 
-    $args = new Arguments([], [], []);
-    $io = silentConsoleIo();
-
-    expect($command->execute($args, $io))->toBe(Command::CODE_SUCCESS)
+    expect($command->run([], silentConsoleIo()))->toBe(Command::CODE_SUCCESS)
         ->and($command->discoverNewContentCalled)->toBeTrue()
         ->and($config->getPackages())->toBe([]);
 });
@@ -205,8 +188,11 @@ it('reports skill parse failures recorded during the install run', function (): 
 
     $command = new class($config) extends TestableUpdateCommand {
         #[\Override]
-        public function executeCommand(CommandInterface|string $command, array $args = [], ?ConsoleIo $io = null): ?int
-        {
+        public function executeCommand(
+            CommandInterface|string $command,
+            array $args = [],
+            ?ConsoleIoInterface $io = null,
+        ): ?int {
             $container = Configure::read('app.container');
             $container->get(SkillParseFailures::class)->record(
                 testAppPath('.ai/skills/broken-frontmatter/SKILL.md'),
@@ -217,11 +203,10 @@ it('reports skill parse failures recorded during the install run', function (): 
         }
     };
 
-    $args = new Arguments([], ['no-discover' => true], ['no-discover']);
     $out = new StubConsoleOutput();
 
     try {
-        expect($command->execute($args, new ConsoleIo($out, $out)))->toBe(Command::CODE_SUCCESS);
+        expect($command->run(['--no-discover'], new ConsoleIo($out, $out)))->toBe(Command::CODE_SUCCESS);
 
         $output = implode("\n", $out->messages());
 
@@ -241,10 +226,8 @@ it('skips skills when --ignore-skills flag is set even if skills are configured'
     $config->setSkills(['test-skill']);
 
     $command = new TestableUpdateCommand($config);
-    $args = new Arguments([], ['ignore-skills' => true, 'no-discover' => true], ['ignore-skills', 'no-discover']);
-    $io = silentConsoleIo();
 
-    expect($command->execute($args, $io))->toBe(Command::CODE_SUCCESS)
+    expect($command->run(['--ignore-skills', '--no-discover'], silentConsoleIo()))->toBe(Command::CODE_SUCCESS)
         ->and($command->executeCommandCalls)->toBe(1)
         ->and($command->executeCommandClass)->toBe(InstallCommand::class)
         ->and($command->executeCommandArgs)->toBe(['--no-interaction', '--guidelines']);
@@ -258,10 +241,8 @@ it('skips skills when --ignore-skills flag is set even if .ai/skills directory e
     ensureDirectoryExists(base_path('.ai/skills'));
 
     $command = new TestableUpdateCommand($config);
-    $args = new Arguments([], ['ignore-skills' => true, 'no-discover' => true], ['ignore-skills', 'no-discover']);
-    $io = silentConsoleIo();
 
-    expect($command->execute($args, $io))->toBe(Command::CODE_SUCCESS)
+    expect($command->run(['--ignore-skills', '--no-discover'], silentConsoleIo()))->toBe(Command::CODE_SUCCESS)
         ->and($command->executeCommandCalls)->toBe(1)
         ->and($command->executeCommandClass)->toBe(InstallCommand::class)
         ->and($command->executeCommandArgs)->toBe(['--no-interaction', '--guidelines']);
@@ -290,10 +271,7 @@ it('skips new-package discovery prompt when running in non-interactive mode', fu
     $command = new TestableUpdateCommand($config);
     $command->resolvedNewPackages = new Collection(['vendor/awesome-pkg' => $newPackage]);
 
-    $args = new Arguments([], ['no-interaction' => true], ['no-interaction']);
-    $io = silentConsoleIo();
-
-    expect($command->execute($args, $io))->toBe(Command::CODE_SUCCESS)
+    expect($command->run(['--no-interaction'], silentConsoleIo()))->toBe(Command::CODE_SUCCESS)
         ->and($command->discoverNewContentCalled)->toBeTrue()
         ->and($config->getPackages())->toBe([]);
 });
@@ -315,10 +293,7 @@ it('skips new-package discovery prompt when running as a composer script', funct
     };
     $command->resolvedNewPackages = new Collection(['vendor/awesome-pkg' => $newPackage]);
 
-    $args = new Arguments([], [], []);
-    $io = silentConsoleIo();
-
-    expect($command->execute($args, $io))->toBe(Command::CODE_SUCCESS)
+    expect($command->run([], silentConsoleIo()))->toBe(Command::CODE_SUCCESS)
         ->and($command->discoverNewContentCalled)->toBeTrue()
         ->and($config->getPackages())->toBe([]);
 });

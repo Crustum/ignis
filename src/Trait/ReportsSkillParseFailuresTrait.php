@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Crustum\Ignis\Trait;
 
-use Cake\Console\ConsoleIo;
 use Cake\Core\Configure;
 use Crustum\Ignis\Support\ProjectRoot;
 use Crustum\Ignis\Support\SkillParseFailures;
@@ -17,10 +16,9 @@ trait ReportsSkillParseFailuresTrait
     /**
      * Report recorded skill parse failures before the outro.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return void
      */
-    protected function reportSkillParseFailures(ConsoleIo $io): void
+    protected function reportSkillParseFailures(): void
     {
         $failures = $this->skillParseFailures();
 
@@ -30,8 +28,8 @@ trait ReportsSkillParseFailuresTrait
 
         $entries = $failures->all();
 
-        $io->out('');
-        $io->warning(sprintf(
+        $this->io->out('');
+        $this->io->warning(sprintf(
             'Skipped %d %s with invalid or incomplete frontmatter, leaving existing %s unchanged:',
             count($entries),
             count($entries) === 1 ? 'skill' : 'skills',
@@ -40,7 +38,7 @@ trait ReportsSkillParseFailuresTrait
 
         foreach ($entries as $entry) {
             $location = $this->repoRelativeSkillPath($entry['path']);
-            $io->out(rtrim(sprintf('  - %s (%s): %s', $entry['name'], $location, $entry['reason']), ': '));
+            $this->io->out(rtrim(sprintf('  - %s (%s): %s', $entry['name'], $location, $entry['reason']), ': '));
         }
     }
 

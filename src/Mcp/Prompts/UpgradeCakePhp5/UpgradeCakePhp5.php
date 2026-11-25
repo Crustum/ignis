@@ -7,6 +7,7 @@ use Crustum\Ignis\Mcp\Prompts\AbstractIgnisPrompt;
 use Crustum\Ignis\Support\PackageRegistry;
 use Crustum\Inspector\ProjectManager;
 use Crustum\Mcp\Response;
+use Override;
 
 /**
  * MCP prompt for upgrading applications from CakePHP 4.x to 5.x.
@@ -18,6 +19,7 @@ class UpgradeCakePhp5 extends AbstractIgnisPrompt
      *
      * @var string
      */
+    #[Override]
     protected string $name = 'upgrade-cakephp-5';
 
     /**
@@ -25,6 +27,7 @@ class UpgradeCakePhp5 extends AbstractIgnisPrompt
      *
      * @var string
      */
+    #[Override]
     protected string $title = 'upgrade_cakephp_5';
 
     /**
@@ -32,6 +35,7 @@ class UpgradeCakePhp5 extends AbstractIgnisPrompt
      *
      * @var string
      */
+    #[Override]
     protected string $description = 'Provides step-by-step guidance for upgrading from CakePHP 4.x to 5.x.';
 
     /**

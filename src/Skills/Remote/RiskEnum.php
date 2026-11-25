@@ -6,7 +6,7 @@ namespace Crustum\Ignis\Skills\Remote;
 /**
  * Risk levels reported by a remote skill audit.
  */
-enum Risk: string
+enum RiskEnum: string
 {
     case Critical = 'critical';
     case High = 'high';

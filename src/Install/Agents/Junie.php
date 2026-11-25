@@ -6,7 +6,7 @@ namespace Crustum\Ignis\Install\Agents;
 use Crustum\Ignis\Contracts\SupportsGuidelines;
 use Crustum\Ignis\Contracts\SupportsMcp;
 use Crustum\Ignis\Contracts\SupportsSkills;
-use Crustum\Ignis\Install\Enums\Platform;
+use Crustum\Ignis\Install\Enum\Platform;
 use Override;
 
 /**
@@ -48,7 +48,7 @@ class Junie extends Agent implements SupportsGuidelines, SupportsMcp, SupportsSk
     /**
      * System-wide detection configuration.
      *
-     * @param \Crustum\Ignis\Install\Enums\Platform $platform Target platform
+     * @param \Crustum\Ignis\Install\Enum\Platform $platform Target platform
      * @return array{paths?: array<int, string>, command?: string, files?: array<int, string>}
      */
     public function systemDetectionConfig(Platform $platform): array

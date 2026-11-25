@@ -19,6 +19,7 @@ class ThrowingTool extends Tool
      *
      * @var string
      */
+    #[\Override]
     protected string $description = 'A test tool that always throws an exception';
 
     /**

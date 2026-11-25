@@ -77,7 +77,7 @@ test('it can read Configure through the MCP tool', function (): void {
 });
 
 test('it can resolve services from the application container', function (): void {
-    $container = new Container();
+    $container = new \Cake\Container\Container();
     $container->addShared('demo.service', fn (): string => 'works');
     Configure::write('app.container', $container);
 

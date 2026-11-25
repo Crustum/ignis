@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Crustum\Ignis\Install\Detection;
 
 use Crustum\Ignis\Install\Contracts\DetectionStrategy;
-use Crustum\Ignis\Install\Enums\Platform;
+use Crustum\Ignis\Install\Enum\Platform;
 
 /**
  * Detects installation by checking for configured directories or glob patterns.
@@ -15,7 +15,7 @@ class DirectoryDetectionStrategy implements DetectionStrategy
      * Detect if configured directories exist.
      *
      * @param array{command?: string, basePath?: string, files?: array<int, string>, paths?: array<int, string>} $config Detection configuration
-     * @param \Crustum\Ignis\Install\Enums\Platform|null $platform Target platform
+     * @param \Crustum\Ignis\Install\Enum\Platform|null $platform Target platform
      * @return bool
      */
     public function detect(array $config, ?Platform $platform = null): bool
@@ -51,7 +51,7 @@ class DirectoryDetectionStrategy implements DetectionStrategy
      * Expand environment variables and home directory shortcuts in a path.
      *
      * @param string $path Raw path
-     * @param \Crustum\Ignis\Install\Enums\Platform|null $platform Target platform
+     * @param \Crustum\Ignis\Install\Enum\Platform|null $platform Target platform
      * @return string
      */
     protected function expandPath(string $path, ?Platform $platform = null): string

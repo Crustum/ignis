@@ -6,8 +6,8 @@ namespace Crustum\Ignis\Install\Agents;
 use Cake\Core\Configure;
 use Crustum\Ignis\Contracts\SupportsMcp;
 use Crustum\Ignis\Install\Detection\DetectionStrategyFactory;
-use Crustum\Ignis\Install\Enums\McpInstallationStrategy;
-use Crustum\Ignis\Install\Enums\Platform;
+use Crustum\Ignis\Install\Enum\McpInstallationStrategy;
+use Crustum\Ignis\Install\Enum\Platform;
 use Crustum\Ignis\Install\InstallPath;
 use Crustum\Ignis\Install\Mcp\FileWriter;
 use Crustum\Ignis\Install\Mcp\TomlFileWriter;
@@ -87,7 +87,7 @@ abstract class Agent implements SupportsMcp
     /**
      * Detection configuration for system-wide installation.
      *
-     * @param \Crustum\Ignis\Install\Enums\Platform $platform Target platform
+     * @param \Crustum\Ignis\Install\Enum\Platform $platform Target platform
      * @return array{paths?: array<int, string>, command?: string, files?: array<int, string>}
      */
     abstract public function systemDetectionConfig(Platform $platform): array;
@@ -102,7 +102,7 @@ abstract class Agent implements SupportsMcp
     /**
      * Detect whether the agent is installed on the system.
      *
-     * @param \Crustum\Ignis\Install\Enums\Platform $platform Target platform
+     * @param \Crustum\Ignis\Install\Enum\Platform $platform Target platform
      * @return bool
      */
     public function detectOnSystem(Platform $platform): bool
@@ -130,7 +130,7 @@ abstract class Agent implements SupportsMcp
     /**
      * MCP installation strategy for this agent.
      *
-     * @return \Crustum\Ignis\Install\Enums\McpInstallationStrategy
+     * @return \Crustum\Ignis\Install\Enum\McpInstallationStrategy
      */
     public function mcpInstallationStrategy(): McpInstallationStrategy
     {

@@ -39,7 +39,7 @@ it('keeps timestamps and stack traces inside the last error', function (string $
         '2024-01-15 10:00:00 Info: Import started' . $eol . $errorEntry . $eol . '2024-01-15 10:02:00 Info: Import stopped',
     );
 
-    $response = (new LastError())->handle(new Request([]));
+    $response = new LastError()->handle(new Request([]));
 
     expect($response)->isToolResult()->toolHasNoError()
         ->and(toolResponseText($response))->toBe($errorEntry);
@@ -54,7 +54,7 @@ it('ignores error level text inside later non-error messages', function (string 
 
     writeFeatureLogFile($logFile, $errorEntry . "\n" . $entry);
 
-    $response = (new LastError())->handle(new Request([]));
+    $response = new LastError()->handle(new Request([]));
 
     expect($response)->isToolResult()->toolHasNoError()
         ->and(toolResponseText($response))->toBe($errorEntry);
@@ -76,7 +76,7 @@ it('ignores error level text inside later CakePHP messages', function (): void {
         $errorEntry . "\n" . '2024-01-15 10:01:00 Info: Replayed production.ERROR: Historical failure',
     );
 
-    $response = (new LastError())->handle(new Request([]));
+    $response = new LastError()->handle(new Request([]));
 
     expect($response)->isToolResult()->toolHasNoError()
         ->and(toolResponseText($response))->toBe($errorEntry);
@@ -89,7 +89,7 @@ it('does not find an error when only message text contains an error level', func
 
     writeFeatureLogFile($logFile, '[2024-01-15 10:00:00] local.INFO: Replayed production.ERROR: Historical failure');
 
-    $response = (new LastError())->handle(new Request([]));
+    $response = new LastError()->handle(new Request([]));
 
     expect($response)->isToolResult()->toolHasError()
         ->toolTextContains('Unable to find an ERROR entry');
@@ -104,7 +104,7 @@ it('recognizes error entries with custom channel names', function (string $chann
 
     writeFeatureLogFile($logFile, $errorEntry);
 
-    $response = (new LastError())->handle(new Request([]));
+    $response = new LastError()->handle(new Request([]));
 
     expect($response)->isToolResult()->toolHasNoError()
         ->and(toolResponseText($response))->toBe($errorEntry);
@@ -122,7 +122,7 @@ it('finds entries logged above the error level', function (string $level): void 
         "[2024-01-15 10:00:00] local.ERROR: Older failure\n" . $entry . "\n[2024-01-15 10:02:00] local.INFO: Retrying",
     );
 
-    $response = (new LastError())->handle(new Request([]));
+    $response = new LastError()->handle(new Request([]));
 
     expect($response)->isToolResult()->toolHasNoError()
         ->and(toolResponseText($response))->toBe($entry);
@@ -137,7 +137,7 @@ it('finds error entries with custom timestamp formats', function (string $timest
 
     writeFeatureLogFile($logFile, $entry . "\n[{$timestamp}] local.INFO: Retrying");
 
-    $response = (new LastError())->handle(new Request([]));
+    $response = new LastError()->handle(new Request([]));
 
     expect($response)->isToolResult()->toolHasNoError()
         ->and(toolResponseText($response))->toBe($entry);
@@ -157,7 +157,7 @@ it('finds critical entries in Logstash-formatted logs', function (): void {
         '{"@timestamp":"2024-01-15T10:01:00.000Z","message":"Logstash info","channel":"local","level":"INFO","monolog_level":200}',
     ]));
 
-    $response = (new LastError())->handle(new Request([]));
+    $response = new LastError()->handle(new Request([]));
 
     expect($response)->isToolResult()->toolHasNoError()
         ->toolTextContains('Logstash critical found')

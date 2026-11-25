@@ -76,7 +76,7 @@ class NullSchemaDriver extends DatabaseSchemaDriver
             }
 
             /** @var array<int, array<string, mixed>> $tables */
-            $tables = (new Collection($connection->getSchemaCollection()->listTables()))
+            $tables = new Collection($connection->getSchemaCollection()->listTables())
                 ->map(fn(string $table): array => ['name' => $table])
                 ->toList();
 

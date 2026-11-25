@@ -98,7 +98,7 @@ class SkillAuditor
                     continue;
                 }
 
-                $risk = Risk::tryFrom((string)($audit['risk'] ?? ''));
+                $risk = RiskEnum::tryFrom((string)($audit['risk'] ?? ''));
 
                 if ($risk === null) {
                     continue;

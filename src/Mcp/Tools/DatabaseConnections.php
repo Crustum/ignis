@@ -12,6 +12,7 @@ use Crustum\Mcp\Request;
 use Crustum\Mcp\Response;
 use Crustum\Mcp\Server\Tool;
 use Crustum\Mcp\Server\Tools\Annotations\IsReadOnly;
+use Override;
 use Throwable;
 
 /**
@@ -25,6 +26,7 @@ class DatabaseConnections extends Tool
      *
      * @var string
      */
+    #[Override]
     protected string $description = 'List configured CakePHP datasource connection names with their engine types. SQL connections work with database-query and database-schema; other engines need their own tools (e.g. mongo-database-query for mongo).';
 
     /**

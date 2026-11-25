@@ -118,7 +118,7 @@ class SkillComposer
     {
         $skills = [];
 
-        foreach ((new SkillPackDiscovery($this->project))->discover() as $entry) {
+        foreach (new SkillPackDiscovery($this->project)->discover() as $entry) {
             foreach ($this->discoverSkillsFromDirectory($entry['skillPath'], $entry['target']) as $key => $skill) {
                 $skills[$key] = $skill;
             }

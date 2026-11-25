@@ -13,7 +13,7 @@ class BrowserLogger
     /**
      * @var array<int, string>
      */
-    private const ALL_BROWSER_LOG_TYPES = [
+    private const array ALL_BROWSER_LOG_TYPES = [
         'log',
         'debug',
         'info',
@@ -25,7 +25,7 @@ class BrowserLogger
     /**
      * @var array<string, array<int, string>>
      */
-    private const BROWSER_LOG_LEVEL_TYPES = [
+    private const array BROWSER_LOG_LEVEL_TYPES = [
         'error' => ['error'],
         'warning' => ['warning', 'error'],
         'info' => ['info', 'warning', 'error'],

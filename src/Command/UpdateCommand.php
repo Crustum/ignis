@@ -5,9 +5,7 @@ namespace Crustum\Ignis\Command;
 
 use Cake\Collection\Collection;
 use Cake\Command\Command;
-use Cake\Console\Arguments;
 use Cake\Console\CommandFactoryInterface;
-use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Crustum\Ignis\Install\ThirdPartyPackage;
 use Crustum\Ignis\Support\Config;
@@ -43,41 +41,36 @@ class UpdateCommand extends Command
     /**
      * Execute the command.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return int|null
      */
-    public function execute(Arguments $args, ConsoleIo $io): ?int
+    public function execute(): ?int
     {
         $this->skillParseFailures()->flush();
-
         if (!$this->config->isValid()) {
-            $io->error('Please set up Ignis with [php bin/cake.php ignis install] first.');
+            $this->io->error('Please set up Ignis with [php bin/cake.php ignis install] first.');
 
             return static::CODE_ERROR;
         }
 
         $guidelines = $this->config->getGuidelines();
         $skillsPath = ProjectRoot::path() . DS . '.ai' . DS . 'skills';
-        $hasSkills = $args->getBooleanOption('ignore-skills') !== true
+        $hasSkills = $this->args->getBooleanOption('ignore-skills') !== true
             && ($this->config->hasSkills() || is_dir($skillsPath));
-
         if (!$guidelines && !$hasSkills) {
             return static::CODE_SUCCESS;
         }
 
         if ($this->config->getAgents() === []) {
-            $io->error('Please set up Ignis with [php bin/cake.php ignis install] first.');
+            $this->io->error('Please set up Ignis with [php bin/cake.php ignis install] first.');
 
             return static::CODE_ERROR;
         }
 
-        if ($args->getBooleanOption('no-discover') !== true) {
-            $this->discoverNewContent($args, $io);
+        if ($this->args->getBooleanOption('no-discover') !== true) {
+            $this->discoverNewContent();
         }
 
         $installArgs = ['--no-interaction'];
-
         if ($guidelines) {
             $installArgs[] = '--guidelines';
         }
@@ -86,19 +79,18 @@ class UpdateCommand extends Command
             $installArgs[] = '--skills';
         }
 
-        $pathOption = $args->getOption('path');
-
+        $pathOption = $this->args->getOption('path');
         if (is_string($pathOption) && $pathOption !== '') {
             $installArgs[] = '--path=' . $pathOption;
         }
 
-        if ($args->getBooleanOption('force') === true) {
+        if ($this->args->getBooleanOption('force') === true) {
             $installArgs[] = '--force';
         }
 
-        $this->executeCommand(InstallCommand::class, $installArgs, $io);
-        $this->reportSkillParseFailures($io);
-        $io->success('Ignis guidelines and skills updated successfully.');
+        $this->executeCommand(InstallCommand::class, $installArgs);
+        $this->reportSkillParseFailures();
+        $this->io->success('Ignis guidelines and skills updated successfully.');
 
         return static::CODE_SUCCESS;
     }
@@ -106,35 +98,29 @@ class UpdateCommand extends Command
     /**
      * Discover and optionally add newly available third-party packages.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return void
      */
-    protected function discoverNewContent(Arguments $args, ConsoleIo $io): void
+    protected function discoverNewContent(): void
     {
         $newPackages = $this->resolveNewPackages();
-
         if ($newPackages->isEmpty()) {
             return;
         }
 
-        if (!$this->isInteractive($args, $io) || $this->runningAsComposerScript()) {
+        if (!$this->isInteractive() || $this->runningAsComposerScript()) {
             return;
         }
 
         $options = $newPackages
             ->map(fn(ThirdPartyPackage $package, string $name): array => [$name => $package->displayLabel()])
             ->reduce(fn(array $carry, array $item): array => array_merge($carry, $item), []);
-
         $selectedPackages = $this->promptMultiselect(
-            $io,
             'New packages with guidelines/skills discovered! Which would you like to add?',
             $options,
             [],
             false,
             'Select packages to include their guidelines and skills',
         );
-
         if ($selectedPackages !== []) {
             $this->config->setPackages(array_merge($this->config->getPackages(), $selectedPackages));
         }

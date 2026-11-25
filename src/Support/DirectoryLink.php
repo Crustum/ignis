@@ -43,7 +43,7 @@ class DirectoryLink
      */
     public static function instance(): self
     {
-        if (!self::$instance instanceof DirectoryLink) {
+        if (!self::$instance instanceof self) {
             self::$instance = new self();
         }
 

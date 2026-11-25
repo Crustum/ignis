@@ -4,9 +4,7 @@ declare(strict_types=1);
 namespace Crustum\Ignis\Command;
 
 use Cake\Command\Command;
-use Cake\Console\Arguments;
 use Cake\Console\CommandFactoryInterface;
-use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Crustum\Ignis\Trait\ConsolePromptTrait;
 use Crustum\Mcp\Command\McpStartCommand;
@@ -32,13 +30,11 @@ class StartCommand extends Command
     /**
      * Execute the command.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return int|null
      */
-    public function execute(Arguments $args, ConsoleIo $io): ?int
+    public function execute(): ?int
     {
-        return $this->executeCommand(McpStartCommand::class, ['cake-ignis'], $io);
+        return $this->executeCommand(McpStartCommand::class, ['cake-ignis']);
     }
 
     /**

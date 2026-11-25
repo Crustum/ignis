@@ -4,9 +4,7 @@ declare(strict_types=1);
 namespace Crustum\Ignis\Command;
 
 use Cake\Command\Command;
-use Cake\Console\Arguments;
 use Cake\Console\CommandFactoryInterface;
-use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Crustum\Ignis\Trait\ConsolePromptTrait;
 use Crustum\Mcp\Command\McpInspectorCommand;
@@ -32,33 +30,27 @@ class InspectorCommand extends Command
     /**
      * Execute the command.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return int|null
      */
-    public function execute(Arguments $args, ConsoleIo $io): ?int
+    public function execute(): ?int
     {
         $inspectorArgs = ['cake-ignis'];
-
-        $host = $args->getOption('host');
-
+        $host = $this->args->getOption('host');
         if (is_string($host) && $host !== '') {
             $inspectorArgs[] = '--host=' . $host;
         }
 
-        $port = $args->getOption('port');
-
+        $port = $this->args->getOption('port');
         if (is_string($port) && $port !== '') {
             $inspectorArgs[] = '--port=' . $port;
         }
 
-        $url = $args->getOption('url');
-
+        $url = $this->args->getOption('url');
         if (is_string($url) && $url !== '') {
             $inspectorArgs[] = '--url=' . $url;
         }
 
-        return $this->executeCommand(McpInspectorCommand::class, $inspectorArgs, $io);
+        return $this->executeCommand(McpInspectorCommand::class, $inspectorArgs);
     }
 
     /**

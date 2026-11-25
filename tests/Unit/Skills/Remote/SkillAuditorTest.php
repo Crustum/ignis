@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Cake\Core\Configure;
 use Crustum\Ignis\Skills\Remote\AuditResult;
-use Crustum\Ignis\Skills\Remote\Risk;
+use Crustum\Ignis\Skills\Remote\RiskEnum;
 use Crustum\Ignis\Skills\Remote\SkillAuditor;
 
 beforeEach(function (): void {
@@ -16,13 +16,13 @@ afterEach(function (): void {
 });
 
 it('reports configured when audit url is set', function (): void {
-    expect((new SkillAuditor())->isConfigured())->toBeTrue();
+    expect(new SkillAuditor()->isConfigured())->toBeTrue();
 });
 
 it('reports not configured when audit url is unset', function (): void {
     Configure::delete('Ignis.hosted.audit_url');
 
-    expect((new SkillAuditor())->isConfigured())->toBeFalse();
+    expect(new SkillAuditor()->isConfigured())->toBeFalse();
 });
 
 it('returns empty array without http when audit url is unset', function (): void {
@@ -57,12 +57,12 @@ it('returns audit results for skills', function (): void {
         ->and($results['skill-one'])->toHaveCount(3)
         ->and($results['skill-one'][0])->toBeInstanceOf(AuditResult::class)
         ->and($results['skill-one'][0]->partner)->toBe('ath')
-        ->and($results['skill-one'][0]->risk)->toBe(Risk::Safe)
+        ->and($results['skill-one'][0]->risk)->toBe(RiskEnum::Safe)
         ->and($results['skill-one'][1]->partner)->toBe('socket')
-        ->and($results['skill-one'][1]->risk)->toBe(Risk::Low)
+        ->and($results['skill-one'][1]->risk)->toBe(RiskEnum::Low)
         ->and($results['skill-one'][1]->alerts)->toBe(2)
         ->and($results['skill-one'][2]->partner)->toBe('snyk')
-        ->and($results['skill-one'][2]->risk)->toBe(Risk::Safe);
+        ->and($results['skill-one'][2]->risk)->toBe(RiskEnum::Safe);
 });
 
 it('returns audit results for multiple skills', function (): void {
@@ -81,7 +81,7 @@ it('returns audit results for multiple skills', function (): void {
     expect($results)->toHaveCount(2)
         ->and($results)->toHaveKey('skill-one')
         ->and($results)->toHaveKey('skill-two')
-        ->and($results['skill-two'][0]->risk)->toBe(Risk::High);
+        ->and($results['skill-two'][0]->risk)->toBe(RiskEnum::High);
 });
 
 it('sends correct query parameters', function (): void {

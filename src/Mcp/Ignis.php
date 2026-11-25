@@ -20,6 +20,7 @@ use Crustum\Ignis\Mcp\Tools\ReadLogEntries;
 use Crustum\Ignis\Mcp\Tools\RecordRule;
 use Crustum\Ignis\Mcp\Tools\Tinker;
 use Crustum\Mcp\Server;
+use Override;
 
 /**
  * CakePHP Ignis MCP server.
@@ -31,6 +32,7 @@ class Ignis extends Server
      *
      * @var string
      */
+    #[Override]
     protected string $name = 'Cake Ignis';
 
     /**
@@ -38,6 +40,7 @@ class Ignis extends Server
      *
      * @var string
      */
+    #[Override]
     protected string $instructions = 'CakePHP MCP server offering database schema access, error logs, and project information.';
 
     /**
@@ -45,6 +48,7 @@ class Ignis extends Server
      *
      * @var int
      */
+    #[Override]
     public int $defaultPaginationLength = 50;
 
     /**
@@ -99,11 +103,11 @@ class Ignis extends Server
         $excluded = is_array($excluded) ? $excluded : [];
         $included = is_array($included) ? $included : [];
 
-        $afterExclude = (new Collection($available))
+        $afterExclude = new Collection($available)
             ->filter(fn(string $class): bool => !in_array($class, $excluded, true))
             ->toList();
 
-        return (new Collection(array_merge($afterExclude, array_filter($included, is_string(...)))))
+        return new Collection(array_merge($afterExclude, array_filter($included, is_string(...))))
             ->filter(fn(string $class): bool => class_exists($class))
             ->unique()
             ->toList();

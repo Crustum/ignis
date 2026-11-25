@@ -5,9 +5,7 @@ namespace Crustum\Ignis\Command;
 
 use Cake\Collection\Collection;
 use Cake\Command\Command;
-use Cake\Console\Arguments;
 use Cake\Console\CommandFactoryInterface;
-use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Cake\Core\Configure;
 use Crustum\Ignis\Skills\Remote\AuditResult;
@@ -81,36 +79,30 @@ class AddSkillCommand extends Command
     /**
      * Execute the command.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return int|null
      */
-    public function execute(Arguments $args, ConsoleIo $io): ?int
+    public function execute(): ?int
     {
-        $this->displayHeader($io);
-
-        if (!$this->initializeRepository($args, $io)) {
+        $this->displayHeader();
+        if (!$this->initializeRepository()) {
             return static::CODE_ERROR;
         }
 
-        if (!$this->discoverAvailableSkills($io)) {
+        if (!$this->discoverAvailableSkills()) {
             return static::CODE_ERROR;
         }
 
-        return $this->handleAction($args, $io);
+        return $this->handleAction();
     }
 
     /**
      * Parse and validate the GitHub repository input.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return bool
      */
-    protected function initializeRepository(Arguments $args, ConsoleIo $io): bool
+    protected function initializeRepository(): bool
     {
-        $repository = $this->parseRepository($args, $io);
-
+        $repository = $this->parseRepository();
         if (!$repository instanceof GitHubRepository) {
             return false;
         }
@@ -124,25 +116,23 @@ class AddSkillCommand extends Command
     /**
      * Discover skills from the configured repository.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return bool
      */
-    protected function discoverAvailableSkills(ConsoleIo $io): bool
+    protected function discoverAvailableSkills(): bool
     {
         try {
             $this->availableSkills = $this->promptSpin(
-                $io,
                 fn(): Collection => $this->fetcher->discoverSkills(),
                 "Fetching skills from {$this->repository->source()}...",
             );
         } catch (RuntimeException $runtimeException) {
-            $io->error($runtimeException->getMessage());
+            $this->io->error($runtimeException->getMessage());
 
             return false;
         }
 
         if ($this->availableSkills->isEmpty()) {
-            $io->error('No valid skills are found in the repository. Each skill must live in its own directory containing a SKILL.md or SKILL.twig — a SKILL.md at the repository root is not a skill. SKILL.blade.php is not supported.');
+            $this->io->error('No valid skills are found in the repository. Each skill must live in its own directory containing a SKILL.md or SKILL.twig вЂ” a SKILL.md at the repository root is not a skill. SKILL.blade.php is not supported.');
 
             return false;
         }
@@ -153,39 +143,33 @@ class AddSkillCommand extends Command
     /**
      * Route to list or install actions.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return int|null
      */
-    protected function handleAction(Arguments $args, ConsoleIo $io): ?int
+    protected function handleAction(): ?int
     {
-        if ($args->getBooleanOption('list') === true) {
-            return $this->displaySkillsTable($io);
+        if ($this->args->getBooleanOption('list') === true) {
+            return $this->displaySkillsTable();
         }
 
-        return $this->installSkills($args, $io);
+        return $this->installSkills();
     }
 
     /**
      * Parse repository input from argument or prompt.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return \Crustum\Ignis\Skills\Remote\GitHubRepository|null
      */
-    protected function parseRepository(Arguments $args, ConsoleIo $io): ?GitHubRepository
+    protected function parseRepository(): ?GitHubRepository
     {
-        $input = $args->getArgument('repo');
-
+        $input = $this->args->getArgument('repo');
         if (!is_string($input) || $input === '') {
-            if (!$this->isInteractive($args, $io)) {
-                $io->error('Repository argument is required in non-interactive mode.');
+            if (!$this->isInteractive()) {
+                $this->io->error('Repository argument is required in non-interactive mode.');
 
                 return null;
             }
 
             $input = $this->promptText(
-                $io,
                 'Which GitHub repository would you like to fetch skills from?',
                 'e.g., vercel-labs/agent-skills or https://github.com/owner/repo',
                 function (string $value): ?string {
@@ -203,7 +187,7 @@ class AddSkillCommand extends Command
         try {
             return GitHubRepository::fromInput($input);
         } catch (InvalidArgumentException $invalidArgumentException) {
-            $io->error($invalidArgumentException->getMessage());
+            $this->io->error($invalidArgumentException->getMessage());
 
             return null;
         }
@@ -212,28 +196,25 @@ class AddSkillCommand extends Command
     /**
      * Render the command header.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return void
      */
-    protected function displayHeader(ConsoleIo $io): void
+    protected function displayHeader(): void
     {
         $projectName = (string)Configure::read('App.name', 'Application');
-        $this->displayIgnisHeader($io, 'Skill', $projectName);
+        $this->displayIgnisHeader('Skill', $projectName);
     }
 
     /**
      * Render available skills.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return int|null
      */
-    protected function displaySkillsTable(ConsoleIo $io): ?int
+    protected function displaySkillsTable(): ?int
     {
         $this->displayNote(
-            $io,
             "Found {$this->availableSkills->count()} available skills",
         );
-        $this->displayGrid($io, array_keys($this->availableSkills->toArray()));
+        $this->displayGrid(array_keys($this->availableSkills->toArray()));
 
         return static::CODE_SUCCESS;
     }
@@ -241,28 +222,23 @@ class AddSkillCommand extends Command
     /**
      * Install selected skills from the repository.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return int|null
      */
-    protected function installSkills(Arguments $args, ConsoleIo $io): ?int
+    protected function installSkills(): ?int
     {
-        $selectedSkills = $this->selectSkills($args, $io);
-
+        $selectedSkills = $this->selectSkills();
         if ($selectedSkills->isEmpty()) {
-            $io->warning('No skills are selected.');
+            $this->io->warning('No skills are selected.');
 
             return static::CODE_SUCCESS;
         }
 
-        $skillsToInstall = $this->skillsToInstall($selectedSkills, $args, $io);
-
+        $skillsToInstall = $this->skillsToInstall($selectedSkills);
         if ($skillsToInstall->isEmpty()) {
             return static::CODE_SUCCESS;
         }
 
-        $auditAllowed = $this->runAuditBeforeInstall($skillsToInstall, $args, $io);
-
+        $auditAllowed = $this->runAuditBeforeInstall($skillsToInstall);
         if ($auditAllowed === null) {
             return static::CODE_ERROR;
         }
@@ -272,20 +248,18 @@ class AddSkillCommand extends Command
         }
 
         $results = $this->promptSpin(
-            $io,
             fn(): array => $this->addSkills($skillsToInstall),
             'Downloading skills...',
         );
-
         if ($results['installedNames'] !== []) {
-            $io->success('Skills installed:');
-            $this->displayGrid($io, $results['installedNames']);
-            $this->runIgnisUpdate($io);
-            $this->showOutro($io);
+            $this->io->success('Skills installed:');
+            $this->displayGrid($results['installedNames']);
+            $this->runIgnisUpdate();
+            $this->showOutro();
         }
 
         if ($results['failedDetails'] !== []) {
-            $io->error('Some skills failed to install:');
+            $this->io->error('Some skills failed to install:');
 
             $rows = [];
 
@@ -293,7 +267,7 @@ class AddSkillCommand extends Command
                 $rows[] = [$name, $reason];
             }
 
-            $this->displayTable($io, ['Skill', 'Reason'], $rows);
+            $this->displayTable(['Skill', 'Reason'], $rows);
         }
 
         return static::CODE_SUCCESS;
@@ -302,26 +276,23 @@ class AddSkillCommand extends Command
     /**
      * Select skills to install from flags or prompt.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return \Cake\Collection\Collection<string, \Crustum\Ignis\Skills\Remote\RemoteSkill>
      */
-    protected function selectSkills(Arguments $args, ConsoleIo $io): Collection
+    protected function selectSkills(): Collection
     {
-        if ($args->getBooleanOption('all') === true) {
+        if ($this->args->getBooleanOption('all') === true) {
             return $this->availableSkills;
         }
 
-        $skillOptions = $args->getArrayOption('skill') ?? [];
-
+        $skillOptions = $this->args->getArrayOption('skill') ?? [];
         if ($skillOptions !== []) {
             return $this->availableSkills->filter(
                 fn(RemoteSkill $skill, string $name): bool => in_array($name, $skillOptions, true),
             );
         }
 
-        if (!$this->isInteractive($args, $io)) {
-            $io->error('Use --all or --skill to select skills in non-interactive mode.');
+        if (!$this->isInteractive()) {
+            $this->io->error('Use --all or --skill to select skills in non-interactive mode.');
 
             return new Collection([]);
         }
@@ -329,9 +300,7 @@ class AddSkillCommand extends Command
         $options = $this->availableSkills
             ->map(fn(RemoteSkill $skill, string $name): array => [$name => $name])
             ->reduce(fn(array $carry, array $item): array => array_merge($carry, $item), []);
-
         $selected = $this->promptMultiselect(
-            $io,
             'Which skills would you like to install?',
             $options,
             [],
@@ -348,16 +317,14 @@ class AddSkillCommand extends Command
      * Filter out existing skills unless overwrite is confirmed.
      *
      * @param \Cake\Collection\Collection<string, \Crustum\Ignis\Skills\Remote\RemoteSkill> $skills Selected skills
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return \Cake\Collection\Collection<string, \Crustum\Ignis\Skills\Remote\RemoteSkill>
      */
-    protected function skillsToInstall(Collection $skills, Arguments $args, ConsoleIo $io): Collection
+    protected function skillsToInstall(Collection $skills): Collection
     {
         $existingSkills = $skills->filter(fn(RemoteSkill $skill): bool => $this->skillExists($skill));
         $newSkills = $skills->filter(fn(RemoteSkill $skill): bool => !$this->skillExists($skill));
 
-        if ($existingSkills->isEmpty() || $this->shouldUpdateExisting($existingSkills, $args, $io)) {
+        if ($existingSkills->isEmpty() || $this->shouldUpdateExisting($existingSkills)) {
             return $skills;
         }
 
@@ -368,21 +335,19 @@ class AddSkillCommand extends Command
      * Determine whether existing skills should be overwritten.
      *
      * @param \Cake\Collection\Collection<string, \Crustum\Ignis\Skills\Remote\RemoteSkill> $existingSkills Existing skills
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return bool
      */
-    protected function shouldUpdateExisting(Collection $existingSkills, Arguments $args, ConsoleIo $io): bool
+    protected function shouldUpdateExisting(Collection $existingSkills): bool
     {
-        if ($args->getBooleanOption('force') === true) {
+        if ($this->args->getBooleanOption('force') === true) {
             return true;
         }
 
-        if (!$this->isInteractive($args, $io)) {
+        if (!$this->isInteractive()) {
             return false;
         }
 
-        return $this->promptConfirm($io, "Update {$existingSkills->count()} existing skill(s)?");
+        return $this->promptConfirm("Update {$existingSkills->count()} existing skill(s)?");
     }
 
     /**
@@ -452,23 +417,21 @@ class AddSkillCommand extends Command
      * or null when no auditor is configured (caller should exit with an error).
      *
      * @param \Cake\Collection\Collection<string, \Crustum\Ignis\Skills\Remote\RemoteSkill> $selectedSkills Selected skills
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return bool|null
      */
-    protected function runAuditBeforeInstall(Collection $selectedSkills, Arguments $args, ConsoleIo $io): ?bool
+    protected function runAuditBeforeInstall(Collection $selectedSkills): ?bool
     {
-        if ($args->getBooleanOption('skip-audit') === true) {
+        if ($this->args->getBooleanOption('skip-audit') === true) {
             return true;
         }
 
         $auditor = $this->skillAuditor ?? new SkillAuditor();
 
         if (!$auditor->isConfigured()) {
-            $io->warning(
+            $this->io->warning(
                 'No remote skill auditor is configured (Ignis.hosted.audit_url / IGNIS_HOSTED_AUDIT_URL).',
             );
-            $io->warning(
+            $this->io->warning(
                 'Set an audit endpoint, or re-run with --skip-audit to install without an audit.',
             );
 
@@ -478,7 +441,6 @@ class AddSkillCommand extends Command
         $skillNames = array_keys($selectedSkills->toArray());
 
         $auditResults = $this->promptSpin(
-            $io,
             fn(): array => $this->auditSkills($selectedSkills),
             'Running security audit...',
         );
@@ -487,13 +449,13 @@ class AddSkillCommand extends Command
             return true;
         }
 
-        $this->displayAuditResults($io, $auditResults, $skillNames);
+        $this->displayAuditResults($auditResults, $skillNames);
 
-        if (!$this->isInteractive($args, $io)) {
+        if (!$this->isInteractive()) {
             return true;
         }
 
-        return $this->promptConfirm($io, 'Do you want to install these skills?');
+        return $this->promptConfirm('Do you want to install these skills?');
     }
 
     /**
@@ -512,7 +474,11 @@ class AddSkillCommand extends Command
 
         foreach ($skills->groupBy($this->skillParent(...)) as $parent => $group) {
             $source = $this->repository->fullName() . ($parent === '' ? '' : '/' . $parent);
-            $names = (new Collection($group))->map(fn(RemoteSkill $skill): string => $skill->name)->toList();
+            $names = [];
+            foreach ($group as $skill) {
+                $names[] = $skill->name;
+            }
+
             $results = [...$results, ...$auditor->audit($source, $names)];
         }
 
@@ -535,14 +501,13 @@ class AddSkillCommand extends Command
     /**
      * Render audit results in a table.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param array<string, array<int, \Crustum\Ignis\Skills\Remote\AuditResult>> $auditResults Audit results
      * @param array<int, string> $skillNames Skill names
      * @return void
      */
-    protected function displayAuditResults(ConsoleIo $io, array $auditResults, array $skillNames): void
+    protected function displayAuditResults(array $auditResults, array $skillNames): void
     {
-        $partnerKeys = (new Collection($auditResults))
+        $partnerKeys = new Collection($auditResults)
             ->map(fn(array $results): array => array_map(
                 fn(AuditResult $auditResult): string => $auditResult->partner,
                 $results,
@@ -556,7 +521,7 @@ class AddSkillCommand extends Command
 
         foreach ($skillNames as $skillName) {
             $partnerResults = $auditResults[$skillName] ?? [];
-            $partnerMap = (new Collection($partnerResults))
+            $partnerMap = new Collection($partnerResults)
                 ->indexBy(fn(AuditResult $auditResult): string => $auditResult->partner)
                 ->toArray();
 
@@ -564,16 +529,16 @@ class AddSkillCommand extends Command
 
             foreach ($partnerKeys as $partnerKey) {
                 $row[] = isset($partnerMap[$partnerKey])
-                    ? $this->colorizeRisk($io, $partnerMap[$partnerKey])
-                    : '—';
+                    ? $this->colorizeRisk($partnerMap[$partnerKey])
+                    : 'вЂ”';
             }
 
             $rows[] = $row;
         }
 
-        $io->out('');
-        $this->displayNote($io, 'Security Audit');
-        $this->displayTable($io, $headers, $rows);
+        $this->io->out('');
+        $this->displayNote('Security Audit');
+        $this->displayTable($headers, $rows);
     }
 
     /**
@@ -598,11 +563,10 @@ class AddSkillCommand extends Command
     /**
      * Colorize a risk label for console output.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param \Crustum\Ignis\Skills\Remote\AuditResult $result Audit result
      * @return string
      */
-    protected function colorizeRisk(ConsoleIo $io, AuditResult $result): string
+    protected function colorizeRisk(AuditResult $result): string
     {
         return match ($result->risk->color()) {
             'red' => '<error>' . $result->risk->label() . '</error>',
@@ -615,23 +579,21 @@ class AddSkillCommand extends Command
     /**
      * Run ignis update after installing skills.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return void
      */
-    protected function runIgnisUpdate(ConsoleIo $io): void
+    protected function runIgnisUpdate(): void
     {
-        $this->executeCommand(UpdateCommand::class, ['--no-interaction'], $io);
+        $this->executeCommand(UpdateCommand::class, ['--no-interaction']);
     }
 
     /**
      * Render the command outro banner.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return void
      */
-    protected function showOutro(ConsoleIo $io): void
+    protected function showOutro(): void
     {
-        $this->displayOutro($io, 'Enjoy the ignis');
+        $this->displayOutro('Enjoy the ignis');
     }
 
     /**

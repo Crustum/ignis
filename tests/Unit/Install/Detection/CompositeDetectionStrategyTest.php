@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Crustum\Ignis\Install\Contracts\DetectionStrategy;
 use Crustum\Ignis\Install\Detection\CompositeDetectionStrategy;
-use Crustum\Ignis\Install\Enums\Platform;
+use Crustum\Ignis\Install\Enum\Platform;
 use JMac\Testing\Double;
 
 beforeEach(function (): void {

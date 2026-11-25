@@ -20,7 +20,7 @@ use Crustum\Ignis\Install\Agents\Pi;
 use Crustum\Ignis\Install\Agents\Zed;
 use Crustum\Ignis\Install\AgentsDetector;
 use Crustum\Ignis\Install\Detection\DetectionStrategyFactory;
-use Crustum\Ignis\Install\Enums\Platform;
+use Crustum\Ignis\Install\Enum\Platform;
 use JMac\Testing\Double;
 use JMac\Testing\Matching\Argument;
 

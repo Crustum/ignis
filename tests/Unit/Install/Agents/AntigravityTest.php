@@ -7,7 +7,7 @@ namespace Tests\Unit\Install\Agents;
 use Cake\Core\Configure;
 use Crustum\Ignis\Install\Agents\Antigravity;
 use Crustum\Ignis\Install\Detection\DetectionStrategyFactory;
-use Crustum\Ignis\Install\Enums\Platform;
+use Crustum\Ignis\Install\Enum\Platform;
 beforeEach(function (): void {
     $this->strategyFactory = new DetectionStrategyFactory(freshTestContainer());
 });

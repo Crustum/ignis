@@ -4,8 +4,6 @@ declare(strict_types=1);
 namespace Crustum\Ignis\Command;
 
 use Cake\Command\Command;
-use Cake\Console\Arguments;
-use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Crustum\Ignis\Rules\RuleRepository;
 use Override;
@@ -28,36 +26,33 @@ class RulesIndexCommand extends Command
     /**
      * Execute the command.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return int|null
      */
-    public function execute(Arguments $args, ConsoleIo $io): ?int
+    public function execute(): ?int
     {
         if (!$this->ruleRepository->exists()) {
-            $io->info('No project rules found in .ai/rules.');
+            $this->io->info('No project rules found in .ai/rules.');
 
             return static::CODE_SUCCESS;
         }
 
         $conflicted = $this->ruleRepository->conflictedFiles();
-
         if ($conflicted !== []) {
-            $io->error('Resolve the merge conflicts in these rule files first:');
+            $this->io->error('Resolve the merge conflicts in these rule files first:');
 
             foreach ($conflicted as $file) {
-                $io->out('  - ' . $this->ruleRepository->relativePath($file));
+                $this->io->out('  - ' . $this->ruleRepository->relativePath($file));
             }
 
             return static::CODE_ERROR;
         }
 
         foreach ($this->ruleRepository->unindexedFiles() as $file) {
-            $io->warning('Skipped ' . $this->ruleRepository->relativePath($file) . ': no valid `paths` frontmatter.');
+            $this->io->warning('Skipped ' . $this->ruleRepository->relativePath($file) . ': no valid `paths` frontmatter.');
         }
 
         $path = $this->ruleRepository->writeIndex();
-        $io->info('Regenerated ' . $this->ruleRepository->relativePath($path) . '.');
+        $this->io->info('Regenerated ' . $this->ruleRepository->relativePath($path) . '.');
 
         return static::CODE_SUCCESS;
     }

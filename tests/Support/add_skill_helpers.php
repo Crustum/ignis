@@ -171,7 +171,7 @@ if (!function_exists('bindAddSkillMocks')) {
         }
 
         $command = new class (null, $provider, $auditor) extends AddSkillCommand {
-            protected function runIgnisUpdate(ConsoleIo $io): void
+            protected function runIgnisUpdate(): void
             {
             }
         };

@@ -163,7 +163,7 @@ it('keeps the existing skill and the download when the install move fails', func
     $auditor = skillAuditorWithResponses([githubJsonResponse(200, [])]);
 
     $command = new class (null, $provider, $auditor) extends AddSkillCommand {
-        protected function runIgnisUpdate(ConsoleIo $io): void
+        protected function runIgnisUpdate(): void
         {
         }
 

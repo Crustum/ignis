@@ -38,7 +38,7 @@ afterEach(function (): void {
  */
 function composerWithFixtureGuidelines(ProjectManager $project, string $fixture): GuidelineComposer
 {
-    ProjectRoot::set(fixture($fixture));
+    ProjectRoot::set(fixturePath($fixture));
 
     return new GuidelineComposer($project);
 }
@@ -140,7 +140,7 @@ test('discovers a scoped block for an installed package', function (): void {
 
     mockProjectPackages($this->project, $packages);
 
-    $rules = (new RuleComposer($this->guidelines))->rules();
+    $rules = new RuleComposer($this->guidelines)->rules();
     $pestRule = findRule($rules, fn(array $rule, string $key): bool => str_starts_with($key, 'pest/core#'));
 
     expect($pestRule)->not->toBeNull()
@@ -158,7 +158,7 @@ test('renders twig expressions inside a scoped block', function (): void {
 
     mockProjectPackages($this->project, $packages);
 
-    $rules = (new RuleComposer($this->guidelines))->rules();
+    $rules = new RuleComposer($this->guidelines)->rules();
     $pestRule = findRule($rules, fn(array $rule, string $key): bool => str_starts_with($key, 'pest/core#'));
 
     expect($pestRule)->not->toBeNull()
@@ -174,7 +174,7 @@ test('excludes rules for a package excluded by priority', function (): void {
 
     mockProjectPackages($this->project, $packages);
 
-    $rules = (new RuleComposer($this->guidelines))->rules();
+    $rules = new RuleComposer($this->guidelines)->rules();
 
     expect(ruleExists($rules, fn(array $rule, string $key): bool => str_starts_with($key, 'pest/core#')))->toBeTrue()
         ->and(ruleExists($rules, fn(array $rule, string $key): bool => str_starts_with($key, 'phpunit/core#')))->toBeFalse();
@@ -190,7 +190,7 @@ test('excludes rules for a guideline listed in ignis.guidelines.exclude', functi
 
     Configure::write('Ignis.guidelines.exclude', ['pest/core']);
 
-    $rules = (new RuleComposer($this->guidelines))->rules();
+    $rules = new RuleComposer($this->guidelines)->rules();
 
     expect(ruleExists($rules, fn(array $rule, string $key): bool => str_starts_with($key, 'pest/core#')))->toBeFalse();
 });
@@ -205,7 +205,7 @@ test('overriding a guideline via .ai/guidelines also overrides its scoped blocks
 
     $guidelines = composerWithFixtureGuidelines($this->project->instance(), 'rules/pest-override');
 
-    $rules = (new RuleComposer($guidelines))->rules();
+    $rules = new RuleComposer($guidelines)->rules();
     $pestRule = findRule($rules, fn(array $rule, string $key): bool => str_starts_with($key, 'pest/core#'));
 
     expect($pestRule)->not->toBeNull()
@@ -222,7 +222,7 @@ test('a scoped block from a third-party package guideline produces a managed rul
             'core.md' => "# Some Third Party\n\n@scoped(['app/Widgets/**'])\n## Widgets\n\nThird-party widget rule.\n@endscoped\n",
         ],
     ], function (): void {
-        $managed = (new RuleComposer($this->guidelines))->composeManaged();
+        $managed = new RuleComposer($this->guidelines)->composeManaged();
         $widgetFile = findRule($managed, fn(array $file): bool => $file['paths'] === ['app/Widgets/**']);
 
         expect($widgetFile)->not->toBeNull()
@@ -253,7 +253,7 @@ test('extracts scoped rules after a closed code fence', function (string $fence,
     withThirdPartyPackages([
         'some/third-party' => ['core.md' => $content],
     ], function (): void {
-        $rules = (new RuleComposer($this->guidelines))->rules();
+        $rules = new RuleComposer($this->guidelines)->rules();
         $widgetRule = findRule($rules, fn(array $rule): bool => $rule['paths'] === ['app/Widgets/**']);
 
         expect($widgetRule)->not->toBeNull()
@@ -284,7 +284,7 @@ test('two scoped guideline files from one third-party package each produce a rul
             'extra.md' => "# Multi Extra\n\n@scoped(['app/Beta/**'])\n## Beta\n\nBeta rule.\n@endscoped\n",
         ],
     ], function (): void {
-        $rules = (new RuleComposer($this->guidelines))->rules();
+        $rules = new RuleComposer($this->guidelines)->rules();
         $alpha = findRule($rules, fn(array $rule): bool => $rule['paths'] === ['app/Alpha/**']);
         $beta = findRule($rules, fn(array $rule): bool => $rule['paths'] === ['app/Beta/**']);
 
@@ -306,7 +306,7 @@ test('composeManaged merges rules that share the exact same paths into one file'
             'core.md' => "# Beta\n\n@scoped(['resources/js/**'])\n## Beta JS\n\nBeta front-end rule.\n@endscoped\n",
         ],
     ], function (): void {
-        $managed = (new RuleComposer($this->guidelines))->composeManaged();
+        $managed = new RuleComposer($this->guidelines)->composeManaged();
         $merged = findRule($managed, fn(array $file): bool => $file['paths'] === ['resources/js/**']);
 
         expect($merged)->not->toBeNull()
@@ -329,7 +329,7 @@ test('composeManaged groups rules with different paths into separate files', fun
             'core.md' => "# Widgets\n\n@scoped(['app/Widgets/**'])\n## Widgets\n\nWidget rule.\n@endscoped\n",
         ],
     ], function (): void {
-        $managed = (new RuleComposer($this->guidelines))->composeManaged();
+        $managed = new RuleComposer($this->guidelines)->composeManaged();
 
         $widgetFile = findRule($managed, fn(array $file): bool => in_array('app/Widgets/**', $file['paths'], true));
         $testsFile = findRule(
@@ -350,7 +350,7 @@ test('a scoped block inside a false Twig conditional is not extracted as a rule'
 
     $guidelines = composerWithFixtureGuidelines($this->project->instance(), 'rules/conditional');
 
-    $rules = (new RuleComposer($guidelines))->rules();
+    $rules = new RuleComposer($guidelines)->rules();
 
     expect(findRule($rules, fn(array $rule): bool => $rule['paths'] === ['app/Never/**']))->toBeNull()
         ->and(findRule($rules, fn(array $rule): bool => $rule['paths'] === ['app/Always/**']))->not->toBeNull();
@@ -361,7 +361,7 @@ test('a headingless scoped block gets a slug-derived title instead of its first 
 
     $guidelines = composerWithFixtureGuidelines($this->project->instance(), 'rules/headingless');
 
-    $managed = (new RuleComposer($guidelines))->composeManaged();
+    $managed = new RuleComposer($guidelines)->composeManaged();
     $file = findRule($managed, fn(array $file): bool => $file['paths'] === ['app/Widgets/**']);
 
     expect($file)->not->toBeNull()
@@ -374,7 +374,7 @@ test('a glob containing a bracket character class survives scoped path parsing',
 
     $guidelines = composerWithFixtureGuidelines($this->project->instance(), 'rules/bracket-glob');
 
-    $rules = (new RuleComposer($guidelines))->rules();
+    $rules = new RuleComposer($guidelines)->rules();
     $rule = findRule($rules, fn(array $rule): bool => $rule['paths'] === ['app/[Ff]oo/**']);
 
     expect($rule)->not->toBeNull()
@@ -386,7 +386,7 @@ test('a scoped block with no parseable paths keeps its content inline instead of
 
     $guidelines = composerWithFixtureGuidelines($this->project->instance(), 'rules/empty-paths');
 
-    $rules = (new RuleComposer($guidelines))->rules();
+    $rules = new RuleComposer($guidelines)->rules();
     $inline = $guidelines->guidelines()->toArray()['.ai/empty']['content'] ?? '';
 
     expect(ruleExists($rules, fn(array $rule): bool => str_contains($rule['content'], 'must not vanish')))->toBeFalse()
@@ -398,7 +398,7 @@ test('a glob containing parentheses survives scoped path parsing', function (): 
 
     $guidelines = composerWithFixtureGuidelines($this->project->instance(), 'rules/paren-glob');
 
-    $rules = (new RuleComposer($guidelines))->rules();
+    $rules = new RuleComposer($guidelines)->rules();
     $rule = findRule($rules, fn(array $rule): bool => $rule['paths'] === ['app/(Foo)/**']);
 
     expect($rule)->not->toBeNull()
@@ -410,7 +410,7 @@ test('nested scoped blocks never leak sentinels into rule content or inline outp
 
     $guidelines = composerWithFixtureGuidelines($this->project->instance(), 'rules/nested');
 
-    $rules = (new RuleComposer($guidelines))->rules();
+    $rules = new RuleComposer($guidelines)->rules();
     $inline = $guidelines->guidelines()->toArray()['.ai/nested']['content'] ?? '';
 
     foreach ($rules as $rule) {
@@ -425,7 +425,7 @@ test('a literal @scoped example inside a fenced code block is not extracted as a
 
     $guidelines = composerWithFixtureGuidelines($this->project->instance(), 'rules/fenced-literal');
 
-    $rules = (new RuleComposer($guidelines))->rules();
+    $rules = new RuleComposer($guidelines)->rules();
     $inline = $guidelines->guidelines()->toArray()['.ai/fenced']['content'] ?? '';
 
     expect(findRule($rules, fn(array $rule): bool => $rule['paths'] === ['app/Example/**']))->toBeNull()
@@ -438,7 +438,7 @@ test('a literal @scoped example inside a ignissnippet is not extracted as a rule
 
     $guidelines = composerWithFixtureGuidelines($this->project->instance(), 'rules/snippet-literal');
 
-    $rules = (new RuleComposer($guidelines))->rules();
+    $rules = new RuleComposer($guidelines)->rules();
     $inline = $guidelines->guidelines()->toArray()['.ai/snippet']['content'] ?? '';
 
     expect(findRule($rules, fn(array $rule): bool => $rule['paths'] === ['app/Snippet/**']))->toBeNull()
@@ -450,7 +450,7 @@ test('a literal @scoped example inside a ~~~ fenced block is not extracted as a 
 
     $guidelines = composerWithFixtureGuidelines($this->project->instance(), 'rules/tilde-fenced');
 
-    $rules = (new RuleComposer($guidelines))->rules();
+    $rules = new RuleComposer($guidelines)->rules();
     $inline = $guidelines->guidelines()->toArray()['.ai/tilde']['content'] ?? '';
 
     expect(findRule($rules, fn(array $rule): bool => $rule['paths'] === ['app/Example/**']))->toBeNull()
@@ -474,7 +474,7 @@ test('nested scoped blocks are left inline instead of being mis-scoped', functio
 
     $guidelines = composerWithFixtureGuidelines($this->project->instance(), 'rules/nested');
 
-    $rules = (new RuleComposer($guidelines))->rules();
+    $rules = new RuleComposer($guidelines)->rules();
     $inline = $guidelines->guidelines()->toArray()['.ai/nested']['content'] ?? '';
 
     expect(findRule($rules, fn(array $rule): bool => $rule['paths'] === ['app/Outer/**']))->toBeNull()
@@ -493,7 +493,7 @@ test('two third-party guideline files sharing a basename in different dirs are b
             'api/core.md' => "# Api\n\n@scoped(['app/Api/**'])\n## Api\n\nApi rule.\n@endscoped\n",
         ],
     ], function (): void {
-        $rules = (new RuleComposer($this->guidelines))->rules();
+        $rules = new RuleComposer($this->guidelines)->rules();
         $admin = findRule($rules, fn(array $rule): bool => $rule['paths'] === ['app/Admin/**']);
         $api = findRule($rules, fn(array $rule): bool => $rule['paths'] === ['app/Api/**']);
 
@@ -532,14 +532,14 @@ test('third-party package selection matches multi-segment guideline keys', funct
         $selected = new GuidelineConfig();
         $selected->aiGuidelines = ['some/sel'];
 
-        $composer = (new GuidelineComposer($this->project->instance()))->config($selected);
+        $composer = new GuidelineComposer($this->project->instance())->config($selected);
 
         expect(array_keys($composer->resolvedGuidelines()->toArray()))->toContain('some/sel/admin/core');
 
         $other = new GuidelineConfig();
         $other->aiGuidelines = ['some/other'];
 
-        $composer = (new GuidelineComposer($this->project->instance()))->config($other);
+        $composer = new GuidelineComposer($this->project->instance())->config($other);
 
         expect(array_keys($composer->resolvedGuidelines()->toArray()))->not->toContain('some/sel/admin/core');
     });

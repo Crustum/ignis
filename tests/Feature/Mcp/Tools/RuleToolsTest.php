@@ -176,7 +176,7 @@ it('does not record a rule into the reserved index file', function (): void {
 });
 
 it('rejects a rule with a missing glob, title, or note', function (): void {
-    $response = (new RecordRule($this->repository))->handle(new Request([
+    $response = new RecordRule($this->repository)->handle(new Request([
         'glob' => 'app/**',
         'title' => '',
         'note' => 'y',
@@ -188,10 +188,10 @@ it('rejects a rule with a missing glob, title, or note', function (): void {
 
 it('is gated by the rules enabled config flag', function (): void {
     Configure::write('Ignis.rules.enabled', false);
-    expect((new RecordRule($this->repository))->shouldRegister())->toBeFalse();
+    expect(new RecordRule($this->repository)->shouldRegister())->toBeFalse();
 
     Configure::write('Ignis.rules.enabled', true);
-    expect((new RecordRule($this->repository))->shouldRegister())->toBeTrue();
+    expect(new RecordRule($this->repository)->shouldRegister())->toBeTrue();
 });
 
 it('regenerates index.md mapping globs to rule files on every write', function (): void {
@@ -226,7 +226,7 @@ it('excludes a rule file with no paths frontmatter from the index', function ():
     ensureDirectoryExists($this->rulesDir);
     file_put_contents($this->rulesDir . '/global.md', "# Global\n\n## Always use transactions\nWrap DB writes in a transaction.\n");
 
-    (new RecordRule($this->repository))->handle(new Request([
+    new RecordRule($this->repository)->handle(new Request([
         'glob' => 'app/Http/Controllers/**',
         'title' => 'A',
         'note' => 'a',

@@ -39,7 +39,7 @@ function writeInferConventions(string $relativeTarget, GuidelineAssist $assist):
         description: 'Infer and record application conventions',
     );
 
-    return (new StubGuidelineAssistSkillWriter($agent, $assist))->write($skill);
+    return new StubGuidelineAssistSkillWriter($agent, $assist)->write($skill);
 }
 
 /**
@@ -83,7 +83,7 @@ it('installs the shipped infer-conventions skill with its references', function 
         description: 'Infer and record application conventions',
     );
 
-    $result = (new SkillWriter($agent))->write($skill);
+    $result = new SkillWriter($agent)->write($skill);
 
     expect($result)->toBe(SkillWriter::SUCCESS)
         ->and($absoluteTarget . '/infer-conventions/SKILL.md')->toBeFile()
@@ -141,7 +141,7 @@ it('drops the infer-conventions HTMX dimensions when cake-htmx is absent', funct
 });
 
 it('writes skill to a target directory', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
     $canonicalSkillPath = skillRootPath('.ai/skills/markdown-skill');
@@ -168,7 +168,7 @@ it('writes skill to a target directory', function (): void {
 });
 
 it('updates existing canonical skills when installing non-custom skills', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
     $skillName = 'test-skill-'.uniqid();
@@ -212,7 +212,7 @@ it('symlinks skills to the canonical directory', function (): void {
         mkdir($canonicalSkillPath, 0755, true);
     }
 
-    copy(fixture('skills/markdown-skill/SKILL.md'), $canonicalSkillPath.'/SKILL.md');
+    copy(fixturePath('skills/markdown-skill/SKILL.md'), $canonicalSkillPath.'/SKILL.md');
 
     $agent = new FakeAgent($relativeTarget);
 
@@ -249,7 +249,7 @@ it('does not delete canonical skills when removing symlink', function (): void {
         mkdir($canonicalSkillPath, 0755, true);
     }
 
-    copy(fixture('skills/markdown-skill/SKILL.md'), $canonicalSkillPath.'/SKILL.md');
+    copy(fixturePath('skills/markdown-skill/SKILL.md'), $canonicalSkillPath.'/SKILL.md');
 
     $agent = new FakeAgent($relativeTarget);
 
@@ -280,7 +280,7 @@ it('does not delete canonical skills when removing symlink', function (): void {
 });
 
 it('returns UPDATED when skill directory already exists', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
     $targetSkill = $absoluteTarget.'/markdown-skill';
@@ -326,7 +326,7 @@ it('returns FAILED when source directory does not exist', function (): void {
 });
 
 it('writes all skills', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
 
@@ -348,7 +348,7 @@ it('writes all skills', function (): void {
 });
 
 it('copies nested directory structure', function (): void {
-    $sourceDir = fixture('skills/markdown-nested-skill');
+    $sourceDir = fixturePath('skills/markdown-nested-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
 
@@ -373,7 +373,7 @@ it('copies nested directory structure', function (): void {
 });
 
 it('throws an exception for path traversal in skill name', function (string $maliciousName): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
 
     $agent = new FakeAgent($relativeTarget);
@@ -398,7 +398,7 @@ it('throws an exception for path traversal in skill name', function (string $mal
 ]);
 
 it('renders twig templates to markdown', function (): void {
-    $sourceDir = fixture('skills/twig-skill');
+    $sourceDir = fixturePath('skills/twig-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
 
@@ -426,7 +426,7 @@ it('renders twig templates to markdown', function (): void {
 });
 
 it('writes skills that combine markdown and twig source files', function (): void {
-    $sourceDir = fixture('skills/mixed-skill');
+    $sourceDir = fixturePath('skills/mixed-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
 
@@ -458,7 +458,7 @@ it('writes skills that combine markdown and twig source files', function (): voi
 });
 
 it('preserves vue template syntax in verbatim blocks when rendering twig skills', function (): void {
-    $sourceDir = fixture('skills/twig-verbatim-skill');
+    $sourceDir = fixturePath('skills/twig-verbatim-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
 
@@ -584,7 +584,7 @@ it('removes nested skill directory with deep structure', function (): void {
 });
 
 it('syncs skills by writing new and removing stale', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
 
@@ -610,7 +610,7 @@ it('syncs skills by writing new and removing stale', function (): void {
 });
 
 it('sync preserves skills that exist in both source and target', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
 
@@ -637,7 +637,7 @@ it('sync preserves skills that exist in both source and target', function (): vo
 });
 
 it('sync preserves user-created custom skills that were never tracked', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
 
@@ -668,7 +668,7 @@ it('sync preserves user-created custom skills that were never tracked', function
 });
 
 it('sync only removes previously tracked skills', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
 
@@ -730,7 +730,7 @@ it('removes directory containing nested symlinks', function (): void {
 });
 
 it('creates canonical directory and symlinks custom skill when canonical does not exist', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
     $skillName = 'test-skill-'.uniqid();
@@ -762,7 +762,7 @@ it('creates canonical directory and symlinks custom skill when canonical does no
 });
 
 it('handles dangling symlink at target path', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
     $skillName = 'test-skill-'.uniqid();
@@ -801,7 +801,7 @@ it('handles dangling symlink at target path', function (): void {
 });
 
 it('transitions from non-custom directory to custom symlink', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
     $skillName = 'test-skill-'.uniqid();
@@ -844,7 +844,7 @@ it('transitions from non-custom directory to custom symlink', function (): void 
 });
 
 it('transitions from custom symlink to non-custom directory', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
     $skillName = 'test-skill-'.uniqid();
@@ -885,7 +885,7 @@ it('transitions from custom symlink to non-custom directory', function (): void 
 });
 
 it('preserves canonical directory when removing custom skill symlink via removeStale', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
     $skillName = 'test-skill-'.uniqid();
@@ -925,8 +925,8 @@ it('compiles twig to markdown instead of symlinking when custom skill source is 
     $canonicalSkillPath = skillRootPath('.ai/skills/'.$skillName);
 
     mkdir($canonicalSkillPath.'/references', 0755, true);
-    copy(fixture('skills/twig-skill/SKILL.twig'), $canonicalSkillPath.'/SKILL.twig');
-    copy(fixture('skills/twig-skill/references/ref.twig'), $canonicalSkillPath.'/references/ref.twig');
+    copy(fixturePath('skills/twig-skill/SKILL.twig'), $canonicalSkillPath.'/SKILL.twig');
+    copy(fixturePath('skills/twig-skill/references/ref.twig'), $canonicalSkillPath.'/references/ref.twig');
 
     $agent = new FakeAgent($relativeTarget);
 
@@ -967,8 +967,8 @@ it('replaces existing custom skill symlink when canonical skill contains root tw
     $targetSkillPath = $absoluteTarget.'/'.$skillName;
 
     mkdir($canonicalSkillPath.'/references', 0755, true);
-    copy(fixture('skills/twig-skill/SKILL.twig'), $canonicalSkillPath.'/SKILL.twig');
-    copy(fixture('skills/twig-skill/references/ref.twig'), $canonicalSkillPath.'/references/ref.twig');
+    copy(fixturePath('skills/twig-skill/SKILL.twig'), $canonicalSkillPath.'/SKILL.twig');
+    copy(fixturePath('skills/twig-skill/references/ref.twig'), $canonicalSkillPath.'/references/ref.twig');
     mkdir(dirname($targetSkillPath), 0755, true);
 
     expect(DirectoryLink::create($canonicalSkillPath, $targetSkillPath))->toBeTrue();
@@ -1010,7 +1010,7 @@ it('replaces existing custom skill symlink when canonical skill only contains ne
     $targetSkillPath = $absoluteTarget.'/'.$skillName;
 
     mkdir($canonicalSkillPath.'/references', 0755, true);
-    copy(fixture('skills/markdown-skill/SKILL.md'), $canonicalSkillPath.'/SKILL.md');
+    copy(fixturePath('skills/markdown-skill/SKILL.md'), $canonicalSkillPath.'/SKILL.md');
     file_put_contents($canonicalSkillPath.'/references/ref.twig', "# Nested reference\n\nThe answer is {{ 2 + 2 }}\n");
     mkdir(dirname($targetSkillPath), 0755, true);
 
@@ -1046,7 +1046,7 @@ it('replaces existing custom skill symlink when canonical skill only contains ne
 });
 
 it('removes extra files when updating skill directory', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
     $targetSkill = $absoluteTarget.'/markdown-skill';
@@ -1116,7 +1116,7 @@ it('creates relative symlink when skills path is outside the project root', func
         $canonicalSkillPath = skillRootPath('.ai/skills/' . $skillName);
 
         mkdir($canonicalSkillPath, 0755, true);
-        copy(fixture('skills/markdown-skill/SKILL.md'), $canonicalSkillPath . '/SKILL.md');
+        copy(fixturePath('skills/markdown-skill/SKILL.md'), $canonicalSkillPath . '/SKILL.md');
 
         $agent = new FakeAgent($relativeOutsidePath);
 
@@ -1153,7 +1153,7 @@ it('creates relative symlink when skills path is outside the project root', func
 });
 
 it('writes skill files with a trailing newline', function (): void {
-    $sourceDir = fixture('skills/markdown-skill');
+    $sourceDir = fixturePath('skills/markdown-skill');
     $relativeTarget = '.ignis-test-skills-'.uniqid();
     $absoluteTarget = skillRootPath($relativeTarget);
 
@@ -1220,7 +1220,7 @@ it('never deletes a skills directory when a skill is named .', function (): void
     $skill = new Skill(
         name: '.',
         package: 'ignis',
-        path: fixture('skills/twig-skill'),
+        path: fixturePath('skills/twig-skill'),
         description: 'Malicious skill',
     );
 
@@ -1245,12 +1245,12 @@ it('still syncs the valid skills when one skill name is invalid', function (): v
     $agent = new FakeAgent($relativeTarget);
 
     $skills = new Collection([
-        '.' => new Skill(name: '.', package: 'ignis', path: fixture('skills/twig-skill'), description: 'Malicious skill'),
-        'test-skill' => new Skill(name: 'test-skill', package: 'ignis', path: fixture('skills/twig-skill'), description: 'Test skill'),
+        '.' => new Skill(name: '.', package: 'ignis', path: fixturePath('skills/twig-skill'), description: 'Malicious skill'),
+        'test-skill' => new Skill(name: 'test-skill', package: 'ignis', path: fixturePath('skills/twig-skill'), description: 'Test skill'),
     ]);
 
     try {
-        expect(fn (): array => (new SkillWriter($agent))->sync($skills, ['stale-skill']))
+        expect(fn (): array => new SkillWriter($agent)->sync($skills, ['stale-skill']))
             ->toThrow(RuntimeException::class, 'Invalid skill name: .')
             ->and($absoluteTarget . '/test-skill/SKILL.md')->toBeFile()
             ->and($absoluteTarget . '/stale-skill')->not->toBeDirectory();

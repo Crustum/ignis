@@ -26,7 +26,7 @@ class PackageRegistry
      *
      * @var array<string, string>
      */
-    private const GUIDELINE_NAMES = [
+    private const array GUIDELINE_NAMES = [
         'cakephp/cakephp' => 'cakephp',
         'crustum/ignis' => 'ignis',
         'crustum/mcp' => 'mcp',

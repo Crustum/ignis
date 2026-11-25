@@ -4,9 +4,8 @@ declare(strict_types=1);
 namespace Crustum\Ignis\Test\Fixtures;
 
 use Cake\Collection\Collection;
-use Cake\Console\Arguments;
 use Cake\Console\CommandInterface;
-use Cake\Console\ConsoleIo;
+use Cake\Console\ConsoleIoInterface;
 use Crustum\Ignis\Command\UpdateCommand;
 use Crustum\Ignis\Support\Config;
 use Crustum\Inspector\ProjectManager;
@@ -60,8 +59,11 @@ class TestableUpdateCommand extends UpdateCommand
      * @inheritDoc
      */
     #[\Override]
-    public function executeCommand(CommandInterface|string $command, array $args = [], ?ConsoleIo $io = null): ?int
-    {
+    public function executeCommand(
+        CommandInterface|string $command,
+        array $args = [],
+        ?ConsoleIoInterface $io = null,
+    ): ?int {
         $this->executeCommandCalls++;
         $this->executeCommandClass = is_string($command) ? $command : $command::class;
         $this->executeCommandArgs = $args;
@@ -73,11 +75,10 @@ class TestableUpdateCommand extends UpdateCommand
      * @inheritDoc
      */
     #[\Override]
-    protected function discoverNewContent(Arguments $args, ConsoleIo $io): void
+    protected function discoverNewContent(): void
     {
         $this->discoverNewContentCalled = true;
-
-        parent::discoverNewContent($args, $io);
+        parent::discoverNewContent();
     }
 
     /**

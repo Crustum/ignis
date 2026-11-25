@@ -24,6 +24,7 @@ class BrowserLogs extends Tool
      *
      * @var string
      */
+    #[Override]
     protected string $description = 'Read the last N entries from the browser log.';
 
     /**

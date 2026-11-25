@@ -81,7 +81,7 @@ class DetectionStrategyFactory
             'command' => self::TYPE_COMMAND,
         ];
 
-        $types = (new Collection($typeMap))
+        $types = new Collection($typeMap)
             ->filter(fn(string $type, string $key): bool => array_key_exists($key, $config))
             ->toList();
 

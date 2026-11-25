@@ -24,6 +24,7 @@ class LastError extends Tool
      *
      * @var string
      */
+    #[Override]
     protected string $description = 'Get the latest backend error from a CakePHP log channel configured with Log::setConfig() (defaults to the error channel).';
 
     /**

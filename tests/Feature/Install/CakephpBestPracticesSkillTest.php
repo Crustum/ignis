@@ -30,7 +30,7 @@ test('discovers cakephp-best-practices skill for cakephp package', function (): 
     );
     $js->allows('uses')->returns(false);
 
-    $skills = (new SkillComposer($project->instance()))->skills()->toArray();
+    $skills = new SkillComposer($project->instance())->skills()->toArray();
 
     expect($skills)->toHaveKey('cakephp-best-practices')
         ->and($skills['cakephp-best-practices']->name)->toBe('cakephp-best-practices')

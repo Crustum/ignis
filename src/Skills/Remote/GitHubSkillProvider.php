@@ -58,7 +58,7 @@ class GitHubSkillProvider
         $basePath = $this->repository->path;
         $prefix = $basePath === '' ? '' : $basePath . '/';
 
-        return (new Collection($tree['tree']))
+        return new Collection($tree['tree'])
             ->filter(function (array $item) use ($prefix): bool {
                 $path = (string)($item['path'] ?? '');
 
@@ -202,13 +202,7 @@ class GitHubSkillProvider
      */
     protected function treeContainsSkillMarker(array $files): bool
     {
-        foreach ($files as $item) {
-            if ($this->isSkillMarker((string)($item['path'] ?? ''))) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($files, fn(array $item): bool => $this->isSkillMarker((string)($item['path'] ?? '')));
     }
 
     /**
@@ -273,7 +267,7 @@ class GitHubSkillProvider
     {
         $prefix = $skillPath . '/';
 
-        return new Collection((new Collection($tree))
+        return new Collection(new Collection($tree)
             ->filter(fn(array $item): bool => str_starts_with((string)($item['path'] ?? ''), $prefix))
             ->toList());
     }

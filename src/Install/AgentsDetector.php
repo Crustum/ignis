@@ -6,7 +6,7 @@ namespace Crustum\Ignis\Install;
 use Cake\Collection\Collection;
 use Crustum\Ignis\IgnisManager;
 use Crustum\Ignis\Install\Agents\Agent;
-use Crustum\Ignis\Install\Enums\Platform;
+use Crustum\Ignis\Install\Enum\Platform;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -71,7 +71,7 @@ class AgentsDetector
      */
     public function getAgents(): Collection
     {
-        return (new Collection($this->ignisManager->getAgents()))
+        return new Collection($this->ignisManager->getAgents())
             ->map(fn(string $className): Agent => $this->container->get($className));
     }
 }

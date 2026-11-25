@@ -5,9 +5,7 @@ namespace Crustum\Ignis\Command;
 
 use Cake\Collection\Collection;
 use Cake\Command\Command;
-use Cake\Console\Arguments;
 use Cake\Console\CommandFactoryInterface;
-use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Cake\Core\Configure;
 use Crustum\Ignis\Contracts\SupportsGuidelines;
@@ -102,11 +100,6 @@ class InstallCommand extends Command
     protected array $installedSkillNames = [];
 
     /**
-     * Active command arguments.
-     */
-    protected ?Arguments $arguments = null;
-
-    /**
      * Constructor.
      *
      * @param \Crustum\Ignis\Install\AgentsDetector $agentsDetector Agent detector
@@ -136,41 +129,38 @@ class InstallCommand extends Command
     /**
      * Execute the command.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return int|null
      */
-    public function execute(Arguments $args, ConsoleIo $io): ?int
+    public function execute(): ?int
     {
         $this->skillParseFailures()->flush();
-        $this->arguments = $args;
         $this->projectName = (string)Configure::read('App.name', 'Application');
 
         $previousOverride = ProjectRoot::override();
 
         try {
-            $installPath = $this->applyInstallPathOption($args, $io);
+            $installPath = $this->applyInstallPathOption();
 
             if ($installPath === false) {
                 return static::CODE_ERROR;
             }
 
-            $this->displayIgnisHeader($io, 'Install', $this->projectName);
+            $this->displayIgnisHeader('Install', $this->projectName);
 
             if (is_string($installPath)) {
-                $io->info(sprintf('Writing Ignis assets to [%s]', $installPath));
+                $this->io->info(sprintf('Writing Ignis assets to [%s]', $installPath));
             }
 
             $this->discoverEnvironment();
-            $this->collectInstallationPreferences($args, $io);
-            $this->performInstallation($io);
+            $this->collectInstallationPreferences();
+            $this->performInstallation();
 
-            $this->reportRenderFailures($io);
-            $this->reportSkillParseFailures($io);
+            $this->reportRenderFailures();
+            $this->reportSkillParseFailures();
 
-            $this->noteInferConventions($io);
+            $this->noteInferConventions();
 
-            $this->outro($io);
+            $this->outro();
 
             return static::CODE_SUCCESS;
         } finally {
@@ -181,13 +171,11 @@ class InstallCommand extends Command
     /**
      * Apply --path write root and conflict guard. Returns resolved path, null when unused, false on error.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return string|false|null
      */
-    protected function applyInstallPathOption(Arguments $args, ConsoleIo $io): string|null|false
+    protected function applyInstallPathOption(): string|null|false
     {
-        $pathOption = $args->getOption('path');
+        $pathOption = $this->args->getOption('path');
 
         if (in_array($pathOption, [null, false, ''], true)) {
             return null;
@@ -196,13 +184,13 @@ class InstallCommand extends Command
         try {
             $resolved = InstallPath::resolve((string)$pathOption);
         } catch (RuntimeException $runtimeException) {
-            $io->error($runtimeException->getMessage());
+            $this->io->error($runtimeException->getMessage());
 
             return false;
         }
 
-        if (!$args->getBooleanOption('force') && InstallPath::hasAiConflict($resolved)) {
-            $io->error(sprintf(
+        if (!$this->args->getBooleanOption('force') && InstallPath::hasAiConflict($resolved)) {
+            $this->io->error(sprintf(
                 'Install path [%s] already contains a [.ai] directory. '
                 . 'Choose an empty target or re-run with --force to overwrite.',
                 $resolved,
@@ -234,20 +222,18 @@ class InstallCommand extends Command
     /**
      * Collect feature, package, and agent selections.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return void
      */
-    protected function collectInstallationPreferences(Arguments $args, ConsoleIo $io): void
+    protected function collectInstallationPreferences(): void
     {
-        $this->selectedIgnisFeatures = $this->selectIgnisFeatures($args, $io);
+        $this->selectedIgnisFeatures = $this->selectIgnisFeatures();
 
         $this->selectedThirdPartyPackages = $this->selectedIgnisFeatures->contains('guidelines')
             || $this->selectedIgnisFeatures->contains('skills')
-            ? $this->selectThirdPartyPackages($args, $io)
+            ? $this->selectThirdPartyPackages()
             : new Collection([]);
 
-        $this->selectedAgents = $this->selectAgents($args, $io);
+        $this->selectedAgents = $this->selectAgents();
         $this->enforceTests = $this->selectedIgnisFeatures->contains('guidelines')
             && $this->determineTestEnforcement();
     }
@@ -255,21 +241,20 @@ class InstallCommand extends Command
     /**
      * Run the selected installation steps.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return void
      */
-    protected function performInstallation(ConsoleIo $io): void
+    protected function performInstallation(): void
     {
         if ($this->selectedIgnisFeatures->contains('guidelines')) {
-            $this->installGuidelines($io);
+            $this->installGuidelines();
         }
 
         if ($this->selectedIgnisFeatures->contains('skills')) {
-            $this->installSkills($io);
+            $this->installSkills();
         }
 
         if ($this->selectedIgnisFeatures->contains('mcp')) {
-            $this->installMcpServerConfig($io);
+            $this->installMcpServerConfig();
         }
 
         $this->storeConfig();
@@ -278,10 +263,9 @@ class InstallCommand extends Command
     /**
      * Report guidelines that failed to render before the outro.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return void
      */
-    protected function reportRenderFailures(ConsoleIo $io): void
+    protected function reportRenderFailures(): void
     {
         $renderFailures = $this->renderFailures();
         if ($renderFailures->isEmpty()) {
@@ -291,19 +275,19 @@ class InstallCommand extends Command
         $paths = $renderFailures->paths();
         $packages = $renderFailures->packages();
 
-        $io->out('');
-        $io->warning(sprintf(
+        $this->io->out('');
+        $this->io->warning(sprintf(
             'Skipped %d %s that could not be rendered:',
             count($paths),
             count($paths) === 1 ? 'file' : 'files',
         ));
 
         foreach ($paths as $path) {
-            $io->out('  - ' . str_replace(ProjectRoot::path() . DS, '', $path));
+            $this->io->out('  - ' . str_replace(ProjectRoot::path() . DS, '', $path));
         }
 
         if ($packages !== []) {
-            $io->warning(
+            $this->io->warning(
                 'These ship Ignis files built for an older Ignis version, so Ignis used its own where it had them. '
                 . 'Update them with: composer update ' . implode(' ', $packages),
             );
@@ -329,13 +313,11 @@ class InstallCommand extends Command
     /**
      * Nudge agents to run the infer-conventions skill after install.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return void
      */
-    protected function noteInferConventions(ConsoleIo $io): void
+    protected function noteInferConventions(): void
     {
         $this->displayNote(
-            $io,
             'Run the infer-conventions skill to record your app conventions and sharpen code generation.',
         );
     }
@@ -343,13 +325,12 @@ class InstallCommand extends Command
     /**
      * Render the install outro banner.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return void
      */
-    protected function outro(ConsoleIo $io): void
+    protected function outro(): void
     {
         $url = 'https://github.com/crustum/ignis';
-        $this->displayOutro($io, 'Enjoy the ignis. Next steps: ' . $url);
+        $this->displayOutro('Enjoy the ignis. Next steps: ' . $url);
     }
 
     /**
@@ -393,11 +374,9 @@ class InstallCommand extends Command
     /**
      * Select Ignis features to install.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return \Cake\Collection\Collection<int, string>
      */
-    protected function selectIgnisFeatures(Arguments $args, ConsoleIo $io): Collection
+    protected function selectIgnisFeatures(): Collection
     {
         $featureLabels = [
             'guidelines' => 'AI Guidelines',
@@ -405,8 +384,8 @@ class InstallCommand extends Command
             'mcp' => 'Ignis MCP Server Configuration',
         ];
 
-        $explicit = (new Collection(array_keys($featureLabels)))
-            ->filter(fn(string $feature): bool => $args->getBooleanOption($feature) === true);
+        $explicit = new Collection(array_keys($featureLabels))
+            ->filter(fn(string $feature): bool => $this->args->getBooleanOption($feature) === true);
 
         if (!$explicit->isEmpty()) {
             return new Collection($explicit->toList());
@@ -430,12 +409,11 @@ class InstallCommand extends Command
             $defaults = array_keys($featureLabels);
         }
 
-        if (!$this->isInteractive($args, $io)) {
+        if (!$this->isInteractive()) {
             return new Collection($defaults);
         }
 
         return new Collection($this->promptMultiselect(
-            $io,
             'Which Ignis features would you like to configure?',
             $featureLabels,
             $defaults,
@@ -447,11 +425,9 @@ class InstallCommand extends Command
     /**
      * Select third-party guideline and skill packages.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return \Cake\Collection\Collection<int, string>
      */
-    protected function selectThirdPartyPackages(Arguments $args, ConsoleIo $io): Collection
+    protected function selectThirdPartyPackages(): Collection
     {
         $packages = ThirdPartyPackage::discover($this->project);
 
@@ -459,13 +435,13 @@ class InstallCommand extends Command
             return new Collection([]);
         }
 
-        $defaults = (new Collection($this->config->getPackages()))
+        $defaults = new Collection($this->config->getPackages())
             ->filter(fn(string $name): bool => $packages->some(
                 fn(ThirdPartyPackage $package, string $packageName): bool => $packageName === $name,
             ))
             ->toList();
 
-        if (!$this->isInteractive($args, $io)) {
+        if (!$this->isInteractive()) {
             return new Collection($defaults);
         }
 
@@ -474,7 +450,6 @@ class InstallCommand extends Command
             ->reduce(fn(array $carry, array $item): array => array_merge($carry, $item), []);
 
         return new Collection($this->promptMultiselect(
-            $io,
             'Which third-party AI guidelines/skills would you like to install?',
             $options,
             $defaults,
@@ -486,11 +461,9 @@ class InstallCommand extends Command
     /**
      * Select agents to configure.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return \Cake\Collection\Collection<string, \Crustum\Ignis\Install\Agents\Agent>
      */
-    protected function selectAgents(Arguments $args, ConsoleIo $io): Collection
+    protected function selectAgents(): Collection
     {
         $allAgents = $this->agentsDetector->getAgents();
 
@@ -521,17 +494,17 @@ class InstallCommand extends Command
 
         ksort($options);
 
-        $defaults = (new Collection($this->config->getAgents()))
+        $defaults = new Collection($this->config->getAgents())
             ->filter(fn(string $name): bool => array_key_exists($name, $filteredAgentMap))
             ->toList();
 
         if ($defaults === []) {
-            $defaults = (new Collection([...$this->projectInstalledAgents, ...$this->systemInstalledAgents]))
+            $defaults = new Collection([...$this->projectInstalledAgents, ...$this->systemInstalledAgents])
                 ->filter(fn(string $name): bool => array_key_exists($name, $filteredAgentMap))
                 ->toList();
         }
 
-        if (!$this->isInteractive($args, $io)) {
+        if (!$this->isInteractive()) {
             $selectedAgents = [];
 
             foreach ($defaults as $name) {
@@ -544,7 +517,6 @@ class InstallCommand extends Command
         }
 
         $selected = $this->promptMultiselect(
-            $io,
             'Which AI agents would you like to configure?',
             $options,
             $defaults,
@@ -565,19 +537,17 @@ class InstallCommand extends Command
     /**
      * Install composed guidelines for selected agents.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return void
      */
-    protected function installGuidelines(ConsoleIo $io): void
+    protected function installGuidelines(): void
     {
         $guidelinesAgents = $this->agentsWithGuidelines();
         $composer = $this->guidelineComposer->config($this->buildGuidelineConfig());
-        $this->syncRuleFiles($io, $composer);
+        $this->syncRuleFiles($composer);
         $guidelines = $composer->guidelines();
         $composedAiGuidelines = $composer->compose();
 
         $this->installFeature(
-            io: $io,
             agents: $guidelinesAgents,
             emptyMessage: 'No agents are selected for guideline installation.',
             headerMessage: sprintf('Adding %d guidelines to your selected agents', $guidelines->count()),
@@ -587,10 +557,10 @@ class InstallCommand extends Command
                     throw new RuntimeException(sprintf('Agent [%s] does not support guidelines.', $agent->name()));
                 }
 
-                return (new GuidelineWriter($agent))->write($composedAiGuidelines);
+                return new GuidelineWriter($agent)->write($composedAiGuidelines);
             },
             featureName: 'guidelines',
-            beforeProcess: function () use ($io, $guidelines): void {
+            beforeProcess: function () use ($guidelines): void {
                 $labels = [];
 
                 foreach ($guidelines->toArray() as $key => $guideline) {
@@ -598,7 +568,7 @@ class InstallCommand extends Command
                 }
 
                 sort($labels);
-                $this->displayGrid($io, $labels);
+                $this->displayGrid($labels);
             },
             withDelay: true,
         );
@@ -607,11 +577,10 @@ class InstallCommand extends Command
     /**
      * Extract path-scoped guideline blocks into `.ai/rules/ignis`.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param \Crustum\Ignis\Install\GuidelineComposer $composer Guideline composer
      * @return void
      */
-    protected function syncRuleFiles(ConsoleIo $io, GuidelineComposer $composer): void
+    protected function syncRuleFiles(GuidelineComposer $composer): void
     {
         if (
             !(bool)Configure::read('Ignis.rules.enabled', true)
@@ -626,7 +595,7 @@ class InstallCommand extends Command
         }
 
         try {
-            $written = $this->ruleRepository->syncManaged((new RuleComposer($composer))->composeManaged());
+            $written = $this->ruleRepository->syncManaged(new RuleComposer($composer)->composeManaged());
         } catch (Throwable) {
             try {
                 $this->ruleRepository->clearManaged();
@@ -640,7 +609,7 @@ class InstallCommand extends Command
             }
 
             $composer->withoutRuleExtraction();
-            $io->warning('Could not write path-scoped rules to .ai/rules/ignis — keeping them inline in the guidelines instead.');
+            $this->io->warning('Could not write path-scoped rules to .ai/rules/ignis — keeping them inline in the guidelines instead.');
 
             return;
         }
@@ -649,7 +618,7 @@ class InstallCommand extends Command
             return;
         }
 
-        $io->info(sprintf(
+        $this->io->info(sprintf(
             'Extracted %d path-scoped %s to .ai/rules/ignis',
             count($written),
             count($written) === 1 ? 'rule file' : 'rule files',
@@ -659,10 +628,9 @@ class InstallCommand extends Command
     /**
      * Install skills for selected agents.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return void
      */
-    protected function installSkills(ConsoleIo $io): void
+    protected function installSkills(): void
     {
         $skillsAgents = $this->agentsWithSkills();
         $skillsComposer = $this->skillComposer->config($this->buildGuidelineConfig());
@@ -678,7 +646,6 @@ class InstallCommand extends Command
         ]));
 
         $this->installFeature(
-            io: $io,
             agents: $skillsAgents,
             emptyMessage: 'No agents are selected for skill installation.',
             headerMessage: sprintf('Syncing %d skills for skills-capable agents', $skills->count()),
@@ -688,7 +655,7 @@ class InstallCommand extends Command
                     throw new RuntimeException(sprintf('Agent [%s] does not support skills.', $agent->name()));
                 }
 
-                $results = (new SkillWriter($agent))->sync($skills, $trackedSkillsToSync);
+                $results = new SkillWriter($agent)->sync($skills, $trackedSkillsToSync);
                 $failedSkills = array_keys($results, SkillWriter::FAILED, true);
 
                 $this->installedSkillNames = array_values(array_diff($this->installedSkillNames, $failedSkills));
@@ -702,13 +669,13 @@ class InstallCommand extends Command
             featureName: 'skills',
             beforeProcess: $skills->isEmpty()
                 ? null
-                : function () use ($io, $skills): void {
+                : function () use ($skills): void {
                     $labels = array_map(
                         static fn(Skill $skill): string => $skill->displayName(),
                         $skills->toList(),
                     );
                     sort($labels);
-                    $this->displayGrid($io, $labels);
+                    $this->displayGrid($labels);
                 },
         );
     }
@@ -775,36 +742,34 @@ class InstallCommand extends Command
      */
     protected function isExplicitFlagMode(): bool
     {
-        if (!$this->arguments instanceof Arguments) {
+        if (!isset($this->args)) {
             return false;
         }
 
-        if ($this->arguments->getBooleanOption('guidelines') === true) {
+        if ($this->args->getBooleanOption('guidelines') === true) {
             return true;
         }
 
-        if ($this->arguments->getBooleanOption('skills') === true) {
+        if ($this->args->getBooleanOption('skills') === true) {
             return true;
         }
 
-        return $this->arguments->getBooleanOption('mcp') === true;
+        return $this->args->getBooleanOption('mcp') === true;
     }
 
     /**
      * Install MCP server configuration for selected agents.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return void
      */
-    protected function installMcpServerConfig(ConsoleIo $io): void
+    protected function installMcpServerConfig(): void
     {
         $this->installFeature(
-            io: $io,
             agents: $this->agentsWithMcp(),
             emptyMessage: 'No agents are selected for MCP installation.',
             headerMessage: 'Installing MCP servers to your selected Agents',
             nameResolver: fn(Agent $agent): string => $agent->displayName(),
-            processor: fn(Agent $agent): int => (new McpWriter($agent))->write(),
+            processor: fn(Agent $agent): int => new McpWriter($agent)->write(),
             featureName: 'MCP servers',
             withDelay: true,
         );
@@ -845,7 +810,6 @@ class InstallCommand extends Command
     /**
      * Install a feature across selected agents with progress output.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param \Cake\Collection\Collection<string, \Crustum\Ignis\Install\Agents\Agent> $agents Selected agents
      * @param string $emptyMessage Message when no agents are selected
      * @param string $headerMessage Header message before installation
@@ -857,7 +821,6 @@ class InstallCommand extends Command
      * @return void
      */
     protected function installFeature(
-        ConsoleIo $io,
         Collection $agents,
         string $emptyMessage,
         string $headerMessage,
@@ -868,19 +831,19 @@ class InstallCommand extends Command
         bool $withDelay = false,
     ): void {
         if ($agents->isEmpty()) {
-            $io->info($emptyMessage);
+            $this->io->info($emptyMessage);
 
             return;
         }
 
-        $io->out('');
-        $io->info($headerMessage);
+        $this->io->out('');
+        $this->io->info($headerMessage);
 
         if ($beforeProcess !== null) {
             $beforeProcess();
         }
 
-        $io->out('');
+        $this->io->out('');
 
         if ($withDelay) {
             usleep(750000);
@@ -895,20 +858,20 @@ class InstallCommand extends Command
 
         foreach ($agents->toList() as $agent) {
             $name = $nameResolver($agent);
-            $io->out('  ' . str_pad($name, $longestName) . '... ', 0);
+            $this->io->out('  ' . str_pad($name, $longestName) . '... ', 0);
 
             try {
                 $processor($agent);
-                $io->out('OK');
+                $this->io->out('OK');
             } catch (Exception $exception) {
                 $failed[$name] = $exception->getMessage();
-                $io->out('FAIL');
+                $this->io->out('FAIL');
             }
         }
 
         if ($failed !== []) {
-            $io->out('');
-            $io->error(sprintf(
+            $this->io->out('');
+            $this->io->error(sprintf(
                 'Failed to install %s to %d agent%s:',
                 $featureName,
                 count($failed),
@@ -916,11 +879,11 @@ class InstallCommand extends Command
             ));
 
             foreach ($failed as $agentName => $error) {
-                $io->out("  - {$agentName}: {$error}");
+                $this->io->out("  - {$agentName}: {$error}");
             }
         }
 
-        $io->out('');
+        $this->io->out('');
     }
 
     /**

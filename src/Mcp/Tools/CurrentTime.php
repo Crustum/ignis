@@ -25,6 +25,7 @@ class CurrentTime extends Tool
      *
      * @var string
      */
+    #[Override]
     protected string $description = 'Get the current date and time from the application host in App.defaultTimezone. Prefer this over shell date/time commands. Returns a single formatted timestamp for docs and logs.';
 
     /**

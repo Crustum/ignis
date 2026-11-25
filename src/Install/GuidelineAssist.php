@@ -113,7 +113,7 @@ class GuidelineAssist
         $enumPaths = $this->enumPaths;
         ksort($enumPaths);
 
-        return (new Collection($enumPaths))
+        return new Collection($enumPaths)
             ->map(fn(string $path): string => is_file($path) ? (file_get_contents($path) ?: '') : '')
             ->filter(fn(string $contents): bool => $contents !== '')
             ->reduce(fn(string $carry, string $contents): string => $carry === '' ? $contents : $carry . PHP_EOL . $contents, '');

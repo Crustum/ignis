@@ -26,13 +26,14 @@ class DatabaseQuery extends Tool
     /**
      * Statement-starting keywords that write data.
      */
-    private const WRITE_KEYWORDS = 'DELETE|UPDATE|DROP|ALTER|TRUNCATE|RENAME|CREATE|MERGE';
+    private const string WRITE_KEYWORDS = 'DELETE|UPDATE|DROP|ALTER|TRUNCATE|RENAME|CREATE|MERGE';
 
     /**
      * Tool description.
      *
      * @var string
      */
+    #[Override]
     protected string $description = 'Execute a read-only SQL query against a configured CakePHP database connection.';
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Crustum\Ignis\Install\Detection;
 
 use Crustum\Ignis\Install\Contracts\DetectionStrategy;
-use Crustum\Ignis\Install\Enums\Platform;
+use Crustum\Ignis\Install\Enum\Platform;
 
 /**
  * Combines multiple detection strategies with logical OR semantics.
@@ -24,7 +24,7 @@ class CompositeDetectionStrategy implements DetectionStrategy
      * Detect if any nested strategy matches.
      *
      * @param array{command?: string, basePath?: string, files?: array<int, string>, paths?: array<int, string>} $config Detection configuration
-     * @param \Crustum\Ignis\Install\Enums\Platform|null $platform Target platform
+     * @param \Crustum\Ignis\Install\Enum\Platform|null $platform Target platform
      * @return bool
      */
     public function detect(array $config, ?Platform $platform = null): bool

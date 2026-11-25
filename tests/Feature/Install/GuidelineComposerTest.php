@@ -439,7 +439,7 @@ test('nested user guidelines with the same filename do not overwrite each other'
 
     mockProjectPackages($this->project, $packages);
 
-    ProjectRoot::set(fixture('nested-guidelines'));
+    ProjectRoot::set(fixturePath('nested-guidelines'));
 
     $composer = new GuidelineComposer($this->project->instance());
 
@@ -458,7 +458,7 @@ test('a user override still applies for a package whose bundled core.twig no lon
 
     mockProjectPackages($this->project, $packages);
 
-    $root = fixture('pest-core-override');
+    $root = fixturePath('pest-core-override');
     $customDir = $root . DS . '.ai' . DS . 'guidelines';
     ensureDirectoryExists($customDir . DS . 'pest');
     file_put_contents($customDir . DS . 'pest' . DS . 'core.twig', "# Custom Pest Override\n\nAlways use this project's own Pest conventions.\n");
@@ -619,7 +619,7 @@ test('user guidelines are sorted by filename for predictable ordering', function
 
     mockProjectPackages($this->project, $packages);
 
-    ProjectRoot::set(fixture('sorted-guidelines'));
+    ProjectRoot::set(fixturePath('sorted-guidelines'));
 
     $composer = new GuidelineComposer($this->project->instance());
     $keys = array_keys($composer->guidelines()->toArray());
@@ -666,7 +666,7 @@ test('does not exclude user guidelines via config when using fixture pack', func
 test('loads vendor core guideline when available', function (): void {
     $packages = new PackageCollection([
         inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0'),
-        inspectorPackage(PackageRegistry::PEST, '3.0.0', path: fixture('vendor-packages/core-only')),
+        inspectorPackage(PackageRegistry::PEST, '3.0.0', path: fixturePath('vendor-packages/core-only')),
     ]);
 
     mockProjectPackages($this->project, $packages);
@@ -698,7 +698,7 @@ test('falls back to .ai/ when vendor guideline path does not exist', function ()
 test('guideline key is unchanged regardless of vendor or .ai/ source', function (): void {
     $packages = new PackageCollection([
         inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0'),
-        inspectorPackage(PackageRegistry::PEST, '3.0.0', path: fixture('vendor-packages/core-only')),
+        inspectorPackage(PackageRegistry::PEST, '3.0.0', path: fixturePath('vendor-packages/core-only')),
     ]);
 
     mockProjectPackages($this->project, $packages);
@@ -710,7 +710,7 @@ test('guideline key is unchanged regardless of vendor or .ai/ source', function 
 
 test('user override works with vendor-sourced guideline', function (): void {
     $packages = new PackageCollection([
-        inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0', path: fixture('vendor-packages/core-only')),
+        inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0', path: fixturePath('vendor-packages/core-only')),
     ]);
 
     mockProjectPackages($this->project, $packages);
@@ -743,7 +743,7 @@ test('isFirstPartyPackage identifies scoped npm packages', function (): void {
 test('loads node_modules core guideline for npm first-party packages', function (): void {
     $packages = new PackageCollection([
         inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0'),
-        inspectorPackage('vite', '6.0.0', path: fixture('vendor-packages/core-only')),
+        inspectorPackage('vite', '6.0.0', path: fixturePath('vendor-packages/core-only')),
     ]);
 
     mockProjectPackages($this->project, $packages);
@@ -775,12 +775,12 @@ test('falls back to .ai/ when node_modules guideline path does not exist for npm
 test('user override resolves .md files for vendor-sourced guidelines', function (): void {
     $packages = new PackageCollection([
         inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0'),
-        inspectorPackage(PackageRegistry::PEST, '3.0.0', path: fixture('vendor-packages/core-only')),
+        inspectorPackage(PackageRegistry::PEST, '3.0.0', path: fixturePath('vendor-packages/core-only')),
     ]);
 
     mockProjectPackages($this->project, $packages);
 
-    $root = fixture('md-override');
+    $root = fixturePath('md-override');
     $mdOverrideDir = $root . DS . '.ai' . DS . 'guidelines';
     ensureDirectoryExists($mdOverrideDir . DS . 'pest');
     file_put_contents($mdOverrideDir . DS . 'pest' . DS . 'core.md', '# Pest Markdown Override');
@@ -812,8 +812,8 @@ test('symlinked custom guidelines directory does not produce duplicates', functi
 
     mockProjectPackages($this->project, $packages);
 
-    $realGuidelinesDir = realpath(fixture('.ai/guidelines'));
-    $root = fixture('symlinked-guidelines');
+    $realGuidelinesDir = realpath(fixturePath('.ai/guidelines'));
+    $root = fixturePath('symlinked-guidelines');
     $symlinkDir = $root . DS . '.ai' . DS . 'guidelines';
 
     if ((is_link($symlinkDir) || DirectoryLink::isLink($symlinkDir)) && !DirectoryLink::remove($symlinkDir)) {
@@ -856,9 +856,9 @@ test('symlinked custom guideline file does not produce duplicates', function ():
 
     mockProjectPackages($this->project, $packages);
 
-    $root = fixture('symlinked-file-guidelines');
+    $root = fixturePath('symlinked-file-guidelines');
     $customDir = $root . DS . '.ai' . DS . 'guidelines';
-    $externalFile = realpath(fixture('.ai/guidelines/cakephp/core.twig'));
+    $externalFile = realpath(fixturePath('.ai/guidelines/cakephp/core.twig'));
     $linkPath = $customDir . DS . 'cakephp' . DS . 'core.twig';
 
     ensureDirectoryExists($customDir . DS . 'cakephp');
@@ -901,7 +901,7 @@ test('symlinked nested user guidelines with the same filename keep distinct keys
 
     mockProjectPackages($this->project, $packages);
 
-    $root = fixture('symlinked-nested-guidelines');
+    $root = fixturePath('symlinked-nested-guidelines');
     $customDir = $root . DS . '.ai' . DS . 'guidelines';
     $cleanup = function () use ($root, $customDir): void {
         foreach (['frontend', 'backend'] as $group) {
@@ -935,7 +935,7 @@ test('symlinked nested user guidelines with the same filename keep distinct keys
         ensureDirectoryExists($customDir . DS . $group);
 
         if (!FileLink::create(
-            (string)realpath(fixture('nested-guidelines/.ai/guidelines/' . $group . '/api.twig')),
+            (string)realpath(fixturePath('nested-guidelines/.ai/guidelines/' . $group . '/api.twig')),
             $customDir . DS . $group . DS . 'api.twig',
         )) {
             $cleanup();
@@ -1119,17 +1119,17 @@ test('does not fail when a vendor guideline targets an API that no longer exists
 
     $packages = new PackageCollection([
         inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0'),
-        inspectorPackage(PackageRegistry::PEST, '3.0.0', path: fixture('vendor-packages/incompatible')),
+        inspectorPackage(PackageRegistry::PEST, '3.0.0', path: fixturePath('vendor-packages/incompatible')),
     ]);
 
     mockProjectPackages($this->project, $packages);
 
-    $vendorFixture = realpath(fixture('vendor-packages/incompatible/resources/ignis/guidelines'));
+    $vendorFixture = realpath(fixturePath('vendor-packages/incompatible/resources/ignis/guidelines'));
 
     $composer = new GuidelineComposer($this->project->instance());
 
     $failures = new Crustum\Ignis\Support\RenderFailures();
-    $container = new Cake\Core\Container();
+    $container = new \Cake\Container\Container();
     $container->addShared(Crustum\Ignis\Support\RenderFailures::class, fn(): Crustum\Ignis\Support\RenderFailures => $failures);
     Configure::write('app.container', $container);
 

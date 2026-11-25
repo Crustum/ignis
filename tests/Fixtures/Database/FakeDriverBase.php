@@ -65,10 +65,10 @@ abstract class FakeDriverBase extends Driver
     /**
      * Whether the driver supports a feature (always false for stubs).
      *
-     * @param \Cake\Database\DriverFeatureEnum $feature Feature name
+     * @param \Cake\Database\Enum\DriverFeature $feature Feature name
      * @return bool
      */
-    public function supports(DriverFeatureEnum $feature): bool
+    public function supports(\Cake\Database\Enum\DriverFeature $feature): bool
     {
         return false;
     }

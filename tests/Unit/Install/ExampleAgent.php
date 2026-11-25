@@ -7,7 +7,7 @@ namespace Tests\Unit\Install;
 use Crustum\Ignis\Contracts\SupportsGuidelines;
 use Crustum\Ignis\Contracts\SupportsMcp;
 use Crustum\Ignis\Install\Agents\Agent;
-use Crustum\Ignis\Install\Enums\Platform;
+use Crustum\Ignis\Install\Enum\Platform;
 
 class ExampleAgent extends Agent implements SupportsGuidelines, SupportsMcp
 {

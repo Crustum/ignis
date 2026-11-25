@@ -7,7 +7,7 @@ namespace Tests\Unit\Install\Agents;
 use Cake\Core\Configure;
 use Crustum\Ignis\Install\Agents\Amp;
 use Crustum\Ignis\Install\Detection\DetectionStrategyFactory;
-use Crustum\Ignis\Install\Enums\McpInstallationStrategy;
+use Crustum\Ignis\Install\Enum\McpInstallationStrategy;
 beforeEach(function (): void {
     $this->strategyFactory = new DetectionStrategyFactory(freshTestContainer());
 });

@@ -10,8 +10,8 @@ use Crustum\Ignis\Contracts\SupportsMcp;
 use Crustum\Ignis\Install\Agents\Agent;
 use Crustum\Ignis\Install\Contracts\DetectionStrategy;
 use Crustum\Ignis\Install\Detection\DetectionStrategyFactory;
-use Crustum\Ignis\Install\Enums\McpInstallationStrategy;
-use Crustum\Ignis\Install\Enums\Platform;
+use Crustum\Ignis\Install\Enum\McpInstallationStrategy;
+use Crustum\Ignis\Install\Enum\Platform;
 use JMac\Testing\Double;
 
 beforeEach(function (): void {

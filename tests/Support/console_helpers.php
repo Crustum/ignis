@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
 use Cake\Console\TestSuite\StubConsoleOutput;
 use Crustum\Ignis\IgnisManager;
@@ -24,7 +23,7 @@ if (!function_exists('flushIgnisConfig')) {
      */
     function flushIgnisConfig(): void
     {
-        (new Config())->flush();
+        new Config()->flush();
     }
 }
 
@@ -48,15 +47,15 @@ if (!function_exists('makeTestInstallCommand')) {
         mockProjectPackages($project, new PackageCollection([]));
 
         return new class($detector, $config, $guidelineComposer, $skillComposer, $ruleRepository, $project->instance()) extends InstallCommand {
-            protected function displayIgnisHeader(ConsoleIo $io, string $featureName, string $projectName): void
+            protected function displayIgnisHeader(string $featureName, string $projectName): void
             {
             }
 
-            protected function performInstallation(ConsoleIo $io): void
+            protected function performInstallation(): void
             {
             }
 
-            protected function outro(ConsoleIo $io): void
+            protected function outro(): void
             {
             }
         };
@@ -81,22 +80,15 @@ if (!function_exists('buildToolExecutorSubprocessCommand')) {
 chdir('{$root}');
 require '{$root}/tests/bootstrap.php';
 use Crustum\\Ignis\\Command\\ExecuteToolCommand;
-use Cake\\Console\\Arguments;
-use Cake\\Console\\ConsoleIo;
 use Cake\\Console\\TestSuite\\StubConsoleOutput;
 use TestApp\\Application;
 \$app = new Application('{$root}/tests/TestApp/config');
 \$app->bootstrap();
 \$container = \$app->getContainer();
 \$command = \$container->get(ExecuteToolCommand::class);
-\$args = new Arguments(
-    ['{$toolClassEscaped}', '{$encoded}'],
-    [],
-    ['tool', 'arguments'],
-);
 \$stdout = new StubConsoleOutput();
 \$stderr = new StubConsoleOutput();
-\$exitCode = \$command->execute(\$args, new ConsoleIo(\$stdout, \$stderr));
+\$exitCode = \$command->run(['{$toolClassEscaped}', '{$encoded}'], new \\Cake\\Console\\ConsoleIo(\$stdout, \$stderr));
 foreach (\$stdout->messages() as \$message) {
     echo \$message;
 }
@@ -129,10 +121,16 @@ if (!function_exists('runInstallCommandNonInteractive')) {
      */
     function runInstallCommandNonInteractive(InstallCommand $command, array $options = []): ?int
     {
-        $args = new Arguments([], $options, array_keys($options));
-        $io = silentConsoleIo();
+        $argv = [];
+        foreach ($options as $name => $value) {
+            if ($value === true) {
+                $argv[] = '--' . $name;
+            } elseif ($value !== false && $value !== null) {
+                $argv[] = '--' . $name . '=' . $value;
+            }
+        }
 
-        return $command->execute($args, $io);
+        return $command->run($argv, silentConsoleIo());
     }
 }
 

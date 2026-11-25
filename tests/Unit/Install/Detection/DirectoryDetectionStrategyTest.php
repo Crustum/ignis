@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Crustum\Ignis\Install\Detection\DirectoryDetectionStrategy;
-use Crustum\Ignis\Install\Enums\Platform;
+use Crustum\Ignis\Install\Enum\Platform;
 
 beforeEach(function (): void {
     $this->strategy = new DirectoryDetectionStrategy;

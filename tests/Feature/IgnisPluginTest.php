@@ -2,10 +2,10 @@
 declare(strict_types=1);
 
 use Cake\Console\CommandCollection;
+use Cake\Container\Container;
+use Cake\Container\ContainerInterface;
 use Cake\Core\Configure;
-use Cake\Core\Container;
 use Cake\Core\ContainerApplicationInterface;
-use Cake\Core\ContainerInterface;
 use Cake\Core\PluginApplicationInterface;
 use Cake\Core\PluginInterface;
 use Cake\Event\EventInterface;
@@ -28,12 +28,12 @@ class IgnisPluginTestApp implements PluginApplicationInterface, ContainerApplica
 {
     private EventManagerInterface $eventManager;
 
-    public function __construct(private Container $container)
+    public function __construct(private \Cake\Container\Container $container)
     {
         $this->eventManager = new EventManager();
     }
 
-    public function getContainer(): ContainerInterface
+    public function getContainer(): \Cake\Container\ContainerInterface
     {
         return $this->container;
     }
@@ -62,7 +62,7 @@ class IgnisPluginTestApp implements PluginApplicationInterface, ContainerApplica
         return $commands;
     }
 
-    public function services(ContainerInterface $container): void
+    public function services(\Cake\Container\ContainerInterface $container): void
     {
     }
 
@@ -71,7 +71,7 @@ class IgnisPluginTestApp implements PluginApplicationInterface, ContainerApplica
         return $this->eventManager;
     }
 
-    public function setEventManager(EventManagerInterface $eventManager)
+    public function setEventManager(EventManagerInterface $eventManager): static
     {
         $this->eventManager = $eventManager;
 
@@ -87,13 +87,13 @@ class IgnisPluginTestApp implements PluginApplicationInterface, ContainerApplica
 /**
  * Boot Ignis plugin services the way a host app would after Configure is set.
  *
- * @return array{0: \Crustum\Ignis\IgnisPlugin, 1: \Cake\Core\Container}
+ * @return array{0: \Crustum\Ignis\IgnisPlugin, 1: \Cake\Container\Container}
  */
 function bootIgnisPlugin(): array
 {
     Registrar::setInstance(new Registrar());
 
-    $container = new Container();
+    $container = new \Cake\Container\Container();
     $app = new IgnisPluginTestApp($container);
     $plugin = new IgnisPlugin([
         'path' => ROOT . DS,

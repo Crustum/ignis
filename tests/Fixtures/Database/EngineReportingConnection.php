@@ -37,9 +37,9 @@ class EngineReportingConnection implements ConnectionInterface
      * Set a cacher.
      *
      * @param \Psr\SimpleCache\CacheInterface $cacher Cacher object
-     * @return $this
+     * @return static
      */
-    public function setCacher(CacheInterface $cacher)
+    public function setCacher(CacheInterface $cacher): static
     {
         return $this;
     }

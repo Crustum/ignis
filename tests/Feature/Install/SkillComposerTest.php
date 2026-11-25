@@ -100,10 +100,10 @@ function stageFixtureSkill(string $fixture): string
 test('skills return a collection keyed by skill name', function (): void {
     $project = mockSkillProject([
         new Package(PackageRegistry::CAKEPHP, '5.0.0', PackageSource::Composer),
-        inspectorPackage(PackageRegistry::MCP, '1.0.0', path: fixture('vendor-packages/skills'))->setDirect(),
+        inspectorPackage(PackageRegistry::MCP, '1.0.0', path: fixturePath('vendor-packages/skills'))->setDirect(),
     ]);
 
-    $skills = (new SkillComposer($project->instance()))->skills();
+    $skills = new SkillComposer($project->instance())->skills();
 
     expect($skills)
         ->toBeInstanceOf(Collection::class)
@@ -115,7 +115,7 @@ test('ships the infer-conventions core skill regardless of installed packages', 
         new Package(PackageRegistry::CAKEPHP, '5.0.0', PackageSource::Composer),
     ]);
 
-    $skills = (new SkillComposer($project->instance()))->skills();
+    $skills = new SkillComposer($project->instance())->skills();
     $skill = skillNamed($skills, 'infer-conventions');
 
     expect($skill)
@@ -133,7 +133,7 @@ test('the infer-conventions core skill can be excluded via config', function ():
 
     Configure::write('Ignis.skills.exclude', ['infer-conventions']);
 
-    $skills = (new SkillComposer($project->instance()))->skills();
+    $skills = new SkillComposer($project->instance())->skills();
 
     expect(skillNamed($skills, 'infer-conventions'))->toBeNull();
 
@@ -145,7 +145,7 @@ test('skills only includes skills for installed packages', function (): void {
         new Package(PackageRegistry::CAKEPHP, '5.0.0', PackageSource::Composer),
     ]);
 
-    $skills = (new SkillComposer($project->instance()))->skills();
+    $skills = new SkillComposer($project->instance())->skills();
 
     expect(skillNamed($skills, 'mcp-development'))->toBeNull();
 });
@@ -179,7 +179,7 @@ test('excludes package skills when indirectly required', function (): void {
         new Package(PackageRegistry::MCP, '1.0.0', PackageSource::Composer, direct: false),
     ]);
 
-    $skills = (new SkillComposer($project->instance()))->skills();
+    $skills = new SkillComposer($project->instance())->skills();
 
     expect(skillNamed($skills, 'mcp-development'))->toBeNull();
 });
@@ -187,12 +187,12 @@ test('excludes package skills when indirectly required', function (): void {
 test('excludes skills listed in config exclude list', function (): void {
     $project = mockSkillProject([
         new Package(PackageRegistry::CAKEPHP, '5.0.0', PackageSource::Composer),
-        inspectorPackage(PackageRegistry::MCP, '1.0.0', path: fixture('vendor-packages/skills'))->setDirect(),
+        inspectorPackage(PackageRegistry::MCP, '1.0.0', path: fixturePath('vendor-packages/skills'))->setDirect(),
     ]);
 
     Configure::write('Ignis.skills.exclude', ['mcp-development']);
 
-    $skills = (new SkillComposer($project->instance()))->skills();
+    $skills = new SkillComposer($project->instance())->skills();
 
     expect(skillNamed($skills, 'mcp-development'))->toBeNull();
 
@@ -202,10 +202,10 @@ test('excludes skills listed in config exclude list', function (): void {
 test('vendor skills override bundled skills with the same name', function (): void {
     $project = mockSkillProject([
         new Package(PackageRegistry::CAKEPHP, '5.0.0', PackageSource::Composer),
-        inspectorPackage(PackageRegistry::MCP, '1.0.0', path: fixture('vendor-packages/skills'))->setDirect(),
+        inspectorPackage(PackageRegistry::MCP, '1.0.0', path: fixturePath('vendor-packages/skills'))->setDirect(),
     ]);
 
-    $skills = (new SkillComposer($project->instance()))->skills();
+    $skills = new SkillComposer($project->instance())->skills();
 
     expect(skillNamed($skills, 'mcp-development'))->not->toBeNull()
         ->and(skillNamed($skills, 'mcp-development')->description)->toBe('Vendor-overridden MCP skill');
@@ -222,7 +222,7 @@ test('returns all third-party skills when aiGuidelines is uninitialized', functi
     file_put_contents(base_path('composer.json'), json_encode(['require' => ['some/third-party' => '^1.0']]));
 
     try {
-        $skills = (new SkillComposer($project->instance()))->skills();
+        $skills = new SkillComposer($project->instance())->skills();
 
         expect(skillNamed($skills, 'third-party-skill'))->not->toBeNull();
     } finally {
@@ -326,7 +326,7 @@ test('does not parse invalid skills from excluded third-party packages', functio
         $config = new GuidelineConfig();
         $config->aiGuidelines = ['other/package'];
 
-        $skills = (new SkillComposer($this->project->instance()))->config($config)->skills();
+        $skills = new SkillComposer($this->project->instance())->config($config)->skills();
 
         expect(skillNamed($skills, 'broken-frontmatter'))->toBeNull()
             ->and($failures->isEmpty())->toBeTrue();
@@ -342,7 +342,7 @@ test('a skill with invalid YAML frontmatter is skipped and records the failure',
     $skillDir = stageFixtureSkill('broken-frontmatter');
 
     try {
-        $skills = (new SkillComposer($this->project->instance()))->skills();
+        $skills = new SkillComposer($this->project->instance())->skills();
 
         expect(skillNamed($skills, 'broken-frontmatter'))->toBeNull()
             ->and($failures->skillNames())->toBe(['broken-frontmatter'])
@@ -360,7 +360,7 @@ test('a skill with unclosed frontmatter is skipped and records the failure', fun
     $skillDir = stageFixtureSkill('unclosed-frontmatter');
 
     try {
-        $skills = (new SkillComposer($this->project->instance()))->skills();
+        $skills = new SkillComposer($this->project->instance())->skills();
 
         expect(skillNamed($skills, 'unclosed-frontmatter'))->toBeNull()
             ->and($failures->skillNames())->toBe(['unclosed-frontmatter'])
@@ -376,7 +376,7 @@ test('a skill whose frontmatter omits the name is skipped and records the failur
     $skillDir = stageFixtureSkill('incomplete-frontmatter');
 
     try {
-        $skills = (new SkillComposer($this->project->instance()))->skills();
+        $skills = new SkillComposer($this->project->instance())->skills();
 
         expect(skillNamed($skills, 'incomplete-frontmatter'))->toBeNull()
             ->and($failures->skillNames())->toBe(['incomplete-frontmatter'])
@@ -392,7 +392,7 @@ test('a skill without frontmatter is treated as absent', function (): void {
     $skillDir = stageFixtureSkill('no-frontmatter');
 
     try {
-        $skills = (new SkillComposer($this->project->instance()))->skills();
+        $skills = new SkillComposer($this->project->instance())->skills();
 
         expect(skillNamed($skills, 'no-frontmatter'))->toBeNull()
             ->and($failures->isEmpty())->toBeTrue();
@@ -420,7 +420,7 @@ test('discovers third-party npm skills from inspector packages', function (): vo
             inspectorPackage('@some-scope/third-party', '1.0.0', path: $path)->setDirect(),
         ]));
 
-        $skills = (new SkillComposer($project->instance()))->skills();
+        $skills = new SkillComposer($project->instance())->skills();
 
         expect(skillNamed($skills, 'npm-third-party-skill'))->not->toBeNull();
     } finally {
@@ -460,7 +460,7 @@ test('first-party npm skills load without the third-party opt-in', function (): 
         $config = new GuidelineConfig();
         $config->aiGuidelines = [];
 
-        $skills = (new SkillComposer($project->instance()))->config($config)->skills();
+        $skills = new SkillComposer($project->instance())->config($config)->skills();
 
         expect(skillNamed($skills, 'ignis-skill'))->not->toBeNull()
             ->and(skillNamed($skills, 'npm-third-party-skill'))->toBeNull();

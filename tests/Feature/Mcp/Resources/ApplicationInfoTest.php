@@ -30,7 +30,7 @@ it('returns php version, cakephp version, database engine, and packages', functi
         new Package(PackageRegistry::PEST, '3.0.0', PackageSource::Composer),
     ]));
 
-    $response = (new ApplicationInfoResource())->handle();
+    $response = new ApplicationInfoResource()->handle();
 
     expect($response)->isToolResult()
         ->toolHasNoError()
@@ -55,7 +55,7 @@ it('returns php version, cakephp version, database engine, and packages', functi
 it('returns application info with no packages', function (): void {
     bindApplicationInfoProject(mockApplicationInfoProject());
 
-    $response = (new ApplicationInfoResource())->handle();
+    $response = new ApplicationInfoResource()->handle();
 
     expect($response)->isToolResult()
         ->toolHasNoError()
@@ -73,7 +73,7 @@ it('falls back to Configure when cakephp is missing from inspector', function ()
         new Package(PackageRegistry::PEST, '3.0.0', PackageSource::Composer),
     ]));
 
-    $response = (new ApplicationInfoResource())->handle();
+    $response = new ApplicationInfoResource()->handle();
 
     expect($response)->toolJsonContentToMatchArray([
         'cakephp_version' => '5.4.2',
@@ -87,7 +87,7 @@ it('reflects updated inspector data on subsequent resource reads', function (): 
         new Package(PackageRegistry::CAKEPHP, '5.0.0', PackageSource::Composer),
     ]));
 
-    $response = (new ApplicationInfoResource())->handle();
+    $response = new ApplicationInfoResource()->handle();
 
     expect($response)->toolJsonContent(function (array $data): void {
         expect($data['packages'])->toHaveCount(1)
@@ -99,7 +99,7 @@ it('reflects updated inspector data on subsequent resource reads', function (): 
         new Package(PackageRegistry::PEST, '3.1.0', PackageSource::Composer),
     ]));
 
-    $response = (new ApplicationInfoResource())->handle();
+    $response = new ApplicationInfoResource()->handle();
 
     expect($response)->toolJsonContent(function (array $data): void {
         expect($data['packages'])->toHaveCount(2)
@@ -114,7 +114,7 @@ it('reports the driver name when the default connection has a custom name', func
 
     bindApplicationInfoProject(mockApplicationInfoProject());
 
-    $response = (new ApplicationInfoResource())->handle();
+    $response = new ApplicationInfoResource()->handle();
 
     expect($response)->toolJsonContent(function (array $data): void {
         expect($data['database_engine'])->toBe('sqlite');
@@ -144,7 +144,7 @@ it('does not expose datasource credentials in application info', function (): vo
 
     bindApplicationInfoProject(mockApplicationInfoProject());
 
-    $response = (new ApplicationInfoResource())->handle();
+    $response = new ApplicationInfoResource()->handle();
 
     expect($response)->toolJsonContent(function (array $data) use ($secretPassword): void {
         expect($data['database_engine'])->toBe('sqlite')

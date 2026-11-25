@@ -44,7 +44,7 @@ test('save method returns boolean', function (): void {
 test('written data is correct for brand new file', function (string $configKey, array $servers, string $expectedJson): void {
     $path = prepareMcpFile(false);
 
-    $writer = (new FileWriter($path))
+    $writer = new FileWriter($path)
         ->configKey($configKey);
 
     foreach ($servers as $serverKey => $serverConfig) {
@@ -61,7 +61,7 @@ test('written data is correct for brand new file', function (string $configKey, 
 test('updates existing plain JSON file using simple method', function (): void {
     $path = prepareMcpFile(true, fixtureContent('mcp-plain.json'));
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->configKey('servers')
         ->addServerConfig('new-server', [
             'command' => 'npm',
@@ -84,7 +84,7 @@ test('updates existing plain JSON file using simple method', function (): void {
 test('adds to existing mcpServers in plain JSON', function (): void {
     $path = prepareMcpFile(true, fixtureContent('mcp-with-servers.json'));
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', [
             'command' => 'php',
             'args' => ['bin/cake.php', 'ignis', 'mcp'],
@@ -118,7 +118,7 @@ test('preserves empty objects in existing plain JSON files', function (): void {
 
     $path = prepareMcpFile(true, $content);
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->configKey('mcp')
         ->addServerConfig('cake-ignis', [
             'type' => 'local',
@@ -137,7 +137,7 @@ test('preserves empty objects in existing plain JSON files', function (): void {
 test('preserves complex JSON5 features that VS Code supports', function (): void {
     $path = prepareMcpFile(true, fixtureContent('mcp.json5'));
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->configKey('servers')
         ->addServerConfig('test', ['command' => 'cmd'])
         ->save();
@@ -157,7 +157,7 @@ test('preserves complex JSON5 features that VS Code supports', function (): void
 test('detects plain JSON with comments inside strings as safe', function (): void {
     $path = prepareMcpFile(true, fixtureContent('mcp-comments-in-strings.json'));
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('new-server', ['command' => 'test-cmd'])
         ->save();
 
@@ -192,7 +192,7 @@ test('updates existing servers when JSON strings contain trailing comma look-ali
 
     $server = ['command' => 'php', 'args' => ['bin/cake.php', 'ignis', 'mcp']];
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('cake-ignis', $server)
         ->save();
 
@@ -252,7 +252,7 @@ test('fixture mcp-no-configkey.json5 is detected as JSON5 and will use injectNew
 test('injects new configKey when it does not exist', function (): void {
     $path = prepareMcpFile(true, fixtureContent('mcp-no-configkey.json5'));
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', [
             'command' => 'php',
             'args' => ['bin/cake.php', 'ignis', 'mcp'],
@@ -273,7 +273,7 @@ test('injects new configKey when it does not exist', function (): void {
 test('injects into existing configKey preserving JSON5 features', function (): void {
     $path = prepareMcpFile(true, fixtureContent('mcp.json5'));
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->configKey('servers')
         ->addServerConfig('ignis', [
             'command' => 'php',
@@ -296,7 +296,7 @@ test('injects into existing configKey preserving JSON5 features', function (): v
 test("injecting twice into existing JSON 5 doesn't cause duplicates", function (): void {
     $path = prepareMcpFile(true, fixtureContent('mcp.json5'));
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->configKey('servers')
         ->addServerConfig('ignis', [
             'command' => 'php',
@@ -316,7 +316,7 @@ test("injecting twice into existing JSON 5 doesn't cause duplicates", function (
         '// Ooo, pretty cool',
     );
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->configKey('servers')
         ->addServerConfig('ignis', [
             'command' => 'php',
@@ -333,7 +333,7 @@ test("injecting twice into existing JSON 5 doesn't cause duplicates", function (
 test('injects into empty configKey object', function (): void {
     $path = prepareMcpFile(true, fixtureContent('mcp-empty-configkey.json5'));
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', [
             'command' => 'php',
             'args' => ['bin/cake.php', 'ignis', 'mcp'],
@@ -353,7 +353,7 @@ test('injects into empty configKey object', function (): void {
 test('preserves trailing commas when injecting into existing servers', function (): void {
     $path = prepareMcpFile(true, fixtureContent('mcp-trailing-comma.json5'));
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', [
             'command' => 'php',
             'args' => ['bin/cake.php', 'ignis', 'mcp'],
@@ -384,7 +384,7 @@ test('updates JSON5 file with only single-quoted strings', function (): void {
 
     $path = prepareMcpFile(true, $singleQuotedJson5);
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', [
             'command' => 'php',
             'args' => ['bin/cake.php', 'ignis', 'mcp'],
@@ -400,7 +400,7 @@ test('updates JSON5 file with only single-quoted strings', function (): void {
 test('save writes servers when the existing file is whitespace only', function (): void {
     $path = prepareMcpFile(true, "\n  \n");
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', ['command' => 'php'])
         ->save();
 
@@ -415,7 +415,7 @@ test('save updates a plain JSON file that starts with a UTF-8 BOM', function ():
     $content = "\xEF\xBB\xBF" . json_encode(['mcpServers' => ['existing' => ['command' => 'existing-cmd']]]);
     $path = prepareMcpFile(true, $content);
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', ['command' => 'php'])
         ->save();
 
@@ -430,7 +430,7 @@ test('save updates a plain JSON file that starts with a UTF-8 BOM', function ():
 test('save rejects plain JSON files without an object root', function (string $content): void {
     $path = prepareMcpFile(true, $content);
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', ['command' => 'php'])
         ->save();
 
@@ -447,7 +447,7 @@ test('save rejects plain JSON files without an object root', function (string $c
 test('save rejects JSON5 files without an object root', function (string $content): void {
     $path = prepareMcpFile(true, $content);
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', ['command' => 'php'])
         ->save();
 
@@ -474,7 +474,7 @@ test('adds the comma outside a trailing comment in the servers object', function
 
     $path = prepareMcpFile(true, $contentWithTrailingComment);
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', [
             'command' => 'php',
             'args' => ['bin/cake.php', 'ignis', 'mcp'],
@@ -504,7 +504,7 @@ test('does not read a // inside a single-quoted string as a comment', function (
 
     $path = prepareMcpFile(true, $singleQuotedUrl);
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', [
             'command' => 'php',
             'args' => ['bin/cake.php', 'ignis', 'mcp'],
@@ -533,7 +533,7 @@ test('injects into an unquoted JSON5 config key', function (): void {
 
     $path = prepareMcpFile(true, $unquotedJson5);
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', [
             'command' => 'php',
             'args' => ['bin/cake.php', 'ignis', 'mcp'],
@@ -559,7 +559,7 @@ test('injects a server that is only present as a comment', function (): void {
 
     $path = prepareMcpFile(true, $commentedOutJson5);
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', [
             'command' => 'php',
             'args' => ['bin/cake.php', 'ignis', 'mcp'],
@@ -596,7 +596,7 @@ test('injects a server that is only present as a block comment', function (): vo
 
     $path = prepareMcpFile(true, $commentedOutJson5);
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', [
             'command' => 'php',
             'args' => ['bin/cake.php', 'ignis', 'mcp'],
@@ -636,7 +636,7 @@ test('injects into the real configKey when a commented-out copy of it comes firs
 
     $path = prepareMcpFile(true, $json5);
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', ['command' => 'php'])
         ->save();
 
@@ -660,7 +660,7 @@ test('injects into the real configKey when a commented-out copy of it comes firs
 test('new file ends with a trailing newline', function (): void {
     $path = prepareMcpFile(false);
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', [
             'command' => 'php',
             'args' => ['bin/cake.php', 'ignis', 'mcp'],
@@ -674,7 +674,7 @@ test('new file ends with a trailing newline', function (): void {
 test('updated plain JSON file ends with a trailing newline', function (): void {
     $path = prepareMcpFile(true, fixtureContent('mcp-with-servers.json'));
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->addServerConfig('ignis', ['command' => 'php'])
         ->save();
 
@@ -685,7 +685,7 @@ test('updated plain JSON file ends with a trailing newline', function (): void {
 test('updated JSON5 file ends with a single trailing newline', function (): void {
     $path = prepareMcpFile(true, fixtureContent('mcp.json5'));
 
-    $result = (new FileWriter($path))
+    $result = new FileWriter($path)
         ->configKey('servers')
         ->addServerConfig('test', ['command' => 'cmd'])
         ->save();

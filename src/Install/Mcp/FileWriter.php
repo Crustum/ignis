@@ -47,7 +47,7 @@ class FileWriter
      * @param string $key Configuration key
      * @return $this
      */
-    public function configKey(string $key)
+    public function configKey(string $key): static
     {
         $this->configKey = $key;
 
@@ -61,7 +61,7 @@ class FileWriter
      * @param array<string, mixed> $config Server configuration
      * @return $this
      */
-    public function addServerConfig(string $key, array $config)
+    public function addServerConfig(string $key, array $config): static
     {
         $this->serversToAdd[$key] = $this->filterEmptyValues($config);
 

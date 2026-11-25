@@ -30,7 +30,7 @@ it('outputs tools as JSON', function (): void {
 
     $this->assertExitSuccess();
 
-    $json = json_decode(implode("\n", $this->_out->messages()), true);
+    $json = json_decode(implode("\n", $this->out->messages()), true);
 
     expect($json)->toBeArray()->and($json)->not->toBeEmpty();
     expect($json[0])->toHaveKeys(['name', 'description']);
@@ -54,7 +54,7 @@ it('omits excluded tools from JSON output', function (): void {
 
     $this->assertExitSuccess();
 
-    $json = json_decode(implode("\n", $this->_out->messages()), true);
+    $json = json_decode(implode("\n", $this->out->messages()), true);
     $names = array_column(is_array($json) ? $json : [], 'name');
 
     expect($names)->not->toContain('DatabaseConnections');

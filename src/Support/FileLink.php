@@ -44,7 +44,7 @@ class FileLink
      */
     public static function instance(): self
     {
-        if (!self::$instance instanceof FileLink) {
+        if (!self::$instance instanceof self) {
             self::$instance = new self();
         }
 

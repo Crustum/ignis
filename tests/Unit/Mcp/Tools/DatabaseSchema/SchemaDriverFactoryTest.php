@@ -82,7 +82,7 @@ test('creates SQLiteSchemaDriver for sqlite connection', function (): void {
 });
 
 test('creates NullSchemaDriver for sqlsrv driver', function (): void {
-    if (!(new Sqlserver([]))->enabled()) {
+    if (!new Sqlserver([])->enabled()) {
         test()->markTestSkipped('SQL Server driver is not installed');
     }
 

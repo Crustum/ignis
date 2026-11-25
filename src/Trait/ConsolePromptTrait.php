@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Crustum\Ignis\Trait;
 
 use Cake\Console\Arguments;
-use Cake\Console\ConsoleIo;
+use Cake\Console\ConsoleIoInterface;
 use Cake\Console\ConsoleOptionParser;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
@@ -56,14 +56,14 @@ trait ConsolePromptTrait
      *
      * @param \Cake\Event\EventInterface $event Command event
      * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
+     * @param \Cake\Console\ConsoleIoInterface $io Console IO
      * @return void
      */
-    public function beforeExecute(EventInterface $event, Arguments $args, ConsoleIo $io): void
+    public function beforeExecute(EventInterface $event, Arguments $args, ConsoleIoInterface $io): void
     {
         unset($event);
 
-        if ($this->isNonInteractive($args) || $this->shouldSuppressDisplay()) {
+        if ($this->isNonInteractive() || $this->shouldSuppressDisplay()) {
             $io->setInteractive(false);
         }
 
@@ -77,36 +77,30 @@ trait ConsolePromptTrait
     /**
      * Determine whether the command should prompt interactively.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @return bool
      */
-    protected function isInteractive(Arguments $args, ConsoleIo $io): bool
+    protected function isInteractive(): bool
     {
-        unset($io);
-
-        return !$this->isNonInteractive($args);
+        return !$this->isNonInteractive();
     }
 
     /**
      * Determine whether non-interactive mode is requested.
      *
-     * @param \Cake\Console\Arguments $args Command arguments
      * @return bool
      */
-    protected function isNonInteractive(Arguments $args): bool
+    protected function isNonInteractive(): bool
     {
-        if ($args->getBooleanOption('quiet') === true) {
+        if ($this->args->getBooleanOption('quiet') === true) {
             return true;
         }
 
-        return $args->getBooleanOption('no-interaction') === true;
+        return $this->args->getBooleanOption('no-interaction') === true;
     }
 
     /**
      * Prompt for one or more selections from a keyed option list.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param string $label Prompt label
      * @param array<string, string> $options Keyed options
      * @param array<int, string> $defaults Default selected keys
@@ -115,7 +109,6 @@ trait ConsolePromptTrait
      * @return array<int, string> Selected keys
      */
     protected function promptMultiselect(
-        ConsoleIo $io,
         string $label,
         array $options,
         array $defaults = [],
@@ -126,7 +119,7 @@ trait ConsolePromptTrait
             return [];
         }
 
-        $selected = (new MultiSelectHelper($io))->run([
+        $selected = new MultiSelectHelper($this->io)->run([
             'label' => $label,
             'options' => $options,
             'default' => $defaults,
@@ -147,14 +140,13 @@ trait ConsolePromptTrait
     /**
      * Prompt for yes/no confirmation.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param string $label Prompt label
      * @param bool $default Default answer
      * @return bool
      */
-    protected function promptConfirm(ConsoleIo $io, string $label, bool $default = false): bool
+    protected function promptConfirm(string $label, bool $default = false): bool
     {
-        return (new ConfirmHelper($io))->run([
+        return new ConfirmHelper($this->io)->run([
             'label' => $label,
             'default' => $default,
         ]);
@@ -163,19 +155,17 @@ trait ConsolePromptTrait
     /**
      * Prompt for required text input with optional validation.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param string $label Prompt label
      * @param string|null $placeholder Placeholder hint
      * @param callable(string): (string|null)|null $validator Validation callback returning error message
      * @return string
      */
     protected function promptText(
-        ConsoleIo $io,
         string $label,
         ?string $placeholder = null,
         ?callable $validator = null,
     ): string {
-        return (new TextHelper($io))->run([
+        return new TextHelper($this->io)->run([
             'label' => $label,
             'placeholder' => $placeholder ?? '',
             'required' => true,
@@ -188,14 +178,13 @@ trait ConsolePromptTrait
      * Run a callback with a spinner (ConsoleIo message fallback on Windows / non-TTY).
      *
      * @template TReturn
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param \Closure(): TReturn $callback Work to run while spinning
      * @param string $message Spinner / fallback message
      * @return TReturn
      */
-    protected function promptSpin(ConsoleIo $io, Closure $callback, string $message = ''): mixed
+    protected function promptSpin(Closure $callback, string $message = ''): mixed
     {
-        return (new SpinHelper($io))->run([
+        return new SpinHelper($this->io)->run([
             'callback' => $callback,
             'message' => $message,
         ]);
@@ -204,12 +193,11 @@ trait ConsolePromptTrait
     /**
      * Render items in a multi-column grid.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param array<int, string> $items Items to display
      * @param int $columns Number of columns (unused; Prompts Grid sizes itself)
      * @return void
      */
-    protected function displayGrid(ConsoleIo $io, array $items, int $columns = 3): void
+    protected function displayGrid(array $items, int $columns = 3): void
     {
         unset($columns);
 
@@ -217,7 +205,7 @@ trait ConsolePromptTrait
             return;
         }
 
-        (new GridHelper($io))->run([
+        new GridHelper($this->io)->run([
             'items' => array_values($items),
         ]);
     }
@@ -225,18 +213,17 @@ trait ConsolePromptTrait
     /**
      * Render a table with headers and rows.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param array<int, string> $headers Table headers
      * @param array<int, array<int, string>> $rows Table rows
      * @return void
      */
-    protected function displayTable(ConsoleIo $io, array $headers, array $rows): void
+    protected function displayTable(array $headers, array $rows): void
     {
         if ($headers === []) {
             return;
         }
 
-        (new TableHelper($io))->run([
+        new TableHelper($this->io)->run([
             'headers' => $headers,
             'rows' => $rows,
         ]);
@@ -245,55 +232,52 @@ trait ConsolePromptTrait
     /**
      * Render a styled note via Prompts.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param string $message Note body
      * @param string|null $type Optional note type
      * @return void
      */
-    protected function displayNote(ConsoleIo $io, string $message, ?string $type = null): void
+    protected function displayNote(string $message, ?string $type = null): void
     {
         $args = ['message' => $message];
         if ($type !== null) {
             $args['type'] = $type;
         }
 
-        (new NoteHelper($io))->run($args);
+        new NoteHelper($this->io)->run($args);
     }
 
     /**
      * Render the Ignis command header (plain text — no Theme / ASCII logo).
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param string $featureName Feature label
      * @param string $projectName Project label
      * @return void
      */
-    protected function displayIgnisHeader(ConsoleIo $io, string $featureName, string $projectName): void
+    protected function displayIgnisHeader(string $featureName, string $projectName): void
     {
         if ($this->shouldSuppressDisplay()) {
             return;
         }
 
-        $io->out('');
-        $io->out("CakePHP Ignis :: {$featureName}");
-        $this->displayNote($io, "Let's give {$projectName} an Ignis");
-        $io->out('');
+        $this->io->out('');
+        $this->io->out("CakePHP Ignis :: {$featureName}");
+        $this->displayNote("Let's give {$projectName} an Ignis");
+        $this->io->out('');
     }
 
     /**
      * Render the command outro via Prompts Outro helper.
      *
-     * @param \Cake\Console\ConsoleIo $io Console IO
      * @param string $text Outro text
      * @return void
      */
-    protected function displayOutro(ConsoleIo $io, string $text): void
+    protected function displayOutro(string $text): void
     {
         if ($this->shouldSuppressDisplay()) {
             return;
         }
 
-        (new OutroHelper($io))->run([
+        new OutroHelper($this->io)->run([
             'message' => trim($text),
         ]);
     }

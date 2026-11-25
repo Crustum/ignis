@@ -44,7 +44,7 @@ it('returns native check constraints when the engine supports them', function ()
         $connection->expects('execute')->returns($statement);
     });
 
-    expect((new MySQLSchemaDriver())->getCheckConstraints('orders'))->toBe([
+    expect(new MySQLSchemaDriver()->getCheckConstraints('orders'))->toBe([
         ['CONSTRAINT_NAME' => 'chk_price', 'CHECK_CLAUSE' => '`price` > 0'],
     ]);
 });
@@ -67,7 +67,7 @@ it('falls back to the table constraints join when the native query fails', funct
             });
     });
 
-    expect((new MySQLSchemaDriver())->getCheckConstraints('orders'))->toBe([
+    expect(new MySQLSchemaDriver()->getCheckConstraints('orders'))->toBe([
         ['CONSTRAINT_NAME' => 'chk_price', 'CHECK_CLAUSE' => '`price` > 0'],
     ]);
 });

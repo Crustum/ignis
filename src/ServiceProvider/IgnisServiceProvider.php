@@ -4,9 +4,9 @@ declare(strict_types=1);
 namespace Crustum\Ignis\ServiceProvider;
 
 use Cake\Console\CommandFactoryInterface;
+use Cake\Container\ContainerInterface;
+use Cake\Container\ServiceProvider;
 use Cake\Core\Configure;
-use Cake\Core\ContainerInterface;
-use Cake\Core\ServiceProvider;
 use Crustum\Ignis\Command\AddSkillCommand;
 use Crustum\Ignis\Command\ExecuteToolCommand;
 use Crustum\Ignis\Command\InspectorCommand;
@@ -36,6 +36,7 @@ use Crustum\Ignis\Support\RenderFailures;
 use Crustum\Ignis\Support\SkillParseFailures;
 use Crustum\Ignis\Tinker\TinkerExecutor;
 use Crustum\Inspector\ProjectManager;
+use Override;
 
 /**
  * Registers Ignis managers, composers, MCP tools, and console commands for method DI.
@@ -45,6 +46,7 @@ class IgnisServiceProvider extends ServiceProvider
     /**
      * @var list<string>
      */
+    #[Override]
     protected array $provides = [
         IgnisManager::class,
         Config::class,
@@ -106,7 +108,7 @@ class IgnisServiceProvider extends ServiceProvider
             ->addArgument(ProjectManager::class)
             ->addArgument(GuidelineConfig::class);
 
-        foreach ((new IgnisManager())->getAgents() as $agentClass) {
+        foreach (new IgnisManager()->getAgents() as $agentClass) {
             $container->add($agentClass)->addArgument(DetectionStrategyFactory::class);
         }
 
@@ -123,7 +125,7 @@ class IgnisServiceProvider extends ServiceProvider
      * Called from {@see \Crustum\Ignis\IgnisPlugin::bootstrap()} so `tools/list`
      * does not fall back to `new Tool()` before this deferred provider loads.
      *
-     * @param \Cake\Core\ContainerInterface $container Application container
+     * @param \Cake\Container\ContainerInterface $container Application container
      * @return void
      */
     public static function registerMcpTools(ContainerInterface $container): void
@@ -147,7 +149,7 @@ class IgnisServiceProvider extends ServiceProvider
     /**
      * Register MCP runtime services used by the server method handlers.
      *
-     * @param \Cake\Core\ContainerInterface $container Application container
+     * @param \Cake\Container\ContainerInterface $container Application container
      * @return void
      */
     public static function registerMcpRuntimeServices(ContainerInterface $container): void
@@ -159,7 +161,7 @@ class IgnisServiceProvider extends ServiceProvider
     /**
      * Register Ignis console command classes.
      *
-     * @param \Cake\Core\ContainerInterface $container Application container
+     * @param \Cake\Container\ContainerInterface $container Application container
      * @return void
      */
     protected function registerCommands(ContainerInterface $container): void

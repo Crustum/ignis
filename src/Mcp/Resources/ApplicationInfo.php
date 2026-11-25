@@ -16,6 +16,7 @@ use Crustum\Inspector\ProjectManager;
 use Crustum\Mcp\Response;
 use Crustum\Mcp\Server\Resource;
 use Crustum\Mcp\Support\ContainerRegistry;
+use Override;
 use Throwable;
 
 /**
@@ -28,6 +29,7 @@ class ApplicationInfo extends Resource
      *
      * @var string
      */
+    #[Override]
     protected string $description = 'Comprehensive CakePHP application information including runtime and package versions.';
 
     /**
@@ -35,6 +37,7 @@ class ApplicationInfo extends Resource
      *
      * @var string
      */
+    #[Override]
     protected string $uri = 'file://instructions/application-info.md';
 
     /**
@@ -42,6 +45,7 @@ class ApplicationInfo extends Resource
      *
      * @var string
      */
+    #[Override]
     protected string $mimeType = 'text/markdown';
 
     /**

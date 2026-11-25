@@ -15,11 +15,11 @@ use JMac\Testing\Double;
 
 beforeEach(function (): void {
     useTestApp();
-    (new Config())->flush();
+    new Config()->flush();
 });
 
 afterEach(function (): void {
-    (new Config())->flush();
+    new Config()->flush();
     resetTestApp();
 });
 

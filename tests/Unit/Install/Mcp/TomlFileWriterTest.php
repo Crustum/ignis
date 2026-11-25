@@ -9,7 +9,7 @@ use Crustum\Ignis\Install\Mcp\TomlFileWriter;
 it('creates the new TOML file with the correct structure', function (): void {
     $path = prepareMcpFile(false, '', '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', [
             'command' => 'php',
@@ -30,10 +30,10 @@ it('creates the new TOML file with the correct structure', function (): void {
 it('creates a new file with base config options', function (): void {
     $path = prepareMcpFile(false, '', '.toml');
 
-    $result = (new TomlFileWriter($path, [
+    $result = new TomlFileWriter($path, [
         'model' => 'gpt-4',
         'sandbox_mode' => 'workspace-write',
-    ]))
+    ])
         ->configKey('mcp_servers')
         ->addServerConfig('it', ['command' => 'php'])
         ->save();
@@ -49,7 +49,7 @@ it('creates a new file with base config options', function (): void {
 it('handles nested env table correctly', function (): void {
     $path = prepareMcpFile(false, '', '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('mysql', [
             'command' => 'npx',
@@ -74,7 +74,7 @@ it('handles nested env table correctly', function (): void {
 it('appends to an existing TOML file preserving other servers', function (): void {
     $path = prepareMcpFile(true, fixtureContent('codex-config.toml'), '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', [
             'command' => 'php',
@@ -108,7 +108,7 @@ TOML;
 
     $path = prepareMcpFile(true, $existingContent, '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', [
             'command' => 'php',
@@ -129,7 +129,7 @@ TOML;
 it('filters empty values from server config', function (): void {
     $path = prepareMcpFile(false, '', '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('it', [
             'command' => 'php',
@@ -155,7 +155,7 @@ it('filters empty values from server config', function (): void {
 it('handles multiple servers in the same file', function (): void {
     $path = prepareMcpFile(false, '', '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('server1', [
             'command' => 'cmd1',
@@ -191,7 +191,7 @@ TOML;
 
     $path = prepareMcpFile(true, $existingContent, '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', [
             'command' => 'php',
@@ -222,7 +222,7 @@ TOML;
 
     $path = prepareMcpFile(true, $existingContent, '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', [
             'command' => 'php',
@@ -244,7 +244,7 @@ TOML;
 it('uses a custom config key', function (): void {
     $path = prepareMcpFile(false, '', '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('servers')
         ->addServerConfig('cake_ignis', [
             'command' => 'php',
@@ -262,7 +262,7 @@ it('uses a custom config key', function (): void {
 it('handles special characters in string values', function (): void {
     $path = prepareMcpFile(false, '', '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('it', [
             'command' => 'node',
@@ -279,7 +279,7 @@ it('handles special characters in string values', function (): void {
 it('handles paths with spaces', function (): void {
     $path = prepareMcpFile(false, '', '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', [
             'command' => 'php',
@@ -297,7 +297,7 @@ it('handles paths with spaces', function (): void {
 it('handles windows-style paths with backslashes', function (): void {
     $path = prepareMcpFile(false, '', '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', [
             'command' => 'php',
@@ -326,7 +326,7 @@ TOML;
 
     $path = prepareMcpFile(true, $existingContent, '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', [
             'command' => 'php',
@@ -346,7 +346,7 @@ TOML;
 it('writes a new file with LF line endings on every platform', function (): void {
     $path = prepareMcpFile(false, '', '.toml');
 
-    $result = (new TomlFileWriter($path, ['model' => 'o3']))
+    $result = new TomlFileWriter($path, ['model' => 'o3'])
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', [
             'command' => 'php',
@@ -366,7 +366,7 @@ it('writes a new file with LF line endings on every platform', function (): void
 it('keeps LF line endings when updating an LF file', function (): void {
     $path = prepareMcpFile(true, "model = \"o3\"\n\n[mcp_servers.other]\ncommand = \"node\"\n", '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', ['command' => 'php', 'env' => ['APP_ENV' => 'local']])
         ->save();
@@ -385,7 +385,7 @@ it('keeps CRLF line endings when updating a CRLF file', function (): void {
         '.toml',
     );
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', ['command' => 'php', 'env' => ['APP_ENV' => 'local']])
         ->save();
@@ -417,7 +417,7 @@ it('updates indented server and env tables without duplicating them', function (
 
     $path = prepareMcpFile(true, $existingContent, '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', ['command' => 'php', 'env' => ['APP_ENV' => 'local']])
         ->save();
@@ -465,7 +465,7 @@ it('preserves following indented tables when replacing a server', function (stri
 
     $path = prepareMcpFile(true, $existingContent, '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', ['command' => 'php'])
         ->save();
@@ -501,7 +501,7 @@ it('removes multi-line values with indented brackets from the replaced server', 
 
     $path = prepareMcpFile(true, $existingContent, '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake_ignis', ['command' => 'php'])
         ->save();
@@ -526,7 +526,7 @@ it('removes multi-line values with indented brackets from the replaced server', 
 it('formats boolean values correctly', function (): void {
     $path = prepareMcpFile(false, '', '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('it', [
             'command' => 'php',
@@ -545,7 +545,7 @@ it('formats boolean values correctly', function (): void {
 it('formats numeric values correctly', function (): void {
     $path = prepareMcpFile(false, '', '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('it', [
             'command' => 'php',
@@ -572,7 +572,7 @@ TOML;
 
     $path = prepareMcpFile(true, $existingContent, '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('my-server.v2', [
             'command' => 'new',
@@ -591,7 +591,7 @@ TOML;
 it('treats an empty file as a new file', function (): void {
     $path = prepareMcpFile(true, '', '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('it', ['command' => 'php'])
         ->save();
@@ -606,7 +606,7 @@ it('treats an empty file as a new file', function (): void {
 it('treats a file with only whitespace as a new file', function (): void {
     $path = prepareMcpFile(true, '  ', '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('it', ['command' => 'php'])
         ->save();
@@ -621,7 +621,7 @@ it('treats a file with only whitespace as a new file', function (): void {
 it('updates a file that starts with a UTF-8 BOM without duplicating the server table', function (): void {
     $path = prepareMcpFile(true, "\xEF\xBB\xBF[mcp_servers.cake-ignis]\ncommand = \"php\"\n", '.toml');
 
-    $result = (new TomlFileWriter($path))
+    $result = new TomlFileWriter($path)
         ->configKey('mcp_servers')
         ->addServerConfig('cake-ignis', ['command' => 'php', 'args' => ['bin/cake.php', 'ignis', 'mcp']])
         ->save();

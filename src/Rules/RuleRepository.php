@@ -158,10 +158,10 @@ class RuleRepository
      */
     public function writeIndex(): string
     {
-        $rows = (new Collection(array_merge(
+        $rows = new Collection(array_merge(
             $this->parsedFiles(),
             $this->parsedManagedFiles()->toList(),
-        )))
+        ))
             ->filter(fn(array $parsed): bool => $parsed['paths'] !== [])
             ->map(fn(array $parsed): string => '| ' . implode(', ', $parsed['paths']) . ' | ' . $this->relativePath($parsed['file']) . ' |')
             ->reduce(fn(string $carry, string $row): string => $carry === '' ? $row : $carry . "\n" . $row, '');
@@ -215,10 +215,10 @@ class RuleRepository
     public function unindexedFiles(): array
     {
         /** @var array<int, string> $files */
-        $files = (new Collection(array_merge(
+        $files = new Collection(array_merge(
             $this->parsedFiles(),
             $this->parsedManagedFiles()->toList(),
-        )))
+        ))
             ->filter(fn(array $row): bool => $row['paths'] === [])
             ->map(fn(array $row): string => $row['file'])
             ->toList();

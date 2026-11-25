@@ -134,8 +134,8 @@ test('enumContents includes all discovered enum files in stable order', function
         protected function discover(): array
         {
             return [
-                'App\Enums\FlashKey' => fixture('Enums/FlashKey.php'),
-                'App\Enums\CountryCode' => fixture('Enums/CountryCode.php'),
+                'App\Enums\FlashKey' => fixturePath('Enums/FlashKey.php'),
+                'App\Enums\CountryCode' => fixturePath('Enums/CountryCode.php'),
             ];
         }
     };
@@ -155,8 +155,8 @@ test('enumContents skips enum paths that are not files', function (): void {
         protected function discover(): array
         {
             return [
-                'App\Enums\Deleted' => fixture('Enums'),
-                'App\Enums\FlashKey' => fixture('Enums/FlashKey.php'),
+                'App\Enums\Deleted' => fixturePath('Enums'),
+                'App\Enums\FlashKey' => fixturePath('Enums/FlashKey.php'),
             ];
         }
     };
