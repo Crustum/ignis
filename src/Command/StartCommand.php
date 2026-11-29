@@ -34,6 +34,8 @@ class StartCommand extends Command
      */
     public function execute(): ?int
     {
+        $this->applyProjectOption();
+
         return $this->executeCommand(McpStartCommand::class, ['cake-ignis']);
     }
 

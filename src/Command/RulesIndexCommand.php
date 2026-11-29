@@ -6,6 +6,7 @@ namespace Crustum\Ignis\Command;
 use Cake\Command\Command;
 use Cake\Console\ConsoleOptionParser;
 use Crustum\Ignis\Rules\RuleRepository;
+use Crustum\Ignis\Trait\ConsolePromptTrait;
 use Override;
 
 /**
@@ -13,6 +14,8 @@ use Override;
  */
 class RulesIndexCommand extends Command
 {
+    use ConsolePromptTrait;
+
     /**
      * Constructor.
      *
@@ -30,6 +33,8 @@ class RulesIndexCommand extends Command
      */
     public function execute(): ?int
     {
+        $this->applyProjectOption();
+
         if (!$this->ruleRepository->exists()) {
             $this->io->info('No project rules found in .ai/rules.');
 
@@ -66,7 +71,9 @@ class RulesIndexCommand extends Command
     #[Override]
     protected function buildOptionParser(ConsoleOptionParser $parser): ConsoleOptionParser
     {
-        return parent::buildOptionParser($parser);
+        $parser = parent::buildOptionParser($parser);
+
+        return $this->configureIgnisOptionParser($parser);
     }
 
     /**

@@ -8,6 +8,9 @@
 - [MCP Server](#mcp-server)
     - [Available MCP Tools](#available-mcp-tools)
     - [Manually Registering the MCP Server](#manually-registering-the-mcp-server)
+- [Isolated Mode (cpx / PHAR)](#isolated-mode)
+    - [Running via cpx](#running-via-cpx)
+    - [Third-Party Tools in Isolated Mode](#third-party-tools-in-isolated-mode)
 - [AI Guidelines](#ai-guidelines)
     - [Available AI Guidelines](#available-ai-guidelines)
     - [Versioned Guidelines](#versioned-guidelines)
@@ -276,6 +279,10 @@ This delegates to the Crustum MCP stack (`bin/cake mcp start cake-ignis`).
 | Last Error | Read the last error from the application's log files |
 | Read Log Entries | Read the last N log entries |
 | Record Rule | Record a durable [project rule](#project-rules) into `.ai/rules` so future agents inherit it |
+| App Info | Stack versions and notable packages from the project lock file (tool) |
+| List Routes | List registered routes with method, URI, name, and handler |
+| Describe Route | Single route detail: handler, methods, middleware stack, and bindings |
+| Describe Tables | ORM table map: live columns, patchable fields, associations, finders, and behaviors |
 | List / Get Routes | Inspect application routes |
 | Config Read | Read Configure / config values |
 | Tinker / Execute | Run PHP in the application context |
@@ -312,6 +319,101 @@ JSON example:
     }
 }
 ```
+
+<a name="isolated-mode"></a>
+## Isolated Mode (cpx / PHAR)
+
+Ignis can run without being installed in the project. A standalone
+entrypoint, `bin/ignis`, bootstraps any CakePHP application given by
+`--project` and serves the same MCP server, tools, guidelines, and skills
+from an isolated copy. This keeps host `composer.json` free of Ignis and
+`crustum/mcp` dependencies, with no version conflicts.
+
+```bash
+php bin/ignis ignis mcp --project=/path/to/app
+php bin/ignis ignis list-tools --project=/path/to/app
+php bin/ignis ignis install --project=/path/to/app
+```
+
+All Ignis commands accept `--project`. When present, the target project is
+used for configuration, database connections, routes, logs, and install
+write paths. Custom tools may require a no-argument constructor so the
+container can resolve them on demand.
+
+To point agent MCP entries at the isolated server instead of the host
+`bin/cake.php`, pass `--isolated` to `ignis install` (you will also be
+asked interactively when MCP configuration is selected). The choice is
+saved in `ignis.json` (`mcp_isolated`) and reused on later runs:
+
+```bash
+php bin/ignis ignis install --mcp --isolated --project=/path/to/app
+```
+
+> [!NOTE]
+> Browser console log collection is not available in isolated mode. The
+> watcher script and its `POST /_ignis/browser-logs` endpoint run inside
+> the served application, so they require the Ignis plugin loaded there.
+> Reading previously collected logs still works.
+
+<a name="running-via-cpx"></a>
+### Running via cpx
+
+[cpx](https://github.com/laravel/cpx) runs a Composer package in isolation,
+like `npx` does for npm. Point it at the Ignis repository (or a release)
+and pass the target project through. The `ignis` command prefix is optional:
+
+```bash
+cpx /path/to/ignis ignis mcp --project=/path/to/app
+cpx /path/to/ignis ignis list-skills --project=/path/to/app
+```
+
+Register the MCP server with your agent using the same shape as a manual
+setup, but with the isolated command line:
+
+```json
+{
+    "mcpServers": {
+        "cake-ignis-cpx": {
+            "command": "php",
+            "args": ["bin/ignis", "ignis", "mcp", "--project=/path/to/app"]
+        }
+    }
+}
+```
+
+Long-running commands (`mcp`, `inspector`) hold the process open by design.
+On Windows consoles without TTY support, prefer non-interactive flags
+(`-n`) for one-shot commands so output is not buffered behind stdin reads.
+
+<a name="third-party-tools-in-isolated-mode"></a>
+### Third-Party Tools in Isolated Mode
+
+Plugins add MCP tools exactly as in plugin mode: append the tool class
+names to `Ignis.mcp.tools.include` during plugin bootstrap without
+overwriting entries from other plugins:
+
+```php
+$included = Configure::read('Ignis.mcp.tools.include', []);
+
+if (!is_array($included)) {
+    $included = [];
+}
+
+foreach ([MyTool::class] as $tool) {
+    if (!in_array($tool, $included, true)) {
+        $included[] = $tool;
+    }
+}
+
+Configure::write('Ignis.mcp.tools.include', $included);
+```
+
+See `MongoPlugin::registerMcpTools()` for a complete example
+(`MongoDatabaseSchema`, `MongoDatabaseQuery`). Tool classes must extend
+`Crustum\Mcp\Server\Tool` and be autoloadable from the target project; the
+target's own `config/ignis.php` is picked up automatically, so no Ignis
+installation in the host project is required. Tools registered after the
+container is built are resolved lazily on execution.
 
 <a name="ai-guidelines"></a>
 ## AI Guidelines

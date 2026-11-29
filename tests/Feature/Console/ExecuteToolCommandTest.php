@@ -75,3 +75,13 @@ it('catches tool exceptions and outputs error JSON with failure exit code', func
     $this->assertExitError();
     $this->assertErrorContains('Intentional test exception');
 });
+
+it('resolves late-registered tools from the container on demand', function (): void {
+    Configure::write('Ignis.mcp.tools.include', [ThrowingTool::class]);
+    ToolRegistry::clearCache();
+
+    $this->exec('ignis execute-tool ' . ThrowingTool::class . ' ' . base64_encode('{}'));
+
+    $this->assertExitError();
+    $this->assertErrorContains('Intentional test exception');
+});

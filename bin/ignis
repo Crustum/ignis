@@ -1,0 +1,135 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+/**
+ * Standalone Ignis entrypoint for isolated PHAR / cpx execution.
+ *
+ * Resolves --project, bootstraps the target CakePHP application,
+ * then dispatches to Ignis Cake commands without requiring
+ * Crustum/Ignis in the host composer.json.
+ */
+
+while (ob_get_level() > 0) {
+    ob_end_flush();
+}
+
+ob_implicit_flush(true);
+
+$project = null;
+$projectFromCli = false;
+$filteredArgv = [$argv[0] ?? 'ignis'];
+foreach (array_slice($argv, 1) as $arg) {
+    if (str_starts_with($arg, '--project=')) {
+        $project = substr($arg, strlen('--project='));
+        $projectFromCli = true;
+        continue;
+    }
+
+    $filteredArgv[] = $arg;
+}
+
+$rest = array_slice($filteredArgv, 1);
+if ($rest !== [] && !str_starts_with((string)$rest[0], '-')) {
+    while (count($rest) >= 2 && $rest[0] === 'ignis' && $rest[1] === 'ignis') {
+        array_shift($rest);
+    }
+
+    if ($rest[0] !== 'ignis') {
+        array_unshift($rest, 'ignis');
+    }
+
+    $filteredArgv = [$filteredArgv[0], ...$rest];
+    $rest = array_slice($filteredArgv, 1);
+}
+
+if ($projectFromCli && ($rest[0] ?? null) === 'ignis' && is_string($project) && $project !== '') {
+    $filteredArgv[] = '--project=' . $project;
+}
+
+if ($project === null || $project === '') {
+    $project = getenv('IGNIS_PROJECT') ?: getcwd();
+}
+
+$project = is_string($project) ? rtrim($project, "/\\") : (string)getcwd();
+$real = realpath($project);
+if (is_string($real) && $real !== '') {
+    $project = $real;
+}
+
+$autoload = $project . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
+if (!is_file($autoload)) {
+    fwrite(STDERR, "Ignis: target project autoload not found: {$autoload}\n");
+
+    exit(1);
+}
+
+if (!defined('DS')) {
+    define('DS', DIRECTORY_SEPARATOR);
+}
+
+putenv('IGNIS_PROJECT=' . $project);
+$_SERVER['IGNIS_PROJECT'] = $project;
+
+putenv('IGNIS_ISOLATED=1');
+$_SERVER['IGNIS_ISOLATED'] = '1';
+
+chdir($project);
+
+$localAutoload = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
+if (is_file($localAutoload)) {
+    require $localAutoload;
+}
+
+require $autoload;
+
+$bootstrap = $project . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'bootstrap.php';
+if (is_file($bootstrap)) {
+    require $bootstrap;
+}
+
+use Cake\Console\CommandRunner;
+use Cake\Core\Plugin;
+
+$appClass = class_exists('App\Application') ? 'App\Application' : null;
+if ($appClass === null && class_exists('TestApp\Application')) {
+    $appClass = 'TestApp\Application';
+}
+
+if ($appClass === null) {
+    fwrite(STDERR, "Ignis: no application class found (App\\Application) in {$project}\n");
+
+    exit(1);
+}
+
+$configDir = $project . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR;
+if ($appClass === 'TestApp\Application') {
+    $testConfig = $project . DIRECTORY_SEPARATOR . 'tests' . DIRECTORY_SEPARATOR . 'TestApp' . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR;
+    if (is_dir($testConfig)) {
+        $configDir = $testConfig;
+    }
+}
+
+$app = new $appClass($configDir);
+
+$pluginsFile = $project . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'plugins.php';
+$hostDeclaresIgnis = is_file($pluginsFile) && str_contains((string)file_get_contents($pluginsFile), 'Ignis');
+
+if (!$hostDeclaresIgnis && method_exists($app, 'addPlugin')) {
+    foreach (['Crustum/Ignis', 'Ignis'] as $pluginName) {
+        if (Plugin::isLoaded($pluginName)) {
+            continue;
+        }
+
+        try {
+            $app->addPlugin($pluginName);
+            break;
+        } catch (Throwable $throwable) {
+            unset($throwable);
+        }
+    }
+}
+
+$runner = new CommandRunner($app, 'ignis');
+
+exit($runner->run($filteredArgv));

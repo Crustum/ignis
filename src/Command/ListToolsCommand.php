@@ -26,6 +26,8 @@ class ListToolsCommand extends Command
      */
     public function execute(): ?int
     {
+        $this->applyProjectOption();
+
         $names = ToolRegistry::getToolNames();
         ksort($names);
         $tools = new Collection($names);

@@ -36,6 +36,7 @@ class ListSkillCommand extends Command
      */
     public function execute(): ?int
     {
+        $this->applyProjectOption();
         $skills = $this->skillComposer->config(new GuidelineConfig())->skills();
         if ($skills->isEmpty()) {
             $this->io->info('No skills available in this project.');

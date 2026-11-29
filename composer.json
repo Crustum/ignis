@@ -33,14 +33,14 @@
         "boundwize/structarmed": "~0.19",
         "cakedc/cakephp-phpstan": "5.next-cake6-dev",
         "cakephp/bake": "4.x-dev",
+        "cakephp/cakephp-codesniffer": "6.x-dev",
         "crustum/plugin-manifest": "2.x-dev",
-        "phpunit/phpunit": "^13.0|^14.0",
+        "jasonmccreary/double": "1.0",
         "pestphp/pest": "^5.0",
         "pestphp/pest-plugin-type-coverage": "^5.0",
         "phpstan/phpstan": "^2.3",
-        "rector/rector": "^2.7",
-        "jasonmccreary/double": "1.0",
-        "cakephp/cakephp-codesniffer": "6.x-dev"
+        "phpunit/phpunit": "^13.0|^14.0",
+        "rector/rector": "^2.7"
     },
     "autoload": {
         "psr-4": {
@@ -63,6 +63,9 @@
             "tests/Support/inspector_helpers.php"
         ]
     },
+    "bin": [
+        "bin/ignis"
+    ],
     "scripts": {
         "check": [
             "@cs-check",

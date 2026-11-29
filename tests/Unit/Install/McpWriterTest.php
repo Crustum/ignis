@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Crustum\Ignis\Contracts\SupportsMcp;
 use Crustum\Ignis\Install\McpWriter;
+use Crustum\Ignis\Support\PharMode;
+use Crustum\Ignis\Support\ProjectRoot;
 use JMac\Testing\Double;
 
 beforeEach(function (): void {
@@ -95,3 +97,26 @@ it('installs ignis mcp via wsl.exe when running inside WSL', function (): void {
         putenv('WSL_DISTRO_NAME=');
     }
 });
+
+it('installs isolated ignis mcp via the bundled entrypoint', function (): void {
+    $entrypoint = PharMode::entrypoint();
+
+    expect($entrypoint)->toBeString();
+
+    ProjectRoot::set('/tmp/ignis-isolated');
+
+    try {
+        $agent = Double::for(SupportsMcp::class);
+        $agent->allows('getPhpPath')
+            ->returns(PHP_BINARY);
+        $agent->expects('installMcp')
+            ->with('cake-ignis', PHP_BINARY, [$entrypoint, 'mcp', '--project=/tmp/ignis-isolated'])
+            ->returns(true);
+
+        $writer = new McpWriter($agent, true);
+
+        expect($writer->write())->toBe(McpWriter::SUCCESS);
+    } finally {
+        ProjectRoot::set(null);
+    }
+})->skip(PharMode::entrypoint() === null, 'Isolated entrypoint not available');

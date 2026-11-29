@@ -52,6 +52,5 @@ return RectorConfig::configure()
         codeQuality: true,
         codingStyle: true,
         typeDeclarations: true,
-        earlyReturn: true,
     )
     ->withPhpSets(php85: true);

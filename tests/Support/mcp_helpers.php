@@ -9,6 +9,7 @@ use Cake\Database\Driver\Sqlite;
 use Cake\Database\StatementInterface;
 use Cake\Datasource\ConnectionManager;
 use Cake\Log\Log;
+use Cake\Routing\RouteCollection;
 use Cake\Routing\Router;
 use Crustum\Ignis\Mcp\Methods\CallToolWithExecutor;
 use Crustum\Ignis\Rules\RuleRepository;
@@ -457,6 +458,66 @@ if (!function_exists('configureFeatureRouter')) {
         $routes = Router::createRouteBuilder('/');
         $routes->connect('/test', ['controller' => 'Pages', 'action' => 'display', 'home'], ['_name' => 'test.route']);
         $routes->connect('/dashboard', ['controller' => 'Pages', 'action' => 'display', 'home']);
+    }
+}
+
+if (!function_exists('configureRouteMapFixtureRoutes')) {
+    /**
+     * Register deterministic routes for route map tests.
+     *
+     * Covers named routes, URI templates with placeholders, HTTP method
+     * constraints, plugin and prefix handlers, route middleware, and
+     * controller fallback routes.
+     *
+     * @return void
+     */
+    function configureRouteMapFixtureRoutes(): void
+    {
+        Router::setRouteCollection(new RouteCollection());
+
+        $builder = Router::createRouteBuilder('/');
+        $builder->connect(
+            '/articles/{id}',
+            ['controller' => 'Articles', 'action' => 'view'],
+            ['id' => '\d+', '_name' => 'articles:view'],
+        );
+        $builder->connect(
+            '/articles/{article}',
+            ['controller' => 'Articles', 'action' => 'show'],
+            ['_name' => 'articles:show'],
+        );
+        $builder->connect(
+            '/webhooks/gitlab',
+            ['controller' => 'Webhooks', 'action' => 'gitlab'],
+            ['_name' => 'webhook.gitlab', '_method' => 'POST'],
+        );
+        $builder->connect(
+            '/blog/api/posts',
+            ['plugin' => 'My/Blog', 'controller' => 'Posts', 'action' => 'index'],
+            ['_name' => 'blog.posts:index'],
+        );
+        $builder->connect(
+            '/admin/reports',
+            ['prefix' => 'Admin', 'controller' => 'Reports', 'action' => 'index'],
+            ['_name' => 'admin:reports:index'],
+        );
+        $builder->connect(
+            '/blog/{controller}/{action}',
+            ['plugin' => 'My/Blog', 'action' => 'index'],
+        );
+        $builder->connect(
+            '/secure/ping',
+            ['controller' => 'Secure', 'action' => 'ping'],
+            ['_middleware' => ['csrf']],
+        );
+        $builder->connect(
+            '/admin/{controller}',
+            ['prefix' => 'Admin', 'action' => 'index'],
+        );
+        $builder->connect(
+            '/{controller}/{action}/*',
+            [],
+        );
     }
 }
 

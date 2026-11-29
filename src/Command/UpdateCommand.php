@@ -45,6 +45,7 @@ class UpdateCommand extends Command
      */
     public function execute(): ?int
     {
+        $this->applyProjectOption();
         $this->skillParseFailures()->flush();
         if (!$this->config->isValid()) {
             $this->io->error('Please set up Ignis with [php bin/cake.php ignis install] first.');

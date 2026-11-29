@@ -5,6 +5,7 @@ namespace Crustum\Ignis\Mcp;
 
 use Cake\Core\Configure;
 use Crustum\Ignis\Support\CommandNormalizer;
+use Crustum\Ignis\Support\PharMode;
 use Crustum\Ignis\Support\ProjectRoot;
 use Crustum\Mcp\Response;
 use Symfony\Component\Process\Exception\ProcessFailedException;
@@ -92,6 +93,10 @@ class ToolExecutor
     /**
      * Build the Cake console command for tool execution.
      *
+     * In plugin mode the subprocess is `bin/cake.php ignis execute-tool`.
+     * In isolated PHAR / cpx mode the subprocess calls back into the PHAR
+     * with `--project` so the target CakePHP application context is kept.
+     *
      * @param string $toolClass Tool class name
      * @param array<string, mixed> $arguments Tool arguments
      * @return array<int, string> Process command arguments
@@ -101,6 +106,22 @@ class ToolExecutor
         $php = Configure::read('Ignis.executable_paths.php') ?: PHP_BINARY;
         $normalized = CommandNormalizer::normalize((string)$php);
         $encoded = json_encode($arguments);
+
+        if (PharMode::isIsolated()) {
+            $entrypoint = PharMode::entrypoint();
+
+            if (is_string($entrypoint) && $entrypoint !== '') {
+                return [
+                    $normalized['command'],
+                    ...$normalized['args'],
+                    $entrypoint,
+                    'execute-tool',
+                    $toolClass,
+                    base64_encode($encoded === false ? '{}' : $encoded),
+                    '--project=' . PharMode::resolveProject(),
+                ];
+            }
+        }
 
         return [
             $normalized['command'],

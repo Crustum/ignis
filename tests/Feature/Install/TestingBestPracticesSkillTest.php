@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Crustum\Ignis\Install\GuidelineAssist;
 use Crustum\Ignis\Install\GuidelineConfig;
 use Crustum\Ignis\Support\PackageRegistry;
-use Crustum\Ignis\Trait\RendersTwigGuidelinesTrait;
+use Crustum\Ignis\Install\RendersTwigGuidelinesTrait;
 use Crustum\Inspector\Enums\PackageSource;
 use Crustum\Inspector\Package;
 use Crustum\Inspector\PackageCollection;

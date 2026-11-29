@@ -83,6 +83,7 @@ class AddSkillCommand extends Command
      */
     public function execute(): ?int
     {
+        $this->applyProjectOption();
         $this->displayHeader();
         if (!$this->initializeRepository()) {
             return static::CODE_ERROR;

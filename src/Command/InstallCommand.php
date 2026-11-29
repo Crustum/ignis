@@ -24,6 +24,7 @@ use Crustum\Ignis\Install\SkillWriter;
 use Crustum\Ignis\Install\ThirdPartyPackage;
 use Crustum\Ignis\Rules\RuleRepository;
 use Crustum\Ignis\Support\Config;
+use Crustum\Ignis\Support\PharMode;
 use Crustum\Ignis\Support\ProjectRoot;
 use Crustum\Ignis\Support\RenderFailures;
 use Crustum\Ignis\Trait\ConsolePromptTrait;
@@ -93,6 +94,11 @@ class InstallCommand extends Command
     protected bool $enforceTests = true;
 
     /**
+     * Whether MCP entries use the isolated entrypoint.
+     */
+    protected bool $mcpIsolated = false;
+
+    /**
      * Skill names installed during the current run.
      *
      * @var array<int, string>
@@ -135,6 +141,8 @@ class InstallCommand extends Command
     {
         $this->skillParseFailures()->flush();
         $this->projectName = (string)Configure::read('App.name', 'Application');
+
+        $this->applyProjectOption();
 
         $previousOverride = ProjectRoot::override();
 
@@ -234,6 +242,7 @@ class InstallCommand extends Command
             : new Collection([]);
 
         $this->selectedAgents = $this->selectAgents();
+        $this->mcpIsolated = $this->selectedIgnisFeatures->contains('mcp') && $this->selectMcpIsolation();
         $this->enforceTests = $this->selectedIgnisFeatures->contains('guidelines')
             && $this->determineTestEnforcement();
     }
@@ -535,6 +544,27 @@ class InstallCommand extends Command
     }
 
     /**
+     * Select isolated or project-local MCP server entries.
+     *
+     * @return bool
+     */
+    protected function selectMcpIsolation(): bool
+    {
+        if ($this->args->getBooleanOption('isolated') === true) {
+            return true;
+        }
+
+        if (!$this->isInteractive()) {
+            return $this->config->getMcpIsolated();
+        }
+
+        return $this->promptConfirm(
+            'Run the MCP server isolated (bin/ignis with --project) instead of bin/cake.php?',
+            PharMode::isIsolated() || $this->config->getMcpIsolated(),
+        );
+    }
+
+    /**
      * Install composed guidelines for selected agents.
      *
      * @return void
@@ -732,6 +762,7 @@ class InstallCommand extends Command
 
         if ($this->selectedIgnisFeatures->contains('mcp')) {
             $this->config->setMcp(true);
+            $this->config->setMcpIsolated($this->mcpIsolated);
         }
     }
 
@@ -764,12 +795,14 @@ class InstallCommand extends Command
      */
     protected function installMcpServerConfig(): void
     {
+        $processor = fn(Agent $agent): int => new McpWriter($agent, $this->mcpIsolated)->write();
+
         $this->installFeature(
             agents: $this->agentsWithMcp(),
             emptyMessage: 'No agents are selected for MCP installation.',
             headerMessage: 'Installing MCP servers to your selected Agents',
             nameResolver: fn(Agent $agent): string => $agent->displayName(),
-            processor: fn(Agent $agent): int => new McpWriter($agent)->write(),
+            processor: $processor,
             featureName: 'MCP servers',
             withDelay: true,
         );
@@ -909,6 +942,10 @@ class InstallCommand extends Command
             ])
             ->addOption('mcp', [
                 'help' => 'Install MCP server configuration',
+                'boolean' => true,
+            ])
+            ->addOption('isolated', [
+                'help' => 'Write MCP server entries using the isolated bin/ignis entrypoint with --project',
                 'boolean' => true,
             ])
             ->addOption('path', [

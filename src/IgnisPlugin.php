@@ -9,6 +9,7 @@ use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\Core\Plugin;
 use Cake\Core\PluginApplicationInterface;
+use Cake\Http\BaseApplication;
 use Cake\Http\MiddlewareQueue;
 use Cake\Log\Engine\FileLog;
 use Cake\Log\Log;
@@ -25,6 +26,7 @@ use Crustum\Ignis\Command\UpdateCommand;
 use Crustum\Ignis\Mcp\Ignis as McpIgnis;
 use Crustum\Ignis\Middleware\InjectIgnis;
 use Crustum\Ignis\ServiceProvider\IgnisServiceProvider;
+use Crustum\Ignis\Support\BootedApplication;
 use Crustum\Ignis\Support\BrowserWatcher;
 use Crustum\Ignis\Support\IgnisRuntime;
 use Crustum\Mcp\Server\Registrar;
@@ -87,6 +89,10 @@ class IgnisPlugin extends BasePlugin
     #[Override]
     public function bootstrap(PluginApplicationInterface $app): void
     {
+        if ($app instanceof BaseApplication) {
+            BootedApplication::set($app);
+        }
+
         parent::bootstrap($app);
 
         $this->loadPromptsPlugin($app);

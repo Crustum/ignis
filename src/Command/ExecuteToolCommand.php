@@ -5,12 +5,12 @@ namespace Crustum\Ignis\Command;
 
 use Cake\Command\Command;
 use Cake\Console\ConsoleOptionParser;
+use Cake\Container\ContainerInterface;
 use Crustum\Ignis\Mcp\ToolRegistry;
 use Crustum\Ignis\Trait\ConsolePromptTrait;
 use Crustum\Mcp\Request;
 use Crustum\Mcp\Response;
 use Override;
-use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
 
@@ -24,7 +24,7 @@ class ExecuteToolCommand extends Command
     /**
      * Constructor.
      *
-     * @param \Psr\Container\ContainerInterface $container Application container
+     * @param \Cake\Container\ContainerInterface $container Application container
      */
     public function __construct(protected ContainerInterface $container)
     {
@@ -38,6 +38,7 @@ class ExecuteToolCommand extends Command
      */
     public function execute(): ?int
     {
+        $this->applyProjectOption();
         $toolClass = $this->args->getArgument('tool');
         $argumentsEncoded = $this->args->getArgument('arguments');
         if (!is_string($toolClass) || $toolClass === '') {
@@ -64,6 +65,10 @@ class ExecuteToolCommand extends Command
             $this->io->error('Invalid arguments format: ' . json_last_error_msg());
 
             return static::CODE_ERROR;
+        }
+
+        if (!$this->container->has($toolClass) && class_exists($toolClass)) {
+            $this->container->add($toolClass);
         }
 
         if (!$this->container->has($toolClass)) {

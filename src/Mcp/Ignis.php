@@ -9,13 +9,17 @@ use Crustum\Ignis\Mcp\Methods\CallToolWithExecutor;
 use Crustum\Ignis\Mcp\Prompts\CakePhpCodeSimplifier\CakePhpCodeSimplifier;
 use Crustum\Ignis\Mcp\Prompts\UpgradeCakePhp5\UpgradeCakePhp5;
 use Crustum\Ignis\Mcp\Resources\ApplicationInfo as ApplicationInfoResource;
+use Crustum\Ignis\Mcp\Tools\AppInfo;
 use Crustum\Ignis\Mcp\Tools\BrowserLogs;
 use Crustum\Ignis\Mcp\Tools\CurrentTime;
 use Crustum\Ignis\Mcp\Tools\DatabaseConnections;
 use Crustum\Ignis\Mcp\Tools\DatabaseQuery;
 use Crustum\Ignis\Mcp\Tools\DatabaseSchema;
+use Crustum\Ignis\Mcp\Tools\DescribeRoute;
+use Crustum\Ignis\Mcp\Tools\DescribeTables;
 use Crustum\Ignis\Mcp\Tools\GetAbsoluteUrl;
 use Crustum\Ignis\Mcp\Tools\LastError;
+use Crustum\Ignis\Mcp\Tools\ListRoutes;
 use Crustum\Ignis\Mcp\Tools\ReadLogEntries;
 use Crustum\Ignis\Mcp\Tools\RecordRule;
 use Crustum\Ignis\Mcp\Tools\Tinker;
@@ -59,13 +63,17 @@ class Ignis extends Server
     protected function boot(): void
     {
         $this->tools = $this->filterPrimitives([
+            AppInfo::class,
             BrowserLogs::class,
             CurrentTime::class,
             DatabaseConnections::class,
             DatabaseQuery::class,
             DatabaseSchema::class,
+            DescribeRoute::class,
+            DescribeTables::class,
             GetAbsoluteUrl::class,
             LastError::class,
+            ListRoutes::class,
             ReadLogEntries::class,
             RecordRule::class,
             Tinker::class,
