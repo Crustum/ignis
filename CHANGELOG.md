@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0]
+
+### Added
+
+- `ignis install --isolated`: write agent MCP entries using the isolated `bin/ignis` entrypoint with `--project` (interactive prompt when MCP is selected, persisted as `mcp_isolated` in `ignis.json`)
+- Isolated mode: `bin/ignis` standalone entrypoint bootstrapping any CakePHP project via `--project`, with transparent `ignis` command prefix handling, local autoload priority, and unbuffered output for piped runs
+- `--project` option across MCP and install commands (`mcp`, `execute-tool`, `list-tools`, `list-skills`, `inspector`, `install`, `update`, `add-skill`, `index-rules`) targeting configuration, database, routes, logs, and write paths at an external project root
+- `Support\PharMode`: isolated-execution detection (`Phar::running()`, `IGNIS_PHAR` / `IGNIS_ISOLATED`) with `--project` / `IGNIS_PROJECT` resolution
+- `ToolExecutor` isolated subprocess callback into the PHAR entrypoint (`execute-tool --project=...`) instead of the host `bin/cake.php`, so hosts without Ignis installed can serve tools
+- Inspector isolated mode spawning `bin/ignis mcp --project=...` instead of host `bin/cake.php mcp start` for hosts without `crustum/mcp`
+- `ContainerInvoker` self-registration when the host does not load `crustum/mcp`, keeping `tools/list` and tool calls working in isolated runs
+- Late third-party tool registration: `ignis execute-tool` resolves `Ignis.mcp.tools.include` classes from the container on demand (e.g. tools appended by plugin bootstraps after container build, like `MongoPlugin::registerMcpTools()`)
+- `box.json.dist` for standalone PHAR builds; `composer.json` `bin` entry for `bin/ignis`
+- Docs: isolated mode (cpx / PHAR) section with third-party tool recipe
+
+### Changed
+
+- `ExecuteToolCommand` container typehint narrowed from PSR to `Cake\Core\ContainerInterface`
+- `RulesIndexCommand` uses the shared console trait (`--project` / `--no-interaction` options)
+
 ## [1.1.0]
 
 ### Added

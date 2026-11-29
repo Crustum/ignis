@@ -69,6 +69,20 @@ it('may store and retrieve mcp status', function (): void {
     expect($config->getMcp())->toBeFalse();
 });
 
+it('may store and retrieve isolated mcp entries status', function (): void {
+    $config = new Config;
+
+    expect($config->getMcpIsolated())->toBeFalse();
+
+    $config->setMcpIsolated(true);
+
+    expect($config->getMcpIsolated())->toBeTrue();
+
+    $config->setMcpIsolated(false);
+
+    expect($config->getMcpIsolated())->toBeFalse();
+});
+
 it('may store and retrieve packages', function (): void {
     $config = new Config;
 

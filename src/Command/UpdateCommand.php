@@ -49,6 +49,7 @@ class UpdateCommand extends Command
      */
     public function execute(Arguments $args, ConsoleIo $io): ?int
     {
+        $this->applyProjectOption($args);
         $this->skillParseFailures()->flush();
 
         if (!$this->config->isValid()) {

@@ -63,6 +63,9 @@
             "tests/Support/inspector_helpers.php"
         ]
     },
+    "bin": [
+        "bin/ignis"
+    ],
     "scripts": {
         "check": [
             "@cs-check",

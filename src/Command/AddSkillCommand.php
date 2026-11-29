@@ -87,6 +87,7 @@ class AddSkillCommand extends Command
      */
     public function execute(Arguments $args, ConsoleIo $io): ?int
     {
+        $this->applyProjectOption($args);
         $this->displayHeader($io);
 
         if (!$this->initializeRepository($args, $io)) {

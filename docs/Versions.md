@@ -2,4 +2,4 @@
 
 | CakePHP | Ignis Plugin | Tag | Notes |
 | :-------------: | :------------------------: | :--: | :---- |
-| ^5.0 | [1.0](https://github.com/Crustum/ignis/tree/1.x) | 1.0.0 | |
+| ^5.4 | [1.2](https://github.com/Crustum/ignis/tree/1.x) | 1.2.0 | |

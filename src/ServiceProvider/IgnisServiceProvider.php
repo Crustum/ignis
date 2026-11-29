@@ -36,6 +36,7 @@ use Crustum\Ignis\Support\RenderFailures;
 use Crustum\Ignis\Support\SkillParseFailures;
 use Crustum\Ignis\Tinker\TinkerExecutor;
 use Crustum\Inspector\ProjectManager;
+use Crustum\Mcp\Server\ContainerInvoker;
 
 /**
  * Registers Ignis managers, composers, MCP tools, and console commands for method DI.
@@ -147,6 +148,11 @@ class IgnisServiceProvider extends ServiceProvider
     /**
      * Register MCP runtime services used by the server method handlers.
      *
+     * Also provides `ContainerInvoker` when the host does not load
+     * `Crustum/Mcp` (isolated PHAR / cpx mode): the Mcp plugin registers
+     * it in its own `services()`, but Ignis tools need it regardless.
+     * Guarded so an existing host registration always wins.
+     *
      * @param \Cake\Core\ContainerInterface $container Application container
      * @return void
      */
@@ -154,6 +160,10 @@ class IgnisServiceProvider extends ServiceProvider
     {
         $container->addShared(ToolExecutor::class);
         $container->addShared(CallToolWithExecutor::class)->addArgument(ToolExecutor::class);
+
+        if (!$container->has(ContainerInvoker::class)) {
+            $container->addShared(ContainerInvoker::class, fn(): ContainerInvoker => new ContainerInvoker($container));
+        }
     }
 
     /**
