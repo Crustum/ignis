@@ -1,10 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Crustum\Ignis\Trait;
+namespace Crustum\Ignis\Install;
 
 use Cake\Core\Configure;
-use Crustum\Ignis\Install\GuidelineAssist;
 use Crustum\Ignis\Support\Fences;
 use Crustum\Ignis\Support\GuidelineTwig;
 use Crustum\Ignis\Support\RenderFailures;

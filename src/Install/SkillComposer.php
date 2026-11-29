@@ -8,7 +8,6 @@ use Cake\Core\Configure;
 use Crustum\Ignis\Install\Trait\DiscoverPackagePathsTrait;
 use Crustum\Ignis\Support\ProjectRoot;
 use Crustum\Ignis\Support\SkillParseFailures;
-use Crustum\Ignis\Trait\RendersTwigGuidelinesTrait;
 use Crustum\Inspector\Package;
 use Crustum\Inspector\ProjectManager;
 use Psr\Container\ContainerInterface;

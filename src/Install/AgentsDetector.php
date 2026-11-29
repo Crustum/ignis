@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Crustum\Ignis\Install;
 
 use Cake\Collection\Collection;
-use Crustum\Ignis\IgnisManager;
+use Crustum\Ignis\Contracts\AgentRegistry;
 use Crustum\Ignis\Install\Agents\Agent;
 use Crustum\Ignis\Install\Enums\Platform;
 use Psr\Container\ContainerInterface;
@@ -18,11 +18,11 @@ class AgentsDetector
      * Constructor.
      *
      * @param \Psr\Container\ContainerInterface $container Service container
-     * @param \Crustum\Ignis\IgnisManager $ignisManager Agent registry
+     * @param \Crustum\Ignis\Contracts\AgentRegistry $ignisManager Agent registry
      */
     public function __construct(
         private readonly ContainerInterface $container,
-        private readonly IgnisManager $ignisManager,
+        private readonly AgentRegistry $ignisManager,
     ) {
     }
 

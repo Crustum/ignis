@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Crustum\Ignis\Install\GuidelineAssist;
-use Crustum\Ignis\Trait\RendersTwigGuidelinesTrait;
+use Crustum\Ignis\Install\RendersTwigGuidelinesTrait;
 use JMac\Testing\Double;
 
 beforeEach(function (): void {

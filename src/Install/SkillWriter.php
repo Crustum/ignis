@@ -8,7 +8,7 @@ use Crustum\Ignis\Contracts\SupportsSkills;
 use Crustum\Ignis\Support\DirectoryLink;
 use Crustum\Ignis\Support\Filesystem;
 use Crustum\Ignis\Support\ProjectRoot;
-use Crustum\Ignis\Trait\RendersTwigGuidelinesTrait;
+use Crustum\Ignis\Support\SkillName;
 use Crustum\Inspector\ProjectManager;
 use FilesystemIterator;
 use RecursiveDirectoryIterator;
@@ -605,11 +605,7 @@ class SkillWriter
      */
     public static function isValidSkillName(string $name): bool
     {
-        if (str_contains($name, '..') || str_contains($name, '/') || str_contains($name, '\\') || str_contains($name, "\0")) {
-            return false;
-        }
-
-        return trim($name, ". \t\n\r\0\x0B") !== '';
+        return SkillName::isValid($name);
     }
 
     /**

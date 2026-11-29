@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Crustum\Ignis;
 
+use Crustum\Ignis\Contracts\AgentRegistry;
 use Crustum\Ignis\Install\Agents\Amp;
 use Crustum\Ignis\Install\Agents\Antigravity;
 use Crustum\Ignis\Install\Agents\ClaudeCode;
@@ -21,7 +22,7 @@ use InvalidArgumentException;
 /**
  * Registry of AI coding agent installers.
  */
-class IgnisManager
+class IgnisManager implements AgentRegistry
 {
     /**
      * Registered agent class map.
