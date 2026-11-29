@@ -279,6 +279,10 @@ This delegates to the Crustum MCP stack (`bin/cake mcp start cake-ignis`).
 | Last Error | Read the last error from the application's log files |
 | Read Log Entries | Read the last N log entries |
 | Record Rule | Record a durable [project rule](#project-rules) into `.ai/rules` so future agents inherit it |
+| App Info | Stack versions and notable packages from the project lock file (tool) |
+| List Routes | List registered routes with method, URI, name, and handler |
+| Describe Route | Single route detail: handler, methods, middleware stack, and bindings |
+| Describe Tables | ORM table map: live columns, patchable fields, associations, finders, and behaviors |
 | List / Get Routes | Inspect application routes |
 | Config Read | Read Configure / config values |
 | Tinker / Execute | Run PHP in the application context |

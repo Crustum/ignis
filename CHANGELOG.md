@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Late third-party tool registration: `ignis execute-tool` resolves `Ignis.mcp.tools.include` classes from the container on demand (e.g. tools appended by plugin bootstraps after container build, like `MongoPlugin::registerMcpTools()`)
 - `box.json.dist` for standalone PHAR builds; `composer.json` `bin` entry for `bin/ignis`
 - Docs: isolated mode (cpx / PHAR) section with third-party tool recipe
+- `app-info` tool: CakePHP/PHP versions and notable installed packages from the project lock file
+- `list-routes` and `describe-route` tools backed by the `Support\RouteMap` (booted-router resolution with handler, methods, middleware, and bindings)
+- `describe-tables` tool backed by the `Support\AppMap` (ORM table map: live columns, patchable fields, associations, finders, behaviors)
+- Route middleware accuracy: `Support\RouteMap` reads the booted host application captured at plugin bootstrap (`Support\BootedApplication`) instead of a fresh instance, so plugin-provided middleware is reported
 
 ### Changed
 
