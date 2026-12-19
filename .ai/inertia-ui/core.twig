@@ -1,0 +1,31 @@
+# InertiaUI starter
+
+This project uses the `crustum/inertia-ui` starter on top of the Inertia CakePHP adapter.
+
+## Scaffolding a frontend
+
+- `{{ assist.cakeCommand('inertia scaffold') }}` copies the frontend skeleton (entry, layout, helpers, types, demo page, Vite + TypeScript setup) into the application. The platform defaults to `vue`; pass `--platform react` for React. It never overwrites existing files without `--force`; `--path` changes the base application path.
+
+## Baking controllers and pages
+
+- `{{ assist.cakeCommand('bake inertia-controller {Name}') }}` mirrors the core bake controller command with the Inertia shape only: DTO type-hints, the form-protection component, and server-built pagination. Baked controllers use `InertiaControllerTrait`: layout, validation-failure status, and the paginated table payload live there; counting, page clamping, and sorting stay on stock paginator defaults. Use `--list-limit` for association option-list caps and `--actions` / `--no-actions` / `--no-test` to control generated actions.
+- `{{ assist.cakeCommand('bake inertia-template {Name}') }}` generates the matching pages (Vue `.vue` or React `.tsx` via `--platform`) bound to actions with server-built links and the shared form row pattern. `--index-columns` limits index columns; `--list-limit` caps association option lists (default `200`).
+- Prefer baking new controller/page pairs over hand-rolling them, and keep baked actions at core-bake size by declaring only queries, DTO type-hints, and components.
+
+## Starter routes
+
+- `ScaffoldRoutes::register($routes)` is opt-in: call it once from the host `config/routes.php` as the first statement of the returned closure so starter URLs win over same-path defaults. It serves the scaffold and auth pages (host `UsersController` actions, no copied action code). Delete the call once real pages take over.
+
+## Navigation
+
+- Opt in to shared navigation from `AppController::initialize()` via `$this->loadComponent('Crustum/InertiaUI.Navigation', ['menus' => [...]])`. Menu builders stay auth-free and describe the tree; filtering runs through the component's own authorization check (one cached tree per menu and role).
+
+## Frontend commands
+
+- Run the dev server with `{{ assist.nodePackageManagerCommand('run dev') }}` and build assets with `{{ assist.nodePackageManagerCommand('run build') }}`.
+- Type-check with `{{ assist.nodePackageManagerCommand('run types:check') }}`.
+
+## Layouts and flash toasts
+
+- The scaffold resolves layouts centrally and mounts a single flash-toast outlet for the whole app. Do not mount a second toast outlet or a per-layout flash listener; toasts will duplicate.
+- React pages live under `resources/js/Pages` or `resources/js/pages` (both are globbed by the scaffold entry); Vue pages follow the default `resources/js/Pages` resolution. Keep new pages beside existing ones.

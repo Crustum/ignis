@@ -105,7 +105,7 @@ class ExecuteToolCommand extends Command
                 'content' => [
                     $errorResult->content()->toTool($tool),
                 ],
-            ], JSON_THROW_ON_ERROR));
+            ], JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));
 
             return static::CODE_ERROR;
         }
@@ -117,7 +117,7 @@ class ExecuteToolCommand extends Command
             'content' => [
                 $response->content()->toTool($tool),
             ],
-        ], JSON_THROW_ON_ERROR), 0);
+        ], JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE), 0);
 
         return static::CODE_SUCCESS;
     }

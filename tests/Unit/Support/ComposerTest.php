@@ -65,6 +65,40 @@ it('includes transitive packages from installed.json', function (): void {
         ->and(Composer::installedPackagesDirectories())->toHaveKey('crustum/cakephp-skills');
 });
 
+it('includes runtime packages in isolated mode when the target installed.json lacks them', function (): void {
+    // Isolated/cpx shape: the target project never installed Ignis or its
+    // dependencies, so neither root requires nor installed.json mention
+    // crustum/cakephp-skills. The runtime registry of the Ignis process
+    // itself (this repo's vendor in tests) must still provide it, but only
+    // while isolated execution is signalled.
+    $staged = testAppPath('vendor' . DS . 'crustum' . DS . 'cakephp-skills');
+    if (is_dir($staged)) {
+        deleteDirectory($staged);
+    }
+    $installedJson = testAppPath('vendor' . DS . 'composer' . DS . 'installed.json');
+    if (is_file($installedJson)) {
+        unlink($installedJson);
+    }
+
+    expect(Composer::installedPackagesDirectories())->not->toHaveKey('crustum/cakephp-skills');
+
+    putenv('IGNIS_ISOLATED=1');
+
+    try {
+        $directories = Composer::installedPackagesDirectories();
+
+        expect($directories)->toHaveKey('crustum/cakephp-skills')
+            ->and(is_dir($directories['crustum/cakephp-skills']))->toBeTrue()
+            ->and(str_contains(str_replace('\\', '/', $directories['crustum/cakephp-skills']), 'crustum/cakephp-skills'))->toBeTrue()
+            ->and(str_starts_with(
+                str_replace('\\', '/', $directories['crustum/cakephp-skills']),
+                str_replace('\\', '/', testAppPath()),
+            ))->toBeFalse();
+    } finally {
+        putenv('IGNIS_ISOLATED');
+    }
+});
+
 it('returns packages directories with ignis guidelines', function (): void {
     file_put_contents(testAppPath('composer.json'), json_encode([
         'require' => [

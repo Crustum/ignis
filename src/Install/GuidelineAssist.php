@@ -7,6 +7,7 @@ use Cake\Collection\Collection;
 use Cake\Core\Configure;
 use Crustum\Ignis\Support\Composer;
 use Crustum\Ignis\Support\PackageRegistry;
+use Crustum\Ignis\Support\ProjectRoot;
 use Crustum\Inspector\Enums\JsPackageManager;
 use Crustum\Inspector\Package;
 use Crustum\Inspector\ProjectManager;
@@ -341,6 +342,17 @@ class GuidelineAssist
         $relativePath = ltrim(str_replace(ROOT . DS, '', $appDirectory), DS);
 
         return str_replace(DS, '/', $relativePath);
+    }
+
+    /**
+     * Whether a project-relative directory exists.
+     *
+     * @param string $path Project-relative directory path
+     * @return bool
+     */
+    public function hasDirectory(string $path): bool
+    {
+        return is_dir(ProjectRoot::path() . DIRECTORY_SEPARATOR . ltrim(str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $path), DIRECTORY_SEPARATOR));
     }
 
     /**

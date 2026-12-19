@@ -269,7 +269,6 @@ This delegates to the Crustum MCP stack (`bin/cake mcp start cake-ignis`).
 
 | Name | Notes |
 |------|-------|
-| Application Info | PHP & CakePHP versions, database engine, ecosystem packages with versions (MCP resource, not a tool) |
 | Browser Logs | Read logs and errors from the browser watcher |
 | Database Connections | Inspect available database connections, including the default |
 | Database Query | Execute a query against the database |
@@ -287,6 +286,8 @@ This delegates to the Crustum MCP stack (`bin/cake mcp start cake-ignis`).
 | Config Read | Read Configure / config values |
 | Tinker / Execute | Run PHP in the application context |
 | List Commands | Discover Cake console commands |
+
+Application Info (PHP & CakePHP versions, database engine, ecosystem packages with versions) is available as an MCP resource (`file://instructions/application-info.md`), not a tool.
 
 Inspect the same tool list from the console without starting the server:
 

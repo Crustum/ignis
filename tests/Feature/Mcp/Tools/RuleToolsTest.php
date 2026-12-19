@@ -263,3 +263,36 @@ it('writes a placeholder index when no rule files have paths', function (): void
         ->toContain('No rules recorded yet.')
         ->not->toContain('| Applies to |');
 });
+
+it('appends a rule to the matching file in a sub-folder instead of creating a new one', function (): void {
+    ensureDirectoryExists($this->rulesDir . '/billing');
+    file_put_contents($this->rulesDir . '/billing/stripe.md', "---\npaths:\n  - app/Billing/Stripe/**\n---\n\n# Stripe\n");
+
+    $response = (new RecordRule($this->repository))->handle(new Request([
+        'glob' => 'app/Billing/Stripe/**',
+        'title' => 'Idempotency keys',
+        'note' => 'Every Stripe call passes an idempotency key.',
+    ]));
+
+    expect($response)->isToolResult()->toolHasNoError()
+        ->and(file_get_contents($this->rulesDir . '/billing/stripe.md'))->toContain('## Idempotency keys')
+        ->and(featureRuleFiles($this->rulesDir))->toBe([])
+        ->and(file_get_contents($this->rulesDir . '/index.md'))->toContain('| app/Billing/Stripe/** | .ai/rules/billing/stripe.md |');
+});
+
+it('appends to the top-level file when a sub-folder file has the same glob', function (): void {
+    $nested = "---\npaths:\n  - app/Billing/Stripe/**\n---\n\n# Stripe\n";
+    ensureDirectoryExists($this->rulesDir . '/billing');
+    file_put_contents($this->rulesDir . '/billing/stripe.md', $nested);
+    file_put_contents($this->rulesDir . '/stripe.md', "---\npaths:\n  - app/Billing/Stripe/**\n---\n\n# Stripe\n");
+
+    $response = (new RecordRule($this->repository))->handle(new Request([
+        'glob' => 'app/Billing/Stripe/**',
+        'title' => 'Idempotency keys',
+        'note' => 'Every Stripe call passes an idempotency key.',
+    ]));
+
+    expect($response)->isToolResult()->toolHasNoError()
+        ->and(file_get_contents($this->rulesDir . '/stripe.md'))->toContain('## Idempotency keys')
+        ->and(file_get_contents($this->rulesDir . '/billing/stripe.md'))->toBe($nested);
+});

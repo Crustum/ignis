@@ -141,6 +141,18 @@ it('clearManaged removes the managed directory and regenerates the index when ro
         ->not->toContain('.ai/rules/ignis');
 });
 
+it('clearManaged regenerates the index when only nested rules remain', function (): void {
+    ensureDirectoryExists($this->rulesDir . '/billing');
+    file_put_contents($this->rulesDir . '/billing/stripe.md', "---\npaths:\n  - app/Billing/Stripe/**\n---\n\n# Stripe\n");
+
+    $this->repository->syncManaged(managedRuleFiles('tests'));
+
+    expect($this->repository->clearManaged())->toBeTrue()
+        ->and(file_get_contents($this->rulesDir . '/index.md'))
+        ->toContain('| app/Billing/Stripe/** | .ai/rules/billing/stripe.md |')
+        ->not->toContain('.ai/rules/ignis');
+});
+
 it('clearManaged removes the whole rules directory when nothing else remains', function (): void {
     $this->repository->syncManaged(managedRuleFiles('tests'));
 

@@ -758,7 +758,8 @@ class InstallCommand extends Command
         $guidelineConfig->cakeStyle = true;
         $guidelineConfig->hasAnApi = false;
         $guidelineConfig->aiGuidelines = $this->selectedThirdPartyPackages->toList();
-        $guidelineConfig->hasSkills = $this->selectedIgnisFeatures->contains('skills');
+        $guidelineConfig->hasSkills = $this->selectedIgnisFeatures->contains('skills')
+            || ($this->isExplicitFlagMode() && $this->config->hasSkills());
         $guidelineConfig->hasMcp = $this->selectedIgnisFeatures->contains('mcp')
             || ($this->isExplicitFlagMode() && $this->config->getMcp());
 

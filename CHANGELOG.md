@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0]
+
+### Added
+
+- `get-absolute-url` accepts named-route `parameters`; values the route template does not consume become query string parameters
+- Project rules grouped in sub-folders of `.ai/rules` are indexed; `record-rule` appends to the matching nested file (preferring a top-level file on ties) and unreadable sub-folders are skipped
+- `read-log-entries` makes the channel optional, defaulting to the `error` channel; explicit unknown or non-file channels still error with the configured-channel list
+- Remote skill audit client skips SSL verification only for local `.test` endpoints
+- `database-query` returns binary values as `0x`-prefixed hex so binary columns survive JSON encoding
+- Custom skills with missing or invalid frontmatter are kept instead of dropped: existing agent registrations stay untouched, user overrides are preserved, and failures are reported on update
+- Full Inertia.js support for CakePHP applications: pages render by view convention or explicitly from controllers, with shared props, deferred/optional/scroll/live props, Precognition validation, flash toasts, SSR management commands, and adapter testing helpers
+- InertiaUI starter guidance: scaffold a Vue (default) or React frontend runtime, and bake Inertia controllers and pages with DTO type-hints and server-built pagination
+- React and Vue Inertia development skills: page components, client-side navigation with prefetching, form handling, deferred props, polling, and infinite scroll
+- Inertia guidance is scoped to projects that actually use Inertia, so non-Inertia applications receive no Inertia instructions
+- Viator guidance: typed route, form, entity, enum, Inertia, broadcast, and environment contracts generated from CakePHP sources stay available to frontend code without hand-maintained URLs
+
+### Changed
+
+- Flag-mode partial updates keep the skills section from the stored config, so later `ignis update --guidelines` runs no longer lose the skills activation guidance
+- Test guidance is gated by project shape: bake-test and feature-test advice appears only with a `tests/TestCase` layout, and factory-helper advice only when `dereuromark/cakephp-fixture-factories` is installed
+- Tool execution output substitutes invalid UTF-8 with the replacement character instead of failing the whole run
+- Skill packs shipped with Ignis itself are discovered in isolated/cpx runs against projects that do not have Ignis installed
+- Log tools honor an optional host-registered channel-to-file map for channels whose engine does not write files directly; omitted channels default to the error channel's file or the first configured file log channel, and refusals list the configured file channels
+
 ## [1.2.0]
 
 ### Added

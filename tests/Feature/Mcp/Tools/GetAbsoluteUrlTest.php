@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Cake\Routing\Router;
 use Crustum\Ignis\Mcp\Tools\GetAbsoluteUrl;
 use Crustum\Mcp\Request;
 
@@ -52,4 +53,46 @@ test('it handles empty path', function (): void {
     expect($response)->isToolResult()
         ->toolHasNoError()
         ->toolTextContains('http://localhost');
+});
+
+test('it builds named route url with parameters', function (): void {
+    $routes = Router::createRouteBuilder('/');
+    $routes->connect('/orders/{id}', ['controller' => 'Orders', 'action' => 'view'], ['_name' => 'orders.show']);
+
+    $tool = new GetAbsoluteUrl();
+    $response = $tool->handle(new Request([
+        'route' => 'orders.show',
+        'parameters' => ['id' => 42],
+    ]));
+
+    expect($response)->isToolResult()
+        ->toolHasNoError()
+        ->toolTextContains('http://localhost/orders/42');
+});
+
+test('it turns extra route parameters into query string', function (): void {
+    $routes = Router::createRouteBuilder('/');
+    $routes->connect('/orders/{id}', ['controller' => 'Orders', 'action' => 'view'], ['_name' => 'orders.show']);
+
+    $tool = new GetAbsoluteUrl();
+    $response = $tool->handle(new Request([
+        'route' => 'orders.show',
+        'parameters' => ['id' => 42, 'tab' => 'details'],
+    ]));
+
+    expect($response)->isToolResult()
+        ->toolHasNoError()
+        ->toolTextContains('http://localhost/orders/42?tab=details');
+});
+
+test('it ignores non-array parameters', function (): void {
+    $tool = new GetAbsoluteUrl();
+    $response = $tool->handle(new Request([
+        'route' => 'test.route',
+        'parameters' => 'not-an-array',
+    ]));
+
+    expect($response)->isToolResult()
+        ->toolHasNoError()
+        ->toolTextContains('http://localhost/test');
 });

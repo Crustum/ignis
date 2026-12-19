@@ -25,9 +25,9 @@
 
 @scoped(['tests/**'])
 ## Testing
-- Use **fixtures** for database state in integration tests. Reuse existing fixture classes and factory helpers before creating new setup code.
+- Use **fixtures** for database state in integration tests. Reuse existing fixture classes{% if assist.hasPackage('dereuromark/cakephp-fixture-factories') %} and factory helpers{% endif %} before creating new setup code.
 - Faker: follow project conventions for `$this->faker` or helper functions such as `fake()`.
-- Generate tests with `{{ assist.cakeCommand('bake test {Name}') }}` when Bake fits the case; otherwise add Pest or PHPUnit files beside sibling tests in `tests/TestCase/`, `tests/TestCase/Integration/`, or the directories this project already uses.
+{% if assist.hasDirectory('tests/TestCase') %}- Generate tests with `{{ assist.cakeCommand('bake test {Name}') }}` when Bake fits the case; otherwise add Pest or PHPUnit files beside sibling tests in `tests/TestCase/`, `tests/TestCase/Integration/`, or the directories this project already uses.{% endif %}
 - Run the smallest relevant test set while iterating, then ask whether to run the full suite when the related tests pass.
 @endscoped
 

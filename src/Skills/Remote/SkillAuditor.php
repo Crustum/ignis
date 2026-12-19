@@ -131,9 +131,27 @@ class SkillAuditor
             return $this->httpClient;
         }
 
-        return new Client([
-            'timeout' => $this->timeoutSeconds,
-        ]);
+        $config = ['timeout' => $this->timeoutSeconds];
+
+        // Local .test endpoints commonly use self-signed certificates.
+        if ($this->isLocalTestUrl()) {
+            $config['ssl_verify_peer'] = false;
+            $config['ssl_verify_peer_name'] = false;
+        }
+
+        return new Client($config);
+    }
+
+    /**
+     * Whether the configured audit endpoint is a local .test URL.
+     *
+     * @return bool
+     */
+    protected function isLocalTestUrl(): bool
+    {
+        $url = $this->auditUrl();
+
+        return is_string($url) && str_contains($url, '.test');
     }
 
     /**

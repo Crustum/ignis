@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Cake\Collection\Collection;
+use Cake\Core\Configure;
 use Crustum\Ignis\Install\GuidelineAssist;
 use Crustum\Ignis\Install\GuidelineConfig;
 use Crustum\Ignis\Install\Skill;
@@ -10,6 +11,7 @@ use Crustum\Ignis\Install\SkillWriter;
 use Crustum\Ignis\Support\DirectoryLink;
 use Crustum\Ignis\Support\PackageRegistry;
 use Crustum\Ignis\Support\ProjectRoot;
+use Crustum\Ignis\Support\SkillParseFailures;
 use Crustum\Ignis\Test\Fixtures\FakeAgent;
 use Crustum\Ignis\Test\Fixtures\StubGuidelineAssistSkillWriter;
 use Crustum\Inspector\Enums\PackageSource;
@@ -69,6 +71,21 @@ function mockSkillWriterProject(array $packages): ProjectManager
     return $project->instance();
 }
 
+/**
+ * Share a fresh skill parse-failures recorder through the test container.
+ *
+ * @return \Crustum\Ignis\Support\SkillParseFailures
+ */
+function writerSkillParseFailures(): SkillParseFailures
+{
+    $failures = new SkillParseFailures();
+    $container = freshTestContainer();
+    bindInstance($container, SkillParseFailures::class, $failures);
+    Configure::write('app.container', $container);
+
+    return $failures;
+}
+
 it('installs the shipped infer-conventions skill with its references', function (): void {
     $sourceDir = dirname(__DIR__, 3) . '/.ai/ignis/skill/infer-conventions';
     $relativeTarget = '.ignis-test-skills-' . uniqid();
@@ -90,6 +107,105 @@ it('installs the shipped infer-conventions skill with its references', function 
         ->and($absoluteTarget . '/infer-conventions/references/checklist.md')->toBeFile();
 
     cleanupSkillDirectory($absoluteTarget);
+});
+
+it('keeps a canonical skill whose frontmatter failed to parse', function (bool $custom): void {
+    $failures = writerSkillParseFailures();
+    $relativeTarget = '.ignis-test-skills-' . uniqid();
+    $absoluteTarget = skillRootPath($relativeTarget);
+    $skillName = 'test-skill-' . uniqid();
+    $canonicalSkillPath = skillRootPath('.ai/skills/' . $skillName);
+    $contents = "---\nname: {$skillName}\ndescription: Use when: testing\n---\n";
+
+    mkdir($canonicalSkillPath, 0755, true);
+    file_put_contents($canonicalSkillPath . '/SKILL.md', $contents);
+    file_put_contents($canonicalSkillPath . '/notes.md', 'team notes');
+    $failures->record($canonicalSkillPath . '/SKILL.md', 'Invalid YAML');
+
+    $skill = new Skill(
+        name: $skillName,
+        package: 'ignis',
+        path: testDirectory('Fixtures/skills/test-skill'),
+        description: 'Test skill',
+        custom: $custom,
+    );
+
+    try {
+        $result = (new SkillWriter(new FakeAgent($relativeTarget)))->write($skill);
+
+        expect($result)->toBe(SkillWriter::SUCCESS)
+            ->and(file_get_contents($canonicalSkillPath . '/SKILL.md'))->toBe($contents)
+            ->and($canonicalSkillPath . '/notes.md')->toBeFile()
+            ->and(file_get_contents($absoluteTarget . '/' . $skillName . '/SKILL.md'))->toContain('name: test-skill');
+    } finally {
+        Configure::delete('app.container');
+        cleanupSkillDirectory($absoluteTarget);
+        cleanupSkillDirectory($canonicalSkillPath);
+    }
+})->with([
+    'package skill' => false,
+    'custom skill' => true,
+]);
+
+it('leaves an existing agent skill unchanged when the canonical skill failed to parse', function (): void {
+    $failures = writerSkillParseFailures();
+    $relativeTarget = '.ignis-test-skills-' . uniqid();
+    $absoluteTarget = skillRootPath($relativeTarget);
+    $skillName = 'test-skill-' . uniqid();
+    $canonicalSkillPath = skillRootPath('.ai/skills/' . $skillName);
+
+    mkdir($canonicalSkillPath, 0755, true);
+    mkdir($absoluteTarget . '/' . $skillName, 0755, true);
+    file_put_contents($canonicalSkillPath . '/SKILL.md', "---\nname: {$skillName}\ndescription: Use when: testing\n---\n");
+    file_put_contents($absoluteTarget . '/' . $skillName . '/SKILL.md', 'registered content');
+    $failures->record($canonicalSkillPath . '/SKILL.md', 'Invalid YAML');
+
+    $skill = new Skill(
+        name: $skillName,
+        package: 'ignis',
+        path: testDirectory('Fixtures/skills/test-skill'),
+        description: 'Test skill',
+    );
+
+    try {
+        $result = (new SkillWriter(new FakeAgent($relativeTarget)))->write($skill);
+
+        expect($result)->toBe(SkillWriter::SUCCESS)
+            ->and(file_get_contents($absoluteTarget . '/' . $skillName . '/SKILL.md'))->toBe('registered content');
+    } finally {
+        Configure::delete('app.container');
+        cleanupSkillDirectory($absoluteTarget);
+        cleanupSkillDirectory($canonicalSkillPath);
+    }
+});
+
+it('updates a canonical skill when the parse failure belongs to another path', function (): void {
+    $failures = writerSkillParseFailures();
+    $relativeTarget = '.ignis-test-skills-' . uniqid();
+    $absoluteTarget = skillRootPath($relativeTarget);
+    $skillName = 'test-skill-' . uniqid();
+    $canonicalSkillPath = skillRootPath('.ai/skills/' . $skillName);
+
+    mkdir($canonicalSkillPath, 0755, true);
+    file_put_contents($canonicalSkillPath . '/SKILL.md', 'old content');
+    $failures->record(base_path('vendor/acme/skills/' . $skillName . '/SKILL.md'), 'Invalid YAML');
+
+    $skill = new Skill(
+        name: $skillName,
+        package: 'ignis',
+        path: testDirectory('Fixtures/skills/test-skill'),
+        description: 'Test skill',
+    );
+
+    try {
+        (new SkillWriter(new FakeAgent($relativeTarget)))->write($skill);
+
+        expect(file_get_contents($canonicalSkillPath . '/SKILL.md'))->toContain('name: test-skill');
+    } finally {
+        Configure::delete('app.container');
+        cleanupSkillDirectory($absoluteTarget);
+        cleanupSkillDirectory($canonicalSkillPath);
+    }
 });
 
 it('renders the infer-conventions HTMX dimensions only when cake-htmx is installed', function (): void {
