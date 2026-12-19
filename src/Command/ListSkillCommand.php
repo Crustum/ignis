@@ -40,6 +40,7 @@ class ListSkillCommand extends Command
      */
     public function execute(Arguments $args, ConsoleIo $io): ?int
     {
+        $this->applyProjectOption($args);
         $skills = $this->skillComposer->config(new GuidelineConfig())->skills();
 
         if ($skills->isEmpty()) {

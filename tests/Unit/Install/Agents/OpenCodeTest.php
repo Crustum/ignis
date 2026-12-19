@@ -93,3 +93,16 @@ test('httpMcpServerConfig returns remote type config', function (): void {
     ]);
     expect(json_encode($config['oauth']))->toBe('{}');
 });
+
+test('mcpServerConfig keeps isolated entrypoint with project flag in command array', function (): void {
+    $agent = new OpenCode($this->strategyFactory);
+
+    $config = $agent->mcpServerConfig('php', ['/opt/ignis/bin/ignis', 'mcp', '--project=/srv/app']);
+
+    expect($config)->toBe([
+        'type' => 'local',
+        'enabled' => true,
+        'command' => ['php', '/opt/ignis/bin/ignis', 'mcp', '--project=/srv/app'],
+        'environment' => [],
+    ]);
+});

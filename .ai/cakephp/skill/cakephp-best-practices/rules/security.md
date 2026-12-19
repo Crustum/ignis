@@ -1,8 +1,8 @@
-# Security Best Practices
+# Security best practices
 
 Book: [Security](https://book.cakephp.org/5/en/security.html) · [CSRF](https://book.cakephp.org/5/en/security/csrf.html) · [Form Protection](https://book.cakephp.org/5/en/controllers/components/form-protection.html) · [Entities](https://book.cakephp.org/5/en/orm/entities.html) · [Security Utility](https://book.cakephp.org/5/en/core-libraries/security.html)
 
-## Protect Against Mass Assignment
+## Protect against mass assignment
 
 Define which fields may be assigned via `newEntity()` / `patchEntity()`. Bake and anonymous entities do not protect you by default.
 
@@ -34,7 +34,7 @@ Hide secrets from JSON/array exports with `$_hidden` (for example `password`).
 
 Mass assignment controls which attributes patching may set; it does not validate values or authorize the operation.
 
-## Prevent SQL Injection
+## Prevent SQL injection
 
 Use array conditions / query expressions. Never interpolate request data into SQL strings or `epilog()`.
 
@@ -58,7 +58,7 @@ $direction = strtolower((string)$this->getRequest()->getQuery('dir', 'desc')) ==
 $query->orderBy(["Articles.$sort" => $direction]);
 ```
 
-## Escape Output to Prevent XSS
+## Escape output to prevent XSS
 
 Use `h()` (or helpers that escape) for untrusted content in templates.
 
@@ -72,7 +72,7 @@ Correct:
 <?= h($user->bio) ?>
 ```
 
-## Enable CSRF Middleware
+## Enable CSRF middleware
 
 Apply session- or cookie-based CSRF middleware in `Application::middleware()` (or to a route scope). Do not stack both CSRF middlewares together.
 
@@ -90,7 +90,7 @@ public function middleware(MiddlewareQueue $middlewareQueue): MiddlewareQueue
 
 Build mutating forms with FormHelper so tokens are included.
 
-## Use FormProtection for Form Tampering Checks
+## Use FormProtection for form tampering checks
 
 Load `FormProtection` and create forms with FormHelper. Unlock only fields that are intentionally dynamic.
 
@@ -106,11 +106,11 @@ public function initialize(): void
 $this->FormProtection->unlockFields(['optional_field', 'ajax_field']);
 ```
 
-## Authorize Permission-Dependent Actions
+## Authorize permission-dependent actions
 
 Check authorization for actions that depend on the current user's permissions, using the application's authorization layer (policies, identity checks). Authentication alone does not establish permission, and validation is not authorization. Public actions intentionally available to everyone do not need a redundant authorization check.
 
-## Enforce HTTPS in Production
+## Enforce HTTPS in production
 ```php
 use Cake\Http\Middleware\HttpsEnforcerMiddleware;
 
@@ -125,7 +125,7 @@ $https = new HttpsEnforcerMiddleware([
 $middlewareQueue->add($https);
 ```
 
-## Keep Secrets Out of Source
+## Keep secrets out of source
 
 Put secrets in environment / config files that are not committed. Read `Security.salt` and other secrets via Configure / `env()` wiring in `config/` — do not hard-code API keys or salts in PHP classes.
 
@@ -141,7 +141,7 @@ use Cake\Core\Configure;
 $salt = Configure::read('Security.salt');
 ```
 
-## Encrypt Sensitive Values When Needed
+## Encrypt sensitive values when needed
 
 Use `Cake\Utility\Security::encrypt()` / `decrypt()` with a strong key (and matching HMAC salt) for values that must not sit in plaintext. Prefer storing hashes for passwords via your authentication stack’s documented APIs — do not roll a custom password scheme from `Security::hash()` alone without following that stack’s book.
 

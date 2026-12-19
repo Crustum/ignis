@@ -86,6 +86,27 @@ class Config
     }
 
     /**
+     * Whether MCP entries use the isolated entrypoint in ignis.json.
+     *
+     * @return bool
+     */
+    public function getMcpIsolated(): bool
+    {
+        return (bool)$this->get('mcp_isolated', false);
+    }
+
+    /**
+     * Persist isolated MCP entries toggle.
+     *
+     * @param bool $enabled Isolated entries flag
+     * @return void
+     */
+    public function setMcpIsolated(bool $enabled): void
+    {
+        $this->set('mcp_isolated', $enabled);
+    }
+
+    /**
      * Return configured third-party package names.
      *
      * @return array<int, string>
@@ -184,7 +205,7 @@ class Config
             return;
         }
 
-        file_put_contents($this->filePath(), $encoded . PHP_EOL);
+        file_put_contents($this->filePath(), $encoded . "\n");
     }
 
     /**

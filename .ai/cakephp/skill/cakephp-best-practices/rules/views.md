@@ -1,8 +1,8 @@
-# Views Best Practices
+# Views best practices
 
 Book: [Views](https://book.cakephp.org/5/en/views.html) · [View Cells](https://book.cakephp.org/5/en/views/cells.html) · [Helpers](https://book.cakephp.org/5/en/views/helpers.html)
 
-## Escape Output by Default
+## Escape output by default
 
 Use `h()` (or helpers that escape) for untrusted strings. Never echo raw request or entity data into HTML.
 
@@ -16,7 +16,7 @@ Correct:
 <?= h($article->title) ?>
 ```
 
-## Pass Data From Controllers With `set()`
+## Pass data from controllers with `set()`
 
 Variables set in the controller are available in the template, layout, and elements. Do not re-fetch Tables inside templates for page primary data.
 
@@ -33,7 +33,7 @@ $this->set([
 <h1><?= h($article->title) ?></h1>
 ```
 
-## Prefer Elements for Reusable Markup
+## Prefer elements for reusable markup
 
 Elements are mini-templates under `templates/element/`. Pass explicit data; do not rely on accidental shared state.
 
@@ -43,7 +43,7 @@ echo $this->element('helpbox', [
 ]);
 ```
 
-## Prefer View Cells for Reusable UI That Needs Queries
+## Prefer view cells for reusable UI that needs queries
 
 When a sidebar/cart/badge needs its own `fetchTable()` logic, use a Cell instead of stuffing queries into AppController or the layout.
 
@@ -70,7 +70,7 @@ In a template:
 
 Bake stubs with `bin/cake bake cell Inbox` when starting new cells.
 
-## Use View Blocks for Layout Slots
+## Use view blocks for layout slots
 
 Capture scripts/styles/sidebars into named blocks instead of hard-coding them only in the layout.
 
@@ -88,7 +88,7 @@ $this->append('sidebar', $this->element('sidebar/popular_topics'));
 
 In the layout, `echo $this->fetch('sidebar');`.
 
-## Load Scripts and CSS Through HtmlHelper
+## Load scripts and CSS through HtmlHelper
 
 Prefer `HtmlHelper::script()` / `css()` so assets participate in blocks and avoid duplicate tags when elements render multiple times.
 
@@ -97,6 +97,6 @@ $this->Html->script('app', ['block' => true]);
 $this->Html->css('widgets', ['block' => true]);
 ```
 
-## Keep Templates Free of Business Rules
+## Keep templates free of business rules
 
 Templates format and display. Validation, authorization, and persistence belong in Tables, controllers, or cells — not in `templates/` conditionals that mutate data or call `save()`.

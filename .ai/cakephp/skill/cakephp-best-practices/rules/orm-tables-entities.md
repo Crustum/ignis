@@ -1,8 +1,8 @@
-# ORM: Tables & Entities Best Practices
+# ORM: tables & entities best practices
 
 Book: [ORM](https://book.cakephp.org/5/en/orm.html) · [Table Objects](https://book.cakephp.org/5/en/orm/table-objects.html) · [Entities](https://book.cakephp.org/5/en/orm/entities.html) · [Associations](https://book.cakephp.org/5/en/orm/associations.html)
 
-## Use Correct Association Types
+## Use correct association types
 
 Define associations in `Table::initialize()` with `belongsTo`, `hasMany`, `hasOne`, or `belongsToMany`.
 
@@ -31,7 +31,7 @@ $this->belongsTo('Authors', [
 ]);
 ```
 
-## Prefer Custom Finders Over Copied Where Clauses
+## Prefer custom finders over copied where clauses
 
 Extract reusable query constraints into custom finders on the Table (book: custom finders / `find('list')` patterns) instead of repeating the same `where()` in controllers.
 
@@ -59,7 +59,7 @@ public function findActive(SelectQuery $query): SelectQuery
 $active = $users->find('active')->all();
 ```
 
-## Keep Mass Assignment Explicit on Entities
+## Keep mass assignment explicit on entities
 
 Use `$_accessible` (or `setAccess`) so request data cannot overwrite privileged fields.
 
@@ -85,7 +85,7 @@ class Article extends Entity
 }
 ```
 
-## Create Entities Through the Table
+## Create entities through the table
 
 Prefer `newEntity()` / `newEmptyEntity()` / `patchEntity()` from the Table so marshaling and validation run.
 
@@ -99,11 +99,11 @@ Correct:
 $articles = $this->fetchTable('Articles');
 $article = $articles->newEntity($this->getRequest()->getData());
 ```
-## Load Tables via `fetchTable()`
+## Load tables via `fetchTable()`
 
 In controllers, use `$this->fetchTable('Articles')` (or the conventional `$this->Articles` property). Do not scatter ad hoc SQL for routine CRUD.
 
-## Use Behaviors for Cross-Cutting Table Concerns
+## Use behaviors for cross-cutting table concerns
 
 Timestamp and other shared persistence behavior belong in behaviors configured on the Table, not copy-pasted `beforeSave` blocks. See [Behaviors](https://book.cakephp.org/5/en/orm/behaviors.html).
 
@@ -115,7 +115,7 @@ public function initialize(array $config): void
 }
 ```
 
-## Save With Explicit Association Options
+## Save with explicit association options
 
 When patching nested data, pass `associated` so only intended relations marshal and validate.
 
@@ -126,10 +126,10 @@ $article = $articles->patchEntity($article, $data, [
 $articles->save($article, ['associated' => ['Tags', 'Comments']]);
 ```
 
-## Prefer Entity Methods for Derived State
+## Prefer entity methods for derived state
 
 Put presentation/domain helpers on the entity (`$_virtual`, accessors) instead of repeating conditionals in every template. Keep persistence side effects in Table callbacks/behaviors.
 
-## Avoid Hardcoded Table Name Strings in App Queries
+## Avoid hardcoded table name strings in app queries
 
 Prefer Table/Query builder APIs so aliases stay consistent. When raw SQL is unavoidable, document why. Migrations may use explicit table names as frozen snapshots.

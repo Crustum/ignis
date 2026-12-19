@@ -9,6 +9,8 @@ use Cake\Console\ConsoleOptionParser;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use Closure;
+use Crustum\Ignis\Support\PharMode;
+use Crustum\Ignis\Support\ProjectRoot;
 use Crustum\Prompts\Cake\ConsoleIoFallbacks;
 use Crustum\Prompts\Console\Helper\ConfirmHelper;
 use Crustum\Prompts\Console\Helper\GridHelper;
@@ -41,6 +43,11 @@ trait ConsolePromptTrait
             'short' => 'n',
             'help' => 'Do not ask any interactive questions.',
             'boolean' => true,
+        ]);
+
+        $parser->addOption('project', [
+            'help' => 'Target CakePHP project root for isolated PHAR / cpx execution.',
+            'default' => null,
         ]);
 
         return $parser;
@@ -296,6 +303,26 @@ trait ConsolePromptTrait
         (new OutroHelper($io))->run([
             'message' => trim($text),
         ]);
+    }
+
+    /**
+     * Apply the --project option for isolated PHAR / cpx execution.
+     *
+     * Sets the ProjectRoot override so install paths, config reads, and
+     * tool subprocess commands target the external CakePHP application.
+     *
+     * @param \Cake\Console\Arguments $args Command arguments
+     * @return void
+     */
+    protected function applyProjectOption(Arguments $args): void
+    {
+        $option = $args->getOption('project');
+
+        if (!is_string($option) || $option === '') {
+            return;
+        }
+
+        ProjectRoot::set(PharMode::resolveProject($option));
     }
 
     /**

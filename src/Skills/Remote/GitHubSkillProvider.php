@@ -7,7 +7,7 @@ use Cake\Collection\Collection;
 use Cake\Core\Configure;
 use Cake\Http\Client;
 use Cake\Http\Client\Response;
-use Crustum\Ignis\Install\SkillWriter;
+use Crustum\Ignis\Support\SkillName;
 use RuntimeException;
 use Throwable;
 
@@ -65,7 +65,7 @@ class GitHubSkillProvider
                 return ($item['type'] ?? null) === 'blob'
                     && $this->isSkillMarker($path)
                     && str_starts_with($path, $prefix)
-                    && SkillWriter::isValidSkillName(static::skillName($path));
+                    && SkillName::isValid(static::skillName($path));
             })
             ->map(fn(array $item): RemoteSkill => new RemoteSkill(
                 static::skillName((string)$item['path']),
@@ -185,7 +185,7 @@ class GitHubSkillProvider
     {
         foreach ($blobs as $item) {
             foreach (explode('/', (string)($item['path'] ?? '')) as $segment) {
-                if (!SkillWriter::isValidSkillName($segment)) {
+                if (!SkillName::isValid($segment)) {
                     return true;
                 }
             }
@@ -306,12 +306,16 @@ class GitHubSkillProvider
                 $this->getRelativePath($path, $basePath),
             );
 
-            if (
-                $localPath === null
-                || !$this->ensureDirectoryExists(dirname($localPath))
-                || file_put_contents($localPath, $response->getStringBody()) === false
-            ) {
+            if ($localPath === null || !$this->ensureDirectoryExists(dirname($localPath))) {
                 return false;
+            }
+
+            if (file_put_contents($localPath, $response->getStringBody()) === false) {
+                return false;
+            }
+
+            if (($file['mode'] ?? null) === '100755' && PHP_OS_FAMILY !== 'Windows' && is_writable($localPath)) {
+                chmod($localPath, 0755 & ~umask());
             }
         }
 
@@ -330,9 +334,23 @@ class GitHubSkillProvider
             'https://raw.githubusercontent.com/%s/%s/%s/%s',
             $this->repository->owner,
             $this->repository->repo,
-            $this->resolveBranch(),
-            ltrim($path, '/'),
+            self::encodePath($this->resolveBranch()),
+            self::encodePath(ltrim($path, '/')),
         );
+    }
+
+    /**
+     * Encode each URL path segment, keeping slashes intact.
+     *
+     * @param string $path URL path
+     * @return string Encoded path
+     */
+    protected static function encodePath(string $path): string
+    {
+        /** @var \Cake\Collection\CollectionInterface<int, string> $segments */
+        $segments = new Collection(explode('/', $path));
+
+        return $segments->map(static fn(string $segment): string => rawurlencode($segment))->implode('/');
     }
 
     /**

@@ -24,7 +24,7 @@ class LastError extends Tool
      *
      * @var string
      */
-    protected string $description = 'Get the latest backend error from a CakePHP log channel configured with Log::setConfig() (defaults to the error channel).';
+    protected string $description = 'Get the latest backend error from a CakePHP log channel configured with Log::setConfig() (defaults to the error channel, or the first configured file log channel).';
 
     /**
      * Define the tool input schema.
@@ -37,7 +37,7 @@ class LastError extends Tool
     {
         return [
             'channel' => $schema->string()
-                ->description('CakePHP log channel name. Defaults to error when omitted.'),
+                ->description('CakePHP log channel name. Defaults to the error channel, or the first configured file log channel, when omitted.'),
         ];
     }
 
@@ -49,10 +49,14 @@ class LastError extends Tool
      */
     public function handle(Request $request): Response
     {
-        $channel = $request->get('channel');
+        $channel = trim((string)$request->get('channel', ''));
 
-        if (!is_string($channel) || $channel === '') {
-            $channel = 'error';
+        if ($channel === '') {
+            $channel = $this->defaultFileLogChannel();
+        }
+
+        if ($channel === null) {
+            return Response::error('No file log channels are configured in this project.');
         }
 
         $channelError = $this->validateFileLogChannel($channel);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Cake\Core\Configure;
 use Crustum\Ignis\Install\GuidelineAssist;
 use Crustum\Ignis\Install\GuidelineConfig;
+use Crustum\Ignis\Support\ProjectRoot;
 use Crustum\Inspector\Ecosystems\Ecosystem;
 use Crustum\Inspector\Ecosystems\JsEcosystem;
 use Crustum\Inspector\PackageCollection;
@@ -263,6 +264,23 @@ test('uses returns false when neither ecosystem matches', function (): void {
     $assist->allows('discover')->returns([]);
 
     expect($assist->uses('cakephp/cakephp', '>=6.0'))->toBeFalse();
+});
+
+test('hasDirectory checks for a directory in the project', function (): void {
+    $assist = Double::for(new GuidelineAssist($this->project->instance(), $this->config))->passthru();
+    $assist->allows('discover')->returns([]);
+
+    $root = testAppPath();
+    ProjectRoot::set($root);
+    ensureDirectoryExists($root . '/tests/TestCase');
+
+    try {
+        expect($assist->hasDirectory('tests/TestCase'))->toBeTrue()
+            ->and($assist->hasDirectory('tests/Fixture'))->toBeFalse();
+    } finally {
+        deleteDirectory($root . '/tests');
+        ProjectRoot::set(null);
+    }
 });
 
 test('packageVersion returns resolved php package version', function (): void {

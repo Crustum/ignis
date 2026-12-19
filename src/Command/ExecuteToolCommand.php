@@ -7,12 +7,12 @@ use Cake\Command\Command;
 use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
+use Cake\Core\ContainerInterface;
 use Crustum\Ignis\Mcp\ToolRegistry;
 use Crustum\Ignis\Trait\ConsolePromptTrait;
 use Crustum\Mcp\Request;
 use Crustum\Mcp\Response;
 use Override;
-use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
 
@@ -26,7 +26,7 @@ class ExecuteToolCommand extends Command
     /**
      * Constructor.
      *
-     * @param \Psr\Container\ContainerInterface $container Application container
+     * @param \Cake\Core\ContainerInterface $container Application container
      */
     public function __construct(protected ContainerInterface $container)
     {
@@ -42,6 +42,8 @@ class ExecuteToolCommand extends Command
      */
     public function execute(Arguments $args, ConsoleIo $io): ?int
     {
+        $this->applyProjectOption($args);
+
         $toolClass = $args->getArgument('tool');
         $argumentsEncoded = $args->getArgument('arguments');
 
@@ -72,6 +74,10 @@ class ExecuteToolCommand extends Command
             return static::CODE_ERROR;
         }
 
+        if (!$this->container->has($toolClass) && class_exists($toolClass)) {
+            $this->container->add($toolClass);
+        }
+
         if (!$this->container->has($toolClass)) {
             $io->error("Tool not resolvable from container: {$toolClass}");
 
@@ -99,7 +105,7 @@ class ExecuteToolCommand extends Command
                 'content' => [
                     $errorResult->content()->toTool($tool),
                 ],
-            ], JSON_THROW_ON_ERROR));
+            ], JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));
 
             return static::CODE_ERROR;
         }
@@ -111,7 +117,7 @@ class ExecuteToolCommand extends Command
             'content' => [
                 $response->content()->toTool($tool),
             ],
-        ], JSON_THROW_ON_ERROR), 0);
+        ], JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE), 0);
 
         return static::CODE_SUCCESS;
     }

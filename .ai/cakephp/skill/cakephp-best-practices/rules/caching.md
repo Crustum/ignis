@@ -1,8 +1,8 @@
-# Caching Best Practices
+# Caching best practices
 
 Book: [Caching](https://book.cakephp.org/5/en/core-libraries/caching.html) · [Query Builder — Caching Results](https://book.cakephp.org/5/en/orm/query-builder.html#caching-loaded-results)
 
-## Prefer `Cache::remember()` Over Manual Read/Write
+## Prefer `Cache::remember()` over manual read/write
 
 `remember()` returns the cached value or invokes the callable, stores the result, and returns it.
 
@@ -36,7 +36,7 @@ $val = Cache::remember('stats', function () {
 
 Compare against `null`, not truthiness — a loose `if (!$val)` mistreats valid falsy values such as `false` or `0` as misses. `remember()` also does not prevent concurrent requests from computing the same missing value; use a lock when duplicate computation must be prevented.
 
-## Configure Engines Explicitly
+## Configure engines explicitly
 
 Define durations and engines in `Cache::setConfig()` (often from `config/app.php`) so code chooses a named config instead of inventing TTLs ad hoc.
 
@@ -63,7 +63,7 @@ Cache::write('cloud', $cloud, 'short');
 $cloud = Cache::read('cloud', 'short');
 ```
 
-## Use Groups to Invalidate Related Keys
+## Use groups to invalidate related keys
 
 Declare `groups` on a cache config, then `Cache::clearGroup()` when shared data changes.
 
@@ -93,7 +93,7 @@ foreach ($configs['article'] as $config) {
 }
 ```
 
-## Cache Stable ORM Results on the Query
+## Cache stable ORM results on the query
 
 For infrequently changing finds, use the query’s `cache()` method (see Query Builder book) instead of reimplementing serialization yourself.
 
@@ -105,7 +105,7 @@ $query = $articles->find()
     ->cache('recent_articles', 'long');
 ```
 
-## Delete Keys You Own When Data Changes
+## Delete keys you own when data changes
 
 ```php
 Cache::delete('recent_articles', 'long');
@@ -114,6 +114,6 @@ Cache::deleteMany(['home', 'sidebar'], 'site_home');
 
 Use `Cache::clear()` only when wiping an entire config is intentional — it is broader than group or key deletes.
 
-## Atomic Add When Supported
+## Atomic add when supported
 
 `Cache::add()` writes only if the key is missing (engine permitting). Prefer it over check-then-write races when implementing short-lived locks or “create once” markers. FileEngine has limitations called out in the Caching book — pick Redis/Memcached/APCu when atomicity matters.

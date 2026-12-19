@@ -1,22 +1,22 @@
 {% set pest = assist.hasPackage('pestphp/pest') %}
-# Reviewing Tests
+# Reviewing tests
 
 Check every item in this file. A passing test may still provide no value. For each test, identify the defect it would catch.
 
 Report each finding. Do not delete or rewrite a test without the user's approval. When an issue appears throughout the suite as a convention, report the pattern once rather than every affected file.
 
-## Test Value
+## Test value
 
 - [ ] Each test covers observable behavior or an application contract, and passes after a change to the implementation that keeps the behavior.
 - [ ] Each tested declaration is exercised through behavior, and no test asserts the behavior of the framework. A test of what this project configures, such as a constrained association, a table scope, or a validation rule, belongs to this project.
 - [ ] Each test detects a distinct defect that no other test covers. A duplicate shrinks at the higher layer to the one case that proves the wiring.
 - [ ] Every changed decision and each applicable high-value failure mode has coverage.
 
-## Names and Structure
+## Names and structure
 
 - [ ] Each file has the name `{ClassName}Test.php` under `tests/TestCase/[Type]` at the relative path of the class under test.
 - [ ] Each name states a result, the condition that causes it, and the status code for an API error.
-- [ ] Each test class extends the base `TestCase` of the project, and each file uses either the prefix `test_` or the `#[Test]` attribute consistently.
+- [ ] Each feature test class extends the base `TestCase` of the project, each unit test class extends `PHPUnit\Framework\TestCase`, and each file uses either the prefix `test_` or the `#[Test]` attribute consistently.
 
 ## Coverage
 
@@ -26,10 +26,10 @@ Report each finding. Do not delete or rewrite a test without the user's approval
 - [ ] Each validation rule has one test that asserts the user-visible message. When a validator test owns a matrix, reduce duplicate higher-level coverage to one case rather than deleting it.
 - [ ] Rendered user input and each dynamic part of a query have a security test.
 
-## Data and Determinism
+## Data and determinism
 
 - [ ] Each test creates its mutable rows directly or through a helper that it calls, and every created row arranges the behavior or supports an assertion.
-- [ ] `setUp()` holds configuration only.
+- [ ] `setUp()` holds configuration only, except doubles the base `TestCase` sets up for every test.
 - [ ] Each fixture and each relationship gives the meaning of the data.
 - [ ] Time, randomness, sleep, and outbound HTTP are controlled.
 - [ ] Each test passes alone, and passes in the complete suite in any order.

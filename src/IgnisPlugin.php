@@ -9,6 +9,7 @@ use Cake\Core\Configure;
 use Cake\Core\ContainerInterface;
 use Cake\Core\Plugin;
 use Cake\Core\PluginApplicationInterface;
+use Cake\Http\BaseApplication;
 use Cake\Http\MiddlewareQueue;
 use Cake\Log\Engine\FileLog;
 use Cake\Log\Log;
@@ -17,6 +18,7 @@ use Crustum\Ignis\Command\ExecuteToolCommand;
 use Crustum\Ignis\Command\InspectorCommand;
 use Crustum\Ignis\Command\InstallCommand;
 use Crustum\Ignis\Command\ListSkillCommand;
+use Crustum\Ignis\Command\ListToolsCommand;
 use Crustum\Ignis\Command\RulesIndexCommand;
 use Crustum\Ignis\Command\StartCommand;
 use Crustum\Ignis\Command\Themes\MultiSelectPromptRenderer;
@@ -24,26 +26,20 @@ use Crustum\Ignis\Command\UpdateCommand;
 use Crustum\Ignis\Mcp\Ignis as McpIgnis;
 use Crustum\Ignis\Middleware\InjectIgnis;
 use Crustum\Ignis\ServiceProvider\IgnisServiceProvider;
+use Crustum\Ignis\Support\BootedApplication;
 use Crustum\Ignis\Support\BrowserWatcher;
 use Crustum\Ignis\Support\IgnisRuntime;
 use Crustum\Mcp\Server\Registrar;
 use Crustum\Mcp\Support\ContainerRegistry;
-use Crustum\PluginManifest\Manifest\ManifestInterface;
-use Crustum\PluginManifest\Manifest\ManifestTrait;
-use Crustum\PluginManifest\Manifest\Tag;
 use Laravel\Prompts\MultiSelectPrompt;
 use Laravel\Prompts\Prompt;
 use Override;
 
 /**
  * Ignis plugin for AI guidelines, skills, and MCP tooling in CakePHP projects.
- *
- * @uses \Crustum\PluginManifest\Manifest\ManifestTrait
  */
-class IgnisPlugin extends BasePlugin implements ManifestInterface
+class IgnisPlugin extends BasePlugin
 {
-    use ManifestTrait;
-
     /**
      * Plugin name.
      *
@@ -88,6 +84,10 @@ class IgnisPlugin extends BasePlugin implements ManifestInterface
     #[Override]
     public function bootstrap(PluginApplicationInterface $app): void
     {
+        if ($app instanceof BaseApplication) {
+            BootedApplication::set($app);
+        }
+
         parent::bootstrap($app);
 
         $this->loadPromptsPlugin($app);
@@ -211,37 +211,8 @@ class IgnisPlugin extends BasePlugin implements ManifestInterface
             'ignis execute-tool' => ExecuteToolCommand::class,
             'ignis add-skill' => AddSkillCommand::class,
             'ignis list-skills' => ListSkillCommand::class,
+            'ignis list-tools' => ListToolsCommand::class,
             'ignis index-rules' => RulesIndexCommand::class,
         ]);
-    }
-
-    /**
-     * Get the manifest for the plugin.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public static function manifest(): array
-    {
-        $pluginPath = dirname(__DIR__);
-
-        return array_merge(
-            static::manifestConfig(
-                $pluginPath . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'ignis.php',
-                CONFIG . 'ignis.php',
-                false,
-            ),
-            static::manifestBootstrapAppend(
-                "if (file_exists(CONFIG . 'ignis.php')) {\n    Configure::load('ignis', 'default');\n}",
-                '// Ignis Plugin Configuration',
-            ),
-            static::manifestDependencies([
-                'Crustum/Mcp' => [
-                    'required' => true,
-                    'tags' => [Tag::CONFIG, Tag::BOOTSTRAP],
-                    'reason' => 'MCP runtime for cake-ignis (Registrar, ContainerInvoker, mcp start)',
-                ],
-            ]),
-            static::manifestStarRepo('Crustum/ignis'),
-        );
     }
 }

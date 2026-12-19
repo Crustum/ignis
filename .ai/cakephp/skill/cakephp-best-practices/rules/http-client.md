@@ -1,8 +1,8 @@
-# HTTP Client Best Practices
+# HTTP client best practices
 
 Book: [Http Client](https://book.cakephp.org/5/en/core-libraries/httpclient.html)
 
-## Always Set Explicit Timeouts
+## Always set explicit timeouts
 
 Request options include `timeout` (seconds to wait before timing out). Prefer setting it on the client or per request so slow APIs fail fast.
 
@@ -31,7 +31,7 @@ $response = $http->get('https://api.example.com/users', [], [
 ]);
 ```
 
-## Prefer Scoped Clients for a Service
+## Prefer scoped clients for a service
 
 Repeating host, scheme, auth, and timeout is error-prone. Create a scoped client once.
 
@@ -64,7 +64,7 @@ $response = $http->get('/v1/users');
 $http = Client::createFromUrl('https://api.example.com/v1/test');
 ```
 
-## Retry Only Safe Operations
+## Retry only safe operations
 
 Retry transient connection failures, rate-limit responses, and server errors with a delay — and remember retries multiply the total elapsed time against the calling request or job timeout. Retry idempotent `GET` requests freely. Retry a state-changing request only when the remote API supports an idempotency key or equivalent duplicate protection: send a stable key with every attempt so a redelivered charge cannot bill twice.
 
@@ -79,7 +79,7 @@ $response = $http->post(
 );
 ```
 
-## Handle Response Status Explicitly
+## Handle response status explicitly
 Read the body only after you understand the status. Use response helpers from the book (`isOk()`, `isSuccess()`, `isRedirect()`, etc.) instead of assuming JSON is always a success payload.
 
 Incorrect:
@@ -106,7 +106,7 @@ throw new \RuntimeException(sprintf(
 ));
 ```
 
-## Send JSON Bodies With the `type` Option
+## Send JSON bodies with the `type` option
 
 REST APIs often need a non-form body. Use `type` and pass a string body (or `_content` on GET).
 
@@ -121,7 +121,7 @@ $response = $http->post(
 );
 ```
 
-## Mock HTTP in Tests With `HttpClientTrait`
+## Mock HTTP in tests with `HttpClientTrait`
 
 Never hit real networks in unit/integration tests. Use Cake’s test helpers.
 

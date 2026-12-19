@@ -1,8 +1,8 @@
-# Routing Best Practices
+# Routing best practices
 
 Book: [Routing](https://book.cakephp.org/5/en/development/routing.html) · [Middleware](https://book.cakephp.org/5/en/controllers/middleware.html)
 
-## Prefer Named Routes for URLs You Generate Often
+## Prefer named routes for URLs you generate often
 
 Connect routes with `_name` and generate URLs with `Router::url(['_name' => …])` so path changes do not scatter through templates and redirects.
 
@@ -21,7 +21,7 @@ $url = Router::url(['_name' => 'login']);
 
 Use `_namePrefix` inside scopes/plugins when many named routes share a namespace.
 
-## Use Scopes, Prefixes, and Resources
+## Use scopes, prefixes, and resources
 
 Group URL prefixes and defaults with `scope()` / `prefix()`. Use `resources()` for REST collections instead of hand-wiring every verb.
 
@@ -44,7 +44,7 @@ $routes->resources('Articles', function (RouteBuilder $routes) {
 });
 ```
 
-## Redirect and Link With Routing Arrays
+## Redirect and link with routing arrays
 
 Prefer routing arrays (or named routes) over hard-coded path strings.
 
@@ -57,7 +57,7 @@ echo $this->Html->link('Login', ['_name' => 'login']);
 
 Apply CSRF and other middleware to scopes with `registerMiddleware()` / `applyMiddleware()` when protection should not be global — see the Controllers and Security rules for request handling inside actions.
 
-## Use Resource Routes for Resourceful Actions
+## Use resource routes for resourceful actions
 
 Use `resources()` when the endpoint follows standard resource actions. Define explicit routes when the behavior does not fit that vocabulary.
 

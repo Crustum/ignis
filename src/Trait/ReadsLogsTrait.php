@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Crustum\Ignis\Trait;
 
+use Cake\Core\Configure;
 use Cake\Log\Engine\FileLog;
 use Cake\Log\Log;
 use Crustum\Mcp\Response;
@@ -13,13 +14,20 @@ use Crustum\Mcp\Response;
 trait ReadsLogsTrait
 {
     /**
+     * Log levels treated as errors.
+     *
+     * @var list<string>
+     */
+    protected const ERROR_LEVELS = ['ERROR', 'CRITICAL', 'ALERT', 'EMERGENCY'];
+
+    /**
      * Return the PSR-3 timestamp prefix regex fragment.
      *
      * @return string
      */
     protected function getTimestampRegex(): string
     {
-        return '\\[\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\]';
+        return '\\[\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:?\\d{2})?\\]';
     }
 
     /**
@@ -39,7 +47,7 @@ trait ReadsLogsTrait
      */
     protected function getEntrySplitRegex(): string
     {
-        return '/(?=' . $this->getEntryStartPattern() . ')/';
+        return '/(?=^' . $this->getEntryStartPattern() . ')/m';
     }
 
     /**
@@ -53,13 +61,13 @@ trait ReadsLogsTrait
     }
 
     /**
-     * Return the regex used to identify error log entries.
+     * Return the regex matching the level marker of a log entry.
      *
      * @return string
      */
-    protected function getErrorEntryRegex(): string
+    protected function getEntryLevelRegex(): string
     {
-        return '/^' . $this->getTimestampRegex() . '.*\\.ERROR:/';
+        return '/^' . $this->getTimestampRegex() . '[^\r\n]*?\.(?<level>[A-Z]+):/';
     }
 
     /**
@@ -91,6 +99,11 @@ trait ReadsLogsTrait
      */
     protected function resolveLogFilePathForChannel(string $channel, ?string $default = null): string
     {
+        $mapped = $this->configuredLogChannelFile($channel);
+        if ($mapped !== null) {
+            return $mapped;
+        }
+
         $config = Log::getConfig($channel);
 
         if (!is_array($config) || !$this->isFileLogConfig($config)) {
@@ -107,15 +120,15 @@ trait ReadsLogsTrait
      */
     protected function resolveConfiguredFileLogPaths(): array
     {
-        $paths = [];
+        $paths = $this->configuredLogChannelFiles();
 
         foreach (Log::configured() as $channel) {
-            $config = Log::getConfig($channel);
-            if (!is_array($config)) {
+            if (isset($paths[$channel])) {
                 continue;
             }
 
-            if (!$this->isFileLogConfig($config)) {
+            $config = Log::getConfig($channel);
+            if (!is_array($config) || !$this->isFileLogConfig($config)) {
                 continue;
             }
 
@@ -143,6 +156,62 @@ trait ReadsLogsTrait
     }
 
     /**
+     * Host-registered channel-to-file map (`Ignis.log_channel_files`).
+     *
+     * Projects whose log engines do not write files directly (for example an
+     * Otel engine with a file fallback) register the file each channel should
+     * be read from. The map is optional: when it is not defined, channels
+     * resolve strictly from their engine configuration.
+     *
+     * @return array<string, string>
+     */
+    protected function configuredLogChannelFiles(): array
+    {
+        $map = Configure::read('Ignis.log_channel_files');
+        if (!is_array($map)) {
+            return [];
+        }
+
+        $files = [];
+        foreach ($map as $channel => $path) {
+            if (is_string($channel) && is_string($path) && $path !== '') {
+                $files[$channel] = $path;
+            }
+        }
+
+        return $files;
+    }
+
+    /**
+     * Host-registered log file for a channel, if any.
+     *
+     * @param string $channel Log channel name
+     * @return string|null
+     */
+    protected function configuredLogChannelFile(string $channel): ?string
+    {
+        return $this->configuredLogChannelFiles()[$channel] ?? null;
+    }
+
+    /**
+     * Default file log channel for omitted channel arguments: the error
+     * channel when it resolves to a file, otherwise the first configured
+     * file log channel.
+     *
+     * @return string|null
+     */
+    protected function defaultFileLogChannel(): ?string
+    {
+        $paths = $this->resolveConfiguredFileLogPaths();
+
+        if (isset($paths['error'])) {
+            return 'error';
+        }
+
+        return $paths === [] ? null : array_key_first($paths);
+    }
+
+    /**
      * Validate that a log channel exists and uses the File engine.
      *
      * @param string $channel Log channel name
@@ -150,6 +219,10 @@ trait ReadsLogsTrait
      */
     protected function validateFileLogChannel(string $channel): ?Response
     {
+        if ($this->configuredLogChannelFile($channel) !== null) {
+            return null;
+        }
+
         $config = Log::getConfig($channel);
 
         if (!is_array($config)) {
@@ -160,7 +233,10 @@ trait ReadsLogsTrait
         }
 
         if (!$this->isFileLogConfig($config)) {
-            return Response::error("Log channel `{$channel}` is not a file log channel.");
+            return Response::error(
+                "Log channel `{$channel}` is not a file log channel. Configured file log channels: "
+                . $this->formatConfiguredFileLogChannels(),
+            );
         }
 
         return null;
@@ -209,7 +285,10 @@ trait ReadsLogsTrait
             return $this->isJsonErrorEntry($line);
         }
 
-        if (preg_match($this->getErrorEntryRegex(), $line) === 1) {
+        if (
+            preg_match($this->getEntryLevelRegex(), $line, $matches) === 1
+            && in_array($matches['level'], self::ERROR_LEVELS, true)
+        ) {
             return true;
         }
 
@@ -309,9 +388,13 @@ trait ReadsLogsTrait
             return false;
         }
 
-        $level = $decoded['level'] ?? $decoded['level_name'] ?? '';
+        $level = $decoded['level'] ?? $decoded['level_name'] ?? null;
 
-        return strtoupper((string)$level) === 'ERROR' || (int)($decoded['level'] ?? 0) >= 400;
+        if (is_int($level) || (is_string($level) && ctype_digit($level))) {
+            return (int)$level >= 400;
+        }
+
+        return is_string($level) && in_array(strtoupper($level), self::ERROR_LEVELS, true);
     }
 
     /**

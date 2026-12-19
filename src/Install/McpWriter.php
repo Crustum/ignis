@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace Crustum\Ignis\Install;
 
 use Crustum\Ignis\Contracts\SupportsMcp;
+use Crustum\Ignis\Support\PharMode;
+use Crustum\Ignis\Support\ProjectRoot;
 use RuntimeException;
 
 /**
@@ -17,8 +19,9 @@ class McpWriter
      * Constructor.
      *
      * @param \Crustum\Ignis\Contracts\SupportsMcp $agent Target agent
+     * @param bool $isolated Write the isolated entrypoint (bin/ignis or PHAR) with --project
      */
-    public function __construct(protected SupportsMcp $agent)
+    public function __construct(protected SupportsMcp $agent, protected bool $isolated = false)
     {
     }
 
@@ -55,6 +58,26 @@ class McpWriter
      */
     protected function buildIgnisMcpCommand(): array
     {
+        if ($this->isolated) {
+            $entrypoint = PharMode::entrypoint();
+
+            if ($entrypoint === null) {
+                throw new RuntimeException(
+                    'Isolated MCP entries need the standalone Ignis entrypoint (bin/ignis or ignis.phar).',
+                );
+            }
+
+            return [
+                'key' => 'cake-ignis',
+                'command' => $this->agent->getPhpPath(true),
+                'args' => [
+                    $entrypoint,
+                    'mcp',
+                    '--project=' . ProjectRoot::path(),
+                ],
+            ];
+        }
+
         if ($this->isRunningInsideWsl()) {
             return [
                 'key' => 'cake-ignis',

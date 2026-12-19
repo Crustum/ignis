@@ -9,7 +9,6 @@ use Crustum\Ignis\Install\Trait\DiscoverPackagePathsTrait;
 use Crustum\Ignis\Support\Composer;
 use Crustum\Ignis\Support\PackageRegistry;
 use Crustum\Ignis\Support\ProjectRoot;
-use Crustum\Ignis\Trait\RendersTwigGuidelinesTrait;
 use Crustum\Inspector\Package;
 use Crustum\Inspector\ProjectManager;
 use Symfony\Component\Finder\Exception\DirectoryNotFoundException;

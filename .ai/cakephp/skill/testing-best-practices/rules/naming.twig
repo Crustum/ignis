@@ -1,14 +1,14 @@
 {% set pest = assist.hasPackage('pestphp/pest') %}
-# Naming and Structure
+# Naming and structure
 
-## File Layout
+## File layout
 
 - Name each test file `{ClassName}Test.php` and place it under `tests/TestCase/[Type]` at the same relative path as the class under test. The table class `App\Model\Table\ArticlesTable` gets the test `tests/TestCase/Model/Table/ArticlesTableTest.php`.
 - Declare every fixture file under `tests/Fixture/` extending `TestFixture`. If no fixture convention exists in the directory, load fixtures by path via `$fixtures` or `getFixtures()`.
 - Move large literal values out of the test body and into fixture files.
 
 {% if pest %}
-## Test Function
+## Test function
 
 Use the test function used by other files in the same directory. If no neighboring test files exist:
 
@@ -17,13 +17,14 @@ Use the test function used by other files in the same directory. If no neighbori
 
 Use one Pest declaration style in each file. Use either `it()` or `test()` consistently.
 {% else %}
-## Test Class and Methods
+## Test class and methods
 
-- Extend the project's base `TestCase` (`Cake\TestSuite\TestCase`, or PHPUnit's `TestCase` when no Cake helpers are needed) in each test class.
+- Extend the base `TestCase` of the project (`Cake\TestSuite\TestCase`, or PHPUnit's `TestCase` when no Cake helpers are needed) in each feature test class.
+- Extend `PHPUnit\Framework\TestCase` in each unit test class. A unit test covers logic that does not use the framework, so it does not boot the application.
 - Give each test method the prefix `test_`, or add the `#[Test]` attribute to the method. Use the convention of the other files in the same directory.
 {% endif %}
 
-## Naming Tests
+## Naming tests
 
 The name of a test is a specification. Separate the words with underscores. State the user-visible result and the condition that causes it.
 
@@ -43,6 +44,6 @@ Do not write `test_add()`, `test_it_works()`, or `test_validation()`, because no
 
 ## Grouping
 
-Write one test class for each class under test. Write a separate test class if one file covers separate actions in a lifecycle, such as `ArticlesAddTest` and `ArticlesEditTest`.
+Write one test class for each class under test. If one file covers separate actions in a lifecycle, write a separate test class for each action, such as `ArticlesAddTest` and `ArticlesEditTest`.
 
 Use the `#[Group]` attribute to mark the tests that a run must select or must skip. Do not use a group to give structure to a file, because a class gives the structure.

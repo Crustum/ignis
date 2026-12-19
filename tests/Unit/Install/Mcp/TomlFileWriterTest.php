@@ -322,6 +322,8 @@ args = ["bin/cake.php", "ignis", "mcp"]
 cwd = "/old/path"
 TOML;
 
+    $existingContent = str_replace("\r\n", "\n", $existingContent);
+
     $path = prepareMcpFile(true, $existingContent, '.toml');
 
     $result = (new TomlFileWriter($path))
@@ -334,12 +336,192 @@ TOML;
         ->save();
 
     $capturedContent = mcpFileContents($path);
-    $eol = PHP_EOL;
+    $eol = "\n";
 
     expect($result)->toBeTrue()
         ->and($capturedContent)->not->toMatch('/(\r?\n){3,}/')
         ->and($capturedContent)->toContain("model = \"o3\"{$eol}{$eol}[mcp_servers.cake_ignis]");
 });
+
+it('writes a new file with LF line endings on every platform', function (): void {
+    $path = prepareMcpFile(false, '', '.toml');
+
+    $result = (new TomlFileWriter($path, ['model' => 'o3']))
+        ->configKey('mcp_servers')
+        ->addServerConfig('cake_ignis', [
+            'command' => 'php',
+            'env' => ['APP_ENV' => 'local'],
+        ])
+        ->save();
+
+    $capturedContent = mcpFileContents($path);
+
+    expect($result)->toBeTrue()
+        ->and($capturedContent)->not->toContain("\r\n")
+        ->and($capturedContent)->toBe(
+            "model = \"o3\"\n\n[mcp_servers.cake_ignis]\ncommand = \"php\"\n\n[mcp_servers.cake_ignis.env]\nAPP_ENV = \"local\"\n",
+        );
+});
+
+it('keeps LF line endings when updating an LF file', function (): void {
+    $path = prepareMcpFile(true, "model = \"o3\"\n\n[mcp_servers.other]\ncommand = \"node\"\n", '.toml');
+
+    $result = (new TomlFileWriter($path))
+        ->configKey('mcp_servers')
+        ->addServerConfig('cake_ignis', ['command' => 'php', 'env' => ['APP_ENV' => 'local']])
+        ->save();
+
+    $capturedContent = mcpFileContents($path);
+
+    expect($result)->toBeTrue()
+        ->and($capturedContent)->not->toContain("\r\n")
+        ->and($capturedContent)->toContain("command = \"node\"\n\n[mcp_servers.cake_ignis]\ncommand = \"php\"\n");
+});
+
+it('keeps CRLF line endings when updating a CRLF file', function (): void {
+    $path = prepareMcpFile(
+        true,
+        "model = \"o3\"\r\n\r\n[mcp_servers.cake_ignis]\r\ncommand = \"php\"\r\ncwd = \"/old/path\"\r\n",
+        '.toml',
+    );
+
+    $result = (new TomlFileWriter($path))
+        ->configKey('mcp_servers')
+        ->addServerConfig('cake_ignis', ['command' => 'php', 'env' => ['APP_ENV' => 'local']])
+        ->save();
+
+    $capturedContent = mcpFileContents($path);
+
+    expect($result)->toBeTrue()
+        ->and($capturedContent)->not->toMatch('/(?<!\r)\n/')
+        ->and($capturedContent)->not->toContain('/old/path')
+        ->and($capturedContent)->toBe(
+            "model = \"o3\"\r\n\r\n[mcp_servers.cake_ignis]\r\ncommand = \"php\"\r\n\r\n[mcp_servers.cake_ignis.env]\r\nAPP_ENV = \"local\"\r\n",
+        );
+});
+
+it('updates indented server and env tables without duplicating them', function (string $indent, string $eol): void {
+    $existingContent = implode($eol, [
+        'model = "o3"',
+        '',
+        $indent . '[mcp_servers.cake_ignis]',
+        'command = "old"',
+        '',
+        $indent . '[mcp_servers.cake_ignis.env]',
+        'OLD_ENV = "old"',
+        '',
+        '[mcp_servers.other]',
+        'command = "node"',
+        '',
+    ]);
+
+    $path = prepareMcpFile(true, $existingContent, '.toml');
+
+    $result = (new TomlFileWriter($path))
+        ->configKey('mcp_servers')
+        ->addServerConfig('cake_ignis', ['command' => 'php', 'env' => ['APP_ENV' => 'local']])
+        ->save();
+
+    $capturedContent = mcpFileContents($path);
+
+    expect($result)->toBeTrue()
+        ->and($capturedContent)->toBe(implode($eol, [
+            'model = "o3"',
+            '[mcp_servers.other]',
+            'command = "node"',
+            '',
+            '[mcp_servers.cake_ignis]',
+            'command = "php"',
+            '',
+            '[mcp_servers.cake_ignis.env]',
+            'APP_ENV = "local"',
+            '',
+        ]));
+})->with([
+    'spaces and LF' => ['  ', "\n"],
+    'tabs and LF' => ["\t", "\n"],
+    'spaces and CRLF' => ['  ', "\r\n"],
+    'tabs and CRLF' => ["\t", "\r\n"],
+]);
+
+it('preserves following indented tables when replacing a server', function (string $indent, string $eol): void {
+    $otherServer = implode($eol, [
+        $indent . '[mcp_servers.other]',
+        'command = "node"',
+        '',
+        $indent . '[mcp_servers.other.env]',
+        'OTHER_ENV = "keep"',
+    ]);
+    $existingContent = implode($eol, [
+        '[mcp_servers.cake_ignis]',
+        'command = "old"',
+        '',
+        $indent . '[mcp_servers.cake_ignis.env]',
+        'OLD_ENV = "old"',
+        '',
+        $otherServer,
+        '',
+    ]);
+
+    $path = prepareMcpFile(true, $existingContent, '.toml');
+
+    $result = (new TomlFileWriter($path))
+        ->configKey('mcp_servers')
+        ->addServerConfig('cake_ignis', ['command' => 'php'])
+        ->save();
+
+    $capturedContent = mcpFileContents($path);
+
+    expect($result)->toBeTrue()
+        ->and($capturedContent)->toContain($otherServer . $eol . $eol . '[mcp_servers.cake_ignis]' . $eol . 'command = "php"' . $eol)
+        ->and($capturedContent)->not->toContain('command = "old"')
+        ->and($capturedContent)->not->toContain('OLD_ENV');
+})->with([
+    'spaces and LF' => ['  ', "\n"],
+    'tabs and LF' => ["\t", "\n"],
+    'spaces and CRLF' => ['  ', "\r\n"],
+    'tabs and CRLF' => ["\t", "\r\n"],
+]);
+
+it('removes multi-line values with indented brackets from the replaced server', function (string $eol): void {
+    $existingContent = implode($eol, [
+        'model = "o3"',
+        '',
+        '[mcp_servers.cake_ignis]',
+        'command = "old"',
+        'args = [',
+        '  ["a", "b"],',
+        '  [ "c" ],',
+        ']',
+        '',
+        '[mcp_servers.other]',
+        'command = "node"',
+        '',
+    ]);
+
+    $path = prepareMcpFile(true, $existingContent, '.toml');
+
+    $result = (new TomlFileWriter($path))
+        ->configKey('mcp_servers')
+        ->addServerConfig('cake_ignis', ['command' => 'php'])
+        ->save();
+
+    $capturedContent = mcpFileContents($path);
+
+    expect($result)->toBeTrue()
+        ->and($capturedContent)->toBe(implode($eol, [
+            'model = "o3"',
+            '[mcp_servers.other]',
+            'command = "node"',
+            '',
+            '[mcp_servers.cake_ignis]',
+            'command = "php"',
+            '',
+        ]));
+})->with([
+    'LF' => ["\n"],
+    'CRLF' => ["\r\n"],
+]);
 
 it('formats boolean values correctly', function (): void {
     $path = prepareMcpFile(false, '', '.toml');

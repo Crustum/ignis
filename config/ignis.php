@@ -80,6 +80,22 @@ return [
         'tinker_tool_enabled' => env('IGNIS_TINKER_TOOL_ENABLED', false),
 
         /**
+         * Semantic application map (ORM tables + routes) backing the
+         * `describe-tables` tool and the `list-routes` / `describe-route` tools.
+         *
+         * - `enabled` — master switch for map building
+         * - `index` — include the compact map index in agent context
+         * - `cache` — persist the built map on disk between runs
+         * - `cache_path` — map cache file location, defaults to TMP
+         */
+        'app_map' => [
+            'enabled' => env('IGNIS_APP_MAP_ENABLED', true),
+            'index' => env('IGNIS_APP_MAP_INDEX', true),
+            'cache' => env('IGNIS_APP_MAP_CACHE', true),
+            'cache_path' => env('IGNIS_APP_MAP_CACHE_PATH'),
+        ],
+
+        /**
          * Project rules in `.ai/rules/`. When enabled, agents may record durable
          * decisions there. Enabling `scoped_guidelines` also moves path-scoped
          * `@scoped` blocks into `.ai/rules/ignis/`; it stays opt-in.

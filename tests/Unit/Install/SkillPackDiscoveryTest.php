@@ -158,6 +158,27 @@ test('pack discovery finds transitive packs via installed.json', function (): vo
         ->and($entries[0]['target'])->toBe('cakephp/queue');
 });
 
+test('pack discovery falls back to runtime packages in isolated mode', function (): void {
+    // No package map and no target installed.json entry for the pack provider:
+    // isolated/cpx execution against a project without Ignis installed must
+    // still find crustum/cakephp-skills via the runtime registry.
+    putenv('IGNIS_ISOLATED=1');
+
+    try {
+        $discovery = new SkillPackDiscovery(mockSkillPackProject([
+            new Package('cakephp/queue', '2.0.0', PackageSource::Composer, direct: true),
+        ]));
+
+        $entries = $discovery->discover()->toList();
+        $packs = array_values(array_unique(array_column($entries, 'pack')));
+
+        expect($packs)->toContain('crustum/cakephp-skills')
+            ->and(array_column($entries, 'target'))->toContain('cakephp/queue');
+    } finally {
+        putenv('IGNIS_ISOLATED');
+    }
+});
+
 test('pack discovery loads only matching major version tree', function (): void {
     $fixture = realpath(testDirectory('Fixtures/pack'));
     expect($fixture)->not->toBeFalse();

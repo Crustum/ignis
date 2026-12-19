@@ -69,6 +69,20 @@ it('may store and retrieve mcp status', function (): void {
     expect($config->getMcp())->toBeFalse();
 });
 
+it('may store and retrieve isolated mcp entries status', function (): void {
+    $config = new Config;
+
+    expect($config->getMcpIsolated())->toBeFalse();
+
+    $config->setMcpIsolated(true);
+
+    expect($config->getMcpIsolated())->toBeTrue();
+
+    $config->setMcpIsolated(false);
+
+    expect($config->getMcpIsolated())->toBeFalse();
+});
+
 it('may store and retrieve packages', function (): void {
     $config = new Config;
 
@@ -98,3 +112,19 @@ it('rejects non-object configuration', function (string $contents): void {
     'number' => ['42'],
     'invalid JSON' => ['{guidelines: true}'],
 ]);
+
+it('writes ignis.json with LF line endings on every platform', function (): void {
+    $config = new Config;
+
+    $config->setGuidelines(true);
+    $config->setAgents(['agent_1', 'agent_2']);
+
+    $contents = file_get_contents(ProjectRoot::path() . DS . 'ignis.json');
+
+    expect($contents)->not->toContain("\r\n")
+        ->and($contents)->toEndWith("}\n")
+        ->and(json_decode($contents, true))->toBe([
+            'agents' => ['agent_1', 'agent_2'],
+            'guidelines' => true,
+        ]);
+});

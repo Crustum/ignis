@@ -1,7 +1,7 @@
 {% set pest = assist.hasPackage('pestphp/pest') %}
-# Endpoint Tests
+# Endpoint tests
 
-## How to Write the Test
+## How to write the test
 
 Use `Cake\TestSuite\IntegrationTestTrait` in a `Cake\TestSuite\TestCase` subclass. Dispatch with `get()`, `post()`, `put()`, `patch()`, `delete()`, `options()`, or `head()` — all but `get()` and `delete()` accept a request body as the second parameter.
 
@@ -42,7 +42,7 @@ $this->post('/posts/add', ['title' => 'Exciting news!']);
 
 Declare unlocked dynamic fields with `$this->setUnlockedFields(['dynamic_field'])`, and fake HTTPS with `$this->configRequest(['environment' => ['HTTPS' => 'on']])`.
 
-## Endpoint Coverage
+## Endpoint coverage
 
 Write a test for each applicable case:
 
@@ -54,18 +54,18 @@ Write a test for each applicable case:
 
 Assert the application's actual behavior rather than a generic status code. An API returns `401` for a missing or invalid token, while a browser endpoint redirects to the sign-in route.
 
-## Cross-Record Isolation
+## Cross-record isolation
 
 Assert the status code returned for a request touching another user's record. Use `404` rather than `403` when one user must not learn that another user's record exists, because `403` confirms its existence.
 
-## Test Authorization Where It Lives
+## Test authorization where it lives
 
 An HTTP test shows that the endpoint performs authorization. It cannot identify which mechanism refused the request because middleware, a policy, and an explicit exception can all produce the same status.
 
 - Assert the complete permission matrix against the authorization layer the app uses. A failure then names the rule that is not correct.
 - Write one HTTP test for one refused role, which shows that the endpoint calls the authorization.
 
-## Testing Validation
+## Testing validation
 
 - Write one test for each validation rule when each failure represents a separate contract.
 - Write one test with an empty payload to assert several required fields together.
@@ -74,13 +74,13 @@ An HTTP test shows that the endpoint performs authorization. It cannot identify 
 
 Send an input value that is not valid through the application, and assert the error. Do not assert that a validator array contains a string, because that assertion tests the declaration and not the behavior. Use such an assertion only for a rule that no request can reach, and write the reason in the test.
 
-### Which Layer Owns Which Case
+### Which layer owns which case
 
 The table-validator test owns the matrix of values that pass and fail. The endpoint test proves that the endpoint applies the validation and that the user receives the message.
 
 When both tests contain the matrix, move it to the validator test and retain one case in the endpoint test. Never remove the last case, because the validator test still passes if the request omits the validation.
 
-## JSON Endpoints and Uploads
+## JSON endpoints and uploads
 
 For a JSON action, ask for JSON and compare the decoded body against a written expectation:
 

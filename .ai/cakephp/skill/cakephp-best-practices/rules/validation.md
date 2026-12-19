@@ -1,8 +1,8 @@
-# Validation & Application Rules Best Practices
+# Validation & application rules best practices
 
 Book: [Validating Data](https://book.cakephp.org/5/en/orm/validation.html) · [Validation](https://book.cakephp.org/5/en/core-libraries/validation.html)
 
-## Define Validators on the Table
+## Define validators on the table
 
 Put field validation in `validationDefault()` (and additional named sets) on the Table. Validate when building entities from request data — not with ad hoc checks scattered in controllers.
 
@@ -45,7 +45,7 @@ if ($article->getErrors()) {
 }
 ```
 
-## Use Named Validation Sets When Contexts Differ
+## Use named validation sets when contexts differ
 
 Create/update/signup often need different presence rules. Pass `validate` to `newEntity()` / `patchEntity()`.
 
@@ -76,7 +76,7 @@ $article = $articles->patchEntity($article, $data, [
 ]);
 ```
 
-## Combine Validators Instead of Duplicating Rules
+## Combine validators instead of duplicating rules
 
 ```php
 public function validationHardened(Validator $validator): Validator
@@ -90,7 +90,7 @@ public function validationHardened(Validator $validator): Validator
 }
 ```
 
-## Prefer Application Rules for Domain Constraints
+## Prefer application rules for domain constraints
 
 Validators check request shape. RulesChecker enforces uniqueness, foreign keys, and workflow against application state on `save()` / `delete()`.
 
@@ -111,7 +111,7 @@ public function buildRules(RulesChecker $rules): RulesChecker
 }
 ```
 
-## Never Mass-Assign Unvalidated Request Bags Blindly
+## Never mass-assign unvalidated request bags blindly
 
 Pass request data through `newEntity()` / `patchEntity()` so validation, accessible fields, and association options apply. Do not bypass the Table and write arbitrary request keys onto entities without those guards.
 
@@ -131,11 +131,11 @@ $this->Articles->save($article);
 
 Check `$entity->getErrors()` after patch/save failures and surface them in the form.
 
-## Keep Mass Assignment Aligned — Never Widen It for Convenience
+## Keep mass assignment aligned — never widen it for convenience
 
 Validated data is not automatically safe for mass assignment. Keep entity `$_accessible` aligned with the operation, and never add a sensitive attribute to validation merely to make assignment convenient. Validation establishes the shape and values of input; it does not itself authorize the user.
 
-## Check Prerequisites Before Cross-Field Rules
+## Check prerequisites before cross-field rules
 
 Put multi-field or state-dependent checks in custom validator methods or `buildRules()` callbacks that run after the base rules — and return early when prerequisite fields already failed, so a broken foreign key never triggers an expensive lookup:
 

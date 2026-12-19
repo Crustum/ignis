@@ -1,7 +1,7 @@
 {% set pest = assist.hasPackage('pestphp/pest') %}
-# Fixtures and Test Data
+# Fixtures and test data
 
-## Author Fixtures in tests/Fixture
+## Author fixtures in tests/Fixture
 
 A fixture is a `TestFixture` subclass whose `$records` are inserted before each test. Keep every record's keys identical — rows are bulk-inserted — and turn on `strictFields` so typos and schema drift fail loudly instead of silently:
 
@@ -28,7 +28,7 @@ class ArticlesFixture extends TestFixture
 
 Need functions or dynamic data in rows? Build `$records` in `init()` instead of the property. Do not hand-write auto-increment values — they interfere with sequence generation on PostgreSQL and SQL Server. Keep fixture schema aligned with the migrations, and match multi-datasource models with `test_`-prefixed fixture connections (`test_mydb` for `mydb`), so a run can never truncate application data.
 
-## Each Test Declares and Owns Its Data
+## Each test declares and owns its data
 
 Load a fixture for every model the test queries, in each test case that needs it:
 
@@ -55,7 +55,7 @@ protected function getFixtureStrategy(): FixtureStrategyInterface
 
 When static `$records` grow hard to maintain, generate scenarios with the fixture-factories plugin (`bin/cake bake fixture_factory`).
 
-## Data Providers
+## Data providers
 
 Use a data provider when the setup, test body, and assertions remain the same across input values.
 

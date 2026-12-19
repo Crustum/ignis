@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Crustum\Ignis\Support;
 
+use Composer\InstalledVersions;
+
 /**
  * Composer package discovery helpers for Ignis assets.
  */
@@ -84,6 +86,11 @@ class Composer
      *
      * Merges root requires with `vendor/composer/installed.json` so dependencies of
      * Ignis (for example `crustum/cakephp-skills`) are discoverable without a host require.
+     * In isolated PHAR / cpx execution against a project without Ignis installed,
+     * packages present only in the runtime installation are filled in from the
+     * runtime `InstalledVersions` registry, so Ignis's own dependencies stay
+     * discoverable there too. Target-project paths always win, and the runtime
+     * registry is only consulted in isolated mode.
      *
      * @return array<string, string>
      */
@@ -97,7 +104,40 @@ class Composer
             }
         }
 
+        if (PharMode::isIsolated()) {
+            foreach (self::runtimeInstalledPackagePaths() as $package => $path) {
+                if (!isset($directories[$package]) && is_dir($path)) {
+                    $directories[$package] = $path;
+                }
+            }
+        }
+
         return $directories;
+    }
+
+    /**
+     * Package install paths from the runtime Composer registry.
+     *
+     * @return array<string, string>
+     */
+    protected static function runtimeInstalledPackagePaths(): array
+    {
+        if (!class_exists(InstalledVersions::class)) {
+            return [];
+        }
+
+        $paths = [];
+
+        foreach (InstalledVersions::getInstalledPackages() as $package) {
+            $path = InstalledVersions::getInstallPath($package);
+
+            if (is_string($path) && $path !== '') {
+                $real = realpath($path);
+                $paths[$package] = $real !== false ? $real : $path;
+            }
+        }
+
+        return $paths;
     }
 
     /**
@@ -173,23 +213,7 @@ class Composer
      */
     public static function packages(): array
     {
-        $composerJsonPath = ProjectRoot::path() . DS . 'composer.json';
-
-        if (!is_file($composerJsonPath)) {
-            return [];
-        }
-
-        $contents = file_get_contents($composerJsonPath);
-
-        if ($contents === false) {
-            return [];
-        }
-
-        $composerData = json_decode($contents, true);
-
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($composerData)) {
-            return [];
-        }
+        $composerData = self::composerJson();
 
         $packages = array_merge(
             $composerData['require'] ?? [],
@@ -205,6 +229,41 @@ class Composer
         }
 
         return $resolved;
+    }
+
+    /**
+     * Whether the project composer.json defines a script.
+     *
+     * @param string $script Script name
+     * @return bool
+     */
+    public static function hasScript(string $script): bool
+    {
+        return array_key_exists($script, self::composerJson()['scripts'] ?? []);
+    }
+
+    /**
+     * Read the project composer.json contents.
+     *
+     * @return array<string, mixed>
+     */
+    protected static function composerJson(): array
+    {
+        $composerJsonPath = ProjectRoot::path() . DS . 'composer.json';
+
+        if (!is_file($composerJsonPath)) {
+            return [];
+        }
+
+        $contents = file_get_contents($composerJsonPath);
+
+        if ($contents === false) {
+            return [];
+        }
+
+        $composerData = json_decode($contents, true);
+
+        return is_array($composerData) ? $composerData : [];
     }
 
     /**

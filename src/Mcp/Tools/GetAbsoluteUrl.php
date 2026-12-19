@@ -22,7 +22,7 @@ class GetAbsoluteUrl extends Tool
      *
      * @var string
      */
-    protected string $description = 'Get the absolute URL for a relative path or named route. If no arguments are provided, returns the absolute URL for /.';
+    protected string $description = 'Get the absolute URL for a relative path or named route. Pass route parameters (for example for "orders.show") in "parameters". If no arguments are provided, returns the absolute URL for /.';
 
     /**
      * Define the tool input schema.
@@ -38,6 +38,8 @@ class GetAbsoluteUrl extends Tool
                 ->description('Relative URL path to convert (for example /dashboard).'),
             'route' => $schema->string()
                 ->description('Named CakePHP route to generate a URL for.'),
+            'parameters' => $schema->object()
+                ->description('Parameters for the named route (for example {"order": 42}). Extra values become query string parameters.'),
         ];
     }
 
@@ -57,9 +59,56 @@ class GetAbsoluteUrl extends Tool
         }
 
         if (is_string($route) && $route !== '') {
-            return Response::text(Router::url(['_name' => $route], true));
+            $parameters = $request->get('parameters');
+            /** @var array<string, mixed> $parameters */
+            $parameters = is_array($parameters) ? $parameters : [];
+
+            return Response::text($this->buildNamedRouteUrl($route, $parameters));
         }
 
         return Response::text(Router::url('/', true));
+    }
+
+    /**
+     * Build the absolute URL for a named route, appending parameters the
+     * route template does not consume as a query string.
+     *
+     * @param string $route Named route
+     * @param array<string, mixed> $parameters Route parameters
+     * @return string Absolute URL
+     */
+    protected function buildNamedRouteUrl(string $route, array $parameters): string
+    {
+        $url = Router::url(array_merge(['_name' => $route], $parameters), true);
+
+        $leftover = array_diff_key($parameters, array_flip($this->routePlaceholderNames($route)));
+        if ($leftover !== []) {
+            /** @var array<string, scalar|null> $leftover */
+            $url .= '?' . http_build_query($leftover);
+        }
+
+        return $url;
+    }
+
+    /**
+     * Placeholder names declared by the named route template.
+     *
+     * @param string $route Named route
+     * @return array<int, string>
+     */
+    protected function routePlaceholderNames(string $route): array
+    {
+        foreach (Router::getRouteCollection()->routes() as $namedRoute) {
+            $options = $namedRoute->options;
+            if (($options['_name'] ?? null) !== $route) {
+                continue;
+            }
+
+            preg_match_all('/\{([A-Za-z0-9_]+)/', $namedRoute->template, $matches);
+
+            return $matches[1];
+        }
+
+        return [];
     }
 }

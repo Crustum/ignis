@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Crustum\Ignis\Install\GuidelineAssist;
-use Crustum\Ignis\Trait\RendersTwigGuidelinesTrait;
+use Crustum\Ignis\Install\RendersTwigGuidelinesTrait;
 use JMac\Testing\Double;
 
 beforeEach(function (): void {
@@ -232,4 +232,102 @@ test('renderTwigFile clears stored snippets after rendering to prevent leakage b
     } finally {
         @unlink($tempFile);
     }
+});
+
+test('escaped echo in prose does not swallow a following code example', function (): void {
+    $content = <<<'MARKDOWN'
+    Twig's `@{{ }}` syntax outputs a variable. Use `@{% if %}` only when branching.
+
+    Incorrect:
+
+    ```twig
+    @{{ user.name }}
+    ```
+
+    Correct:
+
+    ```twig
+    @{% if user %}
+    ```
+    MARKDOWN;
+
+    $result = $this->renderer->render($content, '/path/to/guide.twig');
+
+    expect($result)->toContain("Twig's `{{ }}` syntax")
+        ->toContain('Use `{% if %}` only when branching.')
+        ->toContain('{{ user.name }}')
+        ->toContain('{% if user %}')
+        ->not->toContain('@{{')
+        ->not->toContain('@{%')
+        ->not->toContain('___TWIG_ESCAPE_');
+});
+
+test('escaped directive in prose is restored to a single at sign', function (): void {
+    $result = $this->renderer->render('Include `@@csrf` in forms.', '/path/to/guide.twig');
+
+    expect($result)->toBe('Include `@csrf` in forms.');
+});
+
+test('escaped echo inside a fenced code block keeps its ampersands', function (): void {
+    $content = <<<'MARKDOWN'
+    ```twig
+    @{{ a && b }}
+    ```
+    MARKDOWN;
+
+    $result = $this->renderer->render($content, '/path/to/guide.twig');
+
+    expect($result)->toContain('{{ a && b }}')
+        ->not->toContain('___AMPERSAND___');
+});
+
+test('escapes inside verbatim blocks are left untouched', function (): void {
+    $result = $this->renderer->render('{% verbatim %}@{{ x }} and @@csrf{% endverbatim %}', '/path/to/guide.twig');
+
+    expect(trim($result))->toBe('@{{ x }} and @@csrf');
+});
+
+test('unterminated escaped echo in prose does not swallow a following code example', function (): void {
+    $content = <<<'MARKDOWN'
+    Use `@{{` to escape.
+
+    ```twig
+    {{ 1 + 1 }}
+    ```
+    MARKDOWN;
+
+    $result = $this->renderer->render($content, '/path/to/guide.twig');
+
+    expect($result)->toContain('Use `{{` to escape.')
+        ->toContain("```twig\n2\n```");
+});
+
+test('double at sign inside a word is left alone', function (): void {
+    $result = $this->renderer->render('Mail foo@@bar.com', '/path/to/guide.twig');
+
+    expect($result)->toBe('Mail foo@@bar.com');
+});
+
+test('escaped echo inside a fenced code block is restored without the at sign', function (): void {
+    $content = <<<'MARKDOWN'
+    ```twig
+    @{{ user.name }}
+    ```
+    MARKDOWN;
+
+    $result = $this->renderer->render($content, '/path/to/guide.twig');
+
+    expect($result)->toContain("```twig\n{{ user.name }}\n```");
+});
+
+test('an unescaped expression inside a fenced code block still evaluates', function (): void {
+    $content = <<<'MARKDOWN'
+    ```twig
+    {{ 1 + 1 }}
+    ```
+    MARKDOWN;
+
+    $result = $this->renderer->render($content, '/path/to/guide.twig');
+
+    expect($result)->toContain("```twig\n2\n```");
 });

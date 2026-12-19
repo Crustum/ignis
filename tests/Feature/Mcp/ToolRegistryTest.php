@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Cake\Core\Configure;
-use Crustum\Ignis\Mcp\Tools\ApplicationInfo;
 use Crustum\Ignis\Mcp\ToolRegistry;
+use Crustum\Ignis\Mcp\Tools\BrowserLogs;
 use Crustum\Ignis\Test\Fixtures\ThrowingTool;
 
 afterEach(function (): void {
@@ -17,11 +17,11 @@ it('can discover available tools', function (): void {
     $tools = ToolRegistry::getAvailableTools();
 
     expect($tools)->toBeArray()
-        ->and($tools)->toContain(ApplicationInfo::class);
+        ->and($tools)->toContain(BrowserLogs::class);
 });
 
 it('can check if the tool is allowed', function (): void {
-    expect(ToolRegistry::isToolAllowed(ApplicationInfo::class))->toBeTrue()
+    expect(ToolRegistry::isToolAllowed(BrowserLogs::class))->toBeTrue()
         ->and(ToolRegistry::isToolAllowed('NonExistentTool'))->toBeFalse();
 });
 
@@ -29,8 +29,8 @@ it('can get tool names', function (): void {
     $tools = ToolRegistry::getToolNames();
 
     expect($tools)->toBeArray()
-        ->and($tools)->toHaveKey('ApplicationInfo')
-        ->and($tools['ApplicationInfo'])->toBe(ApplicationInfo::class);
+        ->and($tools)->toHaveKey('BrowserLogs')
+        ->and($tools['BrowserLogs'])->toBe(BrowserLogs::class);
 });
 
 it('can clear cache', function (): void {

@@ -5,8 +5,8 @@ namespace Crustum\Ignis\Mcp\Prompts;
 
 use Crustum\Ignis\Install\GuidelineAssist;
 use Crustum\Ignis\Install\GuidelineConfig;
+use Crustum\Ignis\Install\RendersTwigGuidelinesTrait;
 use Crustum\Ignis\Support\ProjectRoot;
-use Crustum\Ignis\Trait\RendersTwigGuidelinesTrait;
 use Crustum\Inspector\ProjectManager;
 use Crustum\Mcp\Server\Prompt;
 use Crustum\Mcp\Support\ContainerRegistry;

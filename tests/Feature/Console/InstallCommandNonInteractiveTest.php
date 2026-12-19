@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Cake\Command\Command;
 use Cake\Collection\Collection;
+use Cake\Console\Arguments;
 use Cake\Core\Configure;
 use Crustum\Ignis\Install\AgentsDetector;
 use Crustum\Ignis\Support\Config;
@@ -43,4 +44,27 @@ it('silently drops stale agents no longer in the available list in non-interacti
 
     expect(runInstallCommandNonInteractive($command, ['guidelines' => true, 'no-interaction' => true]))
         ->toBe(Command::CODE_SUCCESS);
+});
+
+it('enables isolated mcp entries with the explicit isolated flag', function (): void {
+    $command = makeTestInstallCommand(new Config());
+    $method = new ReflectionMethod($command, 'selectMcpIsolation');
+    $args = new Arguments([], ['isolated' => true, 'no-interaction' => true], ['isolated', 'no-interaction']);
+
+    expect($method->invoke($command, $args, silentConsoleIo()))->toBeTrue();
+});
+
+it('falls back to the saved isolated preference in non-interactive mode', function (): void {
+    $config = new Config();
+    $config->setMcpIsolated(true);
+
+    $command = makeTestInstallCommand($config);
+    $method = new ReflectionMethod($command, 'selectMcpIsolation');
+    $args = new Arguments([], ['no-interaction' => true], ['no-interaction']);
+
+    expect($method->invoke($command, $args, silentConsoleIo()))->toBeTrue();
+
+    $config->setMcpIsolated(false);
+
+    expect($method->invoke($command, $args, silentConsoleIo()))->toBeFalse();
 });

@@ -8,7 +8,6 @@ use Cake\Core\Configure;
 use Crustum\Ignis\Install\Trait\DiscoverPackagePathsTrait;
 use Crustum\Ignis\Support\ProjectRoot;
 use Crustum\Ignis\Support\SkillParseFailures;
-use Crustum\Ignis\Trait\RendersTwigGuidelinesTrait;
 use Crustum\Inspector\Package;
 use Crustum\Inspector\ProjectManager;
 use Psr\Container\ContainerInterface;
@@ -339,7 +338,7 @@ class SkillComposer
             ? $this->renderTwigFile($skillFile)
             : file_get_contents($skillFile);
 
-        if (!is_string($content) || $content === '') {
+        if ($content === false) {
             return null;
         }
 
@@ -352,7 +351,7 @@ class SkillComposer
         }
 
         if (empty($frontmatter['name']) || empty($frontmatter['description'])) {
-            if ($frontmatter !== []) {
+            if ($frontmatter !== [] || $custom) {
                 $this->skillParseFailures()->record($skillFile, 'The frontmatter must define both [name] and [description].');
             }
 

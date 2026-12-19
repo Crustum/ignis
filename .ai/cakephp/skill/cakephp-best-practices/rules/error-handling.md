@@ -1,8 +1,8 @@
-# Error Handling Best Practices
+# Error handling best practices
 
 Book: [Error & Exception Handling](https://book.cakephp.org/5/en/development/errors.html)
 
-## Configure Traps in `config/app.php`
+## Configure traps in `config/app.php`
 
 CakePHP uses `ErrorTrap` / `ExceptionTrap`. Tune logging and rendering via the `Error` config keys — do not invent parallel global handlers unless the application already does.
 
@@ -24,7 +24,7 @@ Useful options from the book:
 ],
 ```
 
-## Choose One Customization Style and Stay Consistent
+## Choose one customization style and stay consistent
 
 The Errors book lists progressive options: listen to trap events, custom templates, custom error controller methods, or a custom `ExceptionRenderer` / trap. Pick the approach the codebase already uses.
 
@@ -51,7 +51,7 @@ $errorTrap->getEventManager()->on(
 
 **Custom templates** — place templates under `templates/Error/` for framework-rendered pages.
 
-## Skip Noisy Exceptions From Logs
+## Skip noisy exceptions from logs
 
 Use `skipLog` for expected client errors instead of catching and swallowing them everywhere.
 
@@ -71,11 +71,11 @@ use Cake\Http\Exception\NotFoundException;
 throw new NotFoundException(__('Article not found'));
 ```
 
-## Prefer Framework HTTP Exceptions for Status Codes
+## Prefer framework HTTP exceptions for status codes
 
 Throw `Cake\Http\Exception\*` types (or application exceptions that extend Cake’s hierarchy) so status codes and rendering stay consistent. Attach context in the exception message / constructor data the renderer already understands — do not invent undocumented reporting interfaces.
 
-## Manage Deprecations Deliberately
+## Manage deprecations deliberately
 
 Trigger deprecations with `deprecationWarning()` in your own APIs. When upgrading, prefer `Error.ignoredDeprecationPaths` for temporary noise control over disabling all `E_USER_DEPRECATED` long term.
 
@@ -83,6 +83,6 @@ Trigger deprecations with `deprecationWarning()` in your own APIs. When upgradin
 deprecationWarning('5.0', 'The example() method is deprecated. Use getExample() instead.');
 ```
 
-## Keep `debug` Off in Production
+## Keep `debug` off in production
 
 With `debug` false, users see generic error pages while details go to logs (when `log` is enabled). Do not leave verbose exception pages exposed publicly.

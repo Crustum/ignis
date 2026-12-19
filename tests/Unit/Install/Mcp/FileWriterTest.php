@@ -179,6 +179,33 @@ test('hasUnquotedComments detects comments correctly', function (string $content
     expect($result)->toBe($expected, $description);
 })->with(commentDetectionCases());
 
+test('updates existing servers when JSON strings contain trailing comma look-alikes', function (string $description): void {
+    $config = [
+        'inputs' => [['id' => 'example', 'description' => $description]],
+        'mcpServers' => [
+            'cake-ignis' => ['command' => 'old-php'],
+            'other' => ['command' => 'node'],
+        ],
+    ];
+
+    $path = prepareMcpFile(true, (string)json_encode($config, JSON_PRETTY_PRINT));
+
+    $server = ['command' => 'php', 'args' => ['bin/cake.php', 'ignis', 'mcp']];
+
+    $result = (new FileWriter($path))
+        ->addServerConfig('cake-ignis', $server)
+        ->save();
+
+    $config['mcpServers']['cake-ignis'] = $server;
+
+    expect($result)->toBeTrue()
+        ->and(json_decode(mcpFileContents($path), true))->toBe($config);
+})->with([
+    'object token' => ['Example syntax: ,}'],
+    'array token' => ['Example syntax: ,]'],
+    'whitespace before closing token' => ['Example syntax: , } or , ]'],
+]);
+
 test('trailing comma detection works across newlines', function (string $content, bool $expected, string $description): void {
     $writer = new FileWriter('/tmp/test.json');
     $reflection = new ReflectionClass($writer);

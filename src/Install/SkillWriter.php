@@ -4,13 +4,16 @@ declare(strict_types=1);
 namespace Crustum\Ignis\Install;
 
 use Cake\Collection\Collection;
+use Cake\Core\Configure;
 use Crustum\Ignis\Contracts\SupportsSkills;
 use Crustum\Ignis\Support\DirectoryLink;
 use Crustum\Ignis\Support\Filesystem;
 use Crustum\Ignis\Support\ProjectRoot;
-use Crustum\Ignis\Trait\RendersTwigGuidelinesTrait;
+use Crustum\Ignis\Support\SkillName;
+use Crustum\Ignis\Support\SkillParseFailures;
 use Crustum\Inspector\ProjectManager;
 use FilesystemIterator;
+use Psr\Container\ContainerInterface;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
@@ -54,6 +57,14 @@ class SkillWriter
         $targetPath = $this->resolveProjectPath($this->agent->skillsPath(), $skill->name);
         $canonicalPath = $this->resolveProjectPath('.ai', 'skills', $skill->name);
         $existed = $this->pathExists($targetPath);
+
+        if ($this->hasParseFailure($canonicalPath)) {
+            if ($existed) {
+                return self::SUCCESS;
+            }
+
+            return $this->copyDirectory($skill->path, $targetPath) ? self::SUCCESS : self::FAILED;
+        }
 
         if (!$skill->custom) {
             return $this->writeNonCustomSkill($skill, $targetPath, $canonicalPath, $existed);
@@ -123,6 +134,35 @@ class SkillWriter
         }
 
         return $existed ? self::UPDATED : self::SUCCESS;
+    }
+
+    /**
+     * Whether a skill parse failure was recorded for the canonical skill path.
+     *
+     * @param string $skillPath Canonical `.ai/skills` path
+     * @return bool
+     */
+    protected function hasParseFailure(string $skillPath): bool
+    {
+        return (new Collection($this->skillParseFailures()->all()))
+            ->filter(fn(array $failure): bool => $this->pathsMatch(dirname($failure['path']), $skillPath))
+            ->count() > 0;
+    }
+
+    /**
+     * Return the shared skill parse-failures recorder.
+     *
+     * @return \Crustum\Ignis\Support\SkillParseFailures
+     */
+    protected function skillParseFailures(): SkillParseFailures
+    {
+        $container = Configure::read('app.container');
+
+        if ($container instanceof ContainerInterface && $container->has(SkillParseFailures::class)) {
+            return $container->get(SkillParseFailures::class);
+        }
+
+        return new SkillParseFailures();
     }
 
     /**
@@ -605,11 +645,7 @@ class SkillWriter
      */
     public static function isValidSkillName(string $name): bool
     {
-        if (str_contains($name, '..') || str_contains($name, '/') || str_contains($name, '\\') || str_contains($name, "\0")) {
-            return false;
-        }
-
-        return trim($name, ". \t\n\r\0\x0B") !== '';
+        return SkillName::isValid($name);
     }
 
     /**

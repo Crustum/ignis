@@ -1,8 +1,8 @@
-# Migration Best Practices
+# Migration best practices
 
 Book: [Migrations](https://book.cakephp.org/migrations/)
 
-## Generate Migrations With Bake
+## Generate migrations with Bake
 
 Use bake so filenames and class stubs stay consistent.
 
@@ -24,7 +24,7 @@ Empty stub when you need a blank migration:
 bin/cake bake migration CreateProducts
 ```
 
-## Prefer `change()` for Reversible Schema Edits
+## Prefer `change()` for reversible schema edits
 
 The migrations book examples use `change()` for creating/updating tables so the plugin can invert the operations on rollback when possible.
 
@@ -76,7 +76,7 @@ public function change(): void
 
 Destructive removals may need explicit `up()` / `down()` (bake generates `up()` for remove-column style migrations). Implement a real reverse path when rollback must work in CI.
 
-## Never Modify Deployed Migrations
+## Never modify deployed migrations
 
 Once a migration has run in shared or production environments, treat it as immutable. Create a new migration to alter schema.
 
@@ -89,7 +89,7 @@ bin/cake bake migration AddSlugToProducts slug:string
 
 For a local migration that has not been shared or deployed, editing and rerunning it may be simpler than stacking a new one.
 
-## Add Indexes in the Migration
+## Add indexes in the migration
 
 Index columns used in filters, sorts, and joins when you create or alter the table — not as a forgotten follow-up weeks later. A column appearing in `WHERE` or `ORDER BY` does not automatically need its own index: weigh selectivity, write cost, and composite coverage, and avoid redundant indexes whose leading columns duplicate an existing index without serving a distinct query.
 
@@ -113,7 +113,7 @@ Bake shortcut:
 bin/cake bake migration AddNameIndexToProducts name:string:index
 ```
 
-## Define Foreign Keys Deliberately
+## Define foreign keys deliberately
 
 Declare foreign keys with explicit delete behavior instead of relying on implicit conventions. Do not add a duplicate single-column index without checking the indexes the foreign key already creates on the target driver.
 
@@ -124,15 +124,15 @@ $table->addForeignKey('author_id', 'authors', 'id', [
 ]);
 ```
 
-## Stage Changes That Affect Existing Rows
+## Stage changes that affect existing rows
 
 Adding a required or unique column to a populated table needs deployment-safe steps: add a nullable column, deploy code that handles both states, backfill existing rows in bounded chunks, then add the required constraint or index after the data is valid. Large backfills belong in an observable, restartable command or queue job — not inside the schema migration.
 
-## Keep Migrations Focused
+## Keep migrations focused
 
 One concern per migration. Prefer separate migrations for schema vs seed data (`bin/cake bake seed` / seeding docs) so a failed data step does not leave schema half-applied without a clear recovery path.
 
-## Apply and Rollback With the Plugin Commands
+## Apply and rollback with the plugin commands
 
 ```bash
 bin/cake migrations migrate
