@@ -34,7 +34,7 @@ class DatabaseQuery extends Tool
      * @var string
      */
     #[Override]
-    protected string $description = 'Execute a read-only SQL query against a configured CakePHP database connection.';
+    protected string $description = 'Execute a read-only SQL query against a configured CakePHP database connection. Binary values are returned as 0x-prefixed hex.';
 
     /**
      * Define the tool input schema.
@@ -87,7 +87,7 @@ class DatabaseQuery extends Tool
                 $query = $this->addPrefixToQuery($query, $prefix, $this->usesBackslashEscapes($connection->getDriver()));
             }
 
-            $rows = $this->runReadOnlyQuery($connection, $query);
+            $rows = $this->encodeBinaryValues($this->runReadOnlyQuery($connection, $query));
 
             return Response::json($rows);
         } catch (Throwable $throwable) {
@@ -133,6 +133,35 @@ class DatabaseQuery extends Tool
                 $connection->execute('PRAGMA query_only = OFF');
             }
         }
+    }
+
+    /**
+     * Encode binary values as hex so the rows can be returned as JSON.
+     *
+     * @param array<int, array<string, mixed>> $rows Result rows
+     * @return array<int, array<string, mixed>>
+     */
+    protected function encodeBinaryValues(array $rows): array
+    {
+        return array_map(fn(array $row): array => array_map($this->encodeBinaryValue(...), $row), $rows);
+    }
+
+    /**
+     * Encode a single binary value (string or stream) as 0x-prefixed hex.
+     *
+     * Rows carry no column types, so binary values that happen to be valid UTF-8 are returned unchanged.
+     *
+     * @param mixed $value Row value
+     * @return mixed
+     */
+    protected function encodeBinaryValue(mixed $value): mixed
+    {
+        // PostgreSQL returns bytea columns as streams.
+        if (is_resource($value)) {
+            return '0x' . bin2hex((string)stream_get_contents($value));
+        }
+
+        return is_string($value) && !mb_check_encoding($value, 'UTF-8') ? '0x' . bin2hex($value) : $value;
     }
 
     /**

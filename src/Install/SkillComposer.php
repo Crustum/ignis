@@ -338,7 +338,7 @@ class SkillComposer
             ? $this->renderTwigFile($skillFile)
             : file_get_contents($skillFile);
 
-        if (!is_string($content) || $content === '') {
+        if ($content === false) {
             return null;
         }
 
@@ -351,7 +351,7 @@ class SkillComposer
         }
 
         if (empty($frontmatter['name']) || empty($frontmatter['description'])) {
-            if ($frontmatter !== []) {
+            if ($frontmatter !== [] || $custom) {
                 $this->skillParseFailures()->record($skillFile, 'The frontmatter must define both [name] and [description].');
             }
 

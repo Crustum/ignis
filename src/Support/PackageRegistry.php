@@ -27,9 +27,14 @@ class PackageRegistry
      * @var array<string, string>
      */
     private const array GUIDELINE_NAMES = [
+        '@inertiajs/react' => 'inertia-react',
+        '@inertiajs/vue3' => 'inertia-vue',
         'cakephp/cakephp' => 'cakephp',
         'crustum/ignis' => 'ignis',
+        'crustum/inertia-cakephp' => 'inertia-cakephp',
+        'crustum/inertia-ui' => 'inertia-ui',
         'crustum/mcp' => 'mcp',
+        'crustum/viator' => 'viator',
         'pestphp/pest' => 'pest',
         'phpunit/phpunit' => 'phpunit',
         'tailwindcss' => 'tailwindcss',

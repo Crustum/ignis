@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Cake\Core\Configure;
 use Crustum\Ignis\Mcp\Tools\LastError;
 use Crustum\Mcp\Request;
 use Cake\Log\Formatter\JsonFormatter;
@@ -24,6 +25,24 @@ it('returns the latest error written to the error log channel', function (): voi
         ->toolHasNoError()
         ->toolTextContains('error:', 'File-based error message')
         ->toolTextDoesNotContain('Debug message', 'Info message');
+});
+
+it('reads the registered file when the error channel engine is not a file engine', function (): void {
+    $logFile = configureFeatureLogChannel('error', 'error', options: [
+        'className' => 'CakeDC/CakePhpOtel.Otlp',
+    ]);
+
+    writeFeatureLogFile($logFile, "2024-01-15 10:00:00 Info: Import started\n2024-01-15 10:01:00 Error: Mapped failure\n");
+    Configure::write('Ignis.log_channel_files', ['error' => $logFile]);
+
+    try {
+        $response = (new LastError())->handle(new Request([]));
+
+        expect($response)->isToolResult()->toolHasNoError()
+            ->and(toolResponseText($response))->toContain('Mapped failure');
+    } finally {
+        Configure::delete('Ignis.log_channel_files');
+    }
 });
 
 it('keeps timestamps and stack traces inside the last error', function (string $eol): void {

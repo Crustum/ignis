@@ -28,8 +28,8 @@ Read this section before you write a test.
 - Exercise declarations through behavior instead of repeating their text.
 - Leave framework behavior to framework tests. Testing project configuration is not testing the framework. A constrained association, table scope, or validation rule belongs to this project.
 - Keep every test that can detect a distinct defect. When two tests detect the same defect, trim the higher-layer test to one case and report the duplication. Do not delete an existing test.
-- Write a feature test first using `IntegrationTestTrait` (`get()`/`post()`, `assertResponseOk()`). Write a unit test only for logic that does not use the framework.
-- Write a feature test for every behavior reachable through a request. This project installs no real-browser runner, so do not require browser tests. Mention one only if the user asks for it.
+{% if assist.hasDirectory('tests/TestCase') %}- Write a feature test first using `IntegrationTestTrait` (`get()`/`post()`, `assertResponseOk()`). Write a unit test only for logic that does not use the framework.
+- Write a feature test for every behavior reachable through a request. This project installs no real-browser runner, so do not require browser tests. Mention one only if the user asks for it.{% endif %}
 - Use the test tools that the project installs. Add a new test dependency or plugin only after the user asks for it.
 
 ## How to apply

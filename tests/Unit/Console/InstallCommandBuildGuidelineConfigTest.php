@@ -134,3 +134,40 @@ test('hasMcp is false when mcp is neither in selected features nor stored config
 
     expect($guidelineConfig->hasMcp)->toBeFalse();
 });
+
+test('hasSkills is true when skills is in selected Ignis features', function (): void {
+    $config = new Config();
+
+    $guidelineConfig = buildGuidelineConfigWith(
+        new Collection(['guidelines', 'skills']),
+        $config,
+    );
+
+    expect($guidelineConfig->hasSkills)->toBeTrue();
+});
+
+test('hasSkills is true when skills are in stored config and running in explicit flag mode', function (): void {
+    $config = new Config();
+    $config->setSkills(['infer-conventions']);
+
+    $guidelineConfig = buildGuidelineConfigWith(
+        new Collection(['guidelines']),
+        $config,
+        explicitFlagMode: true,
+    );
+
+    expect($guidelineConfig->hasSkills)->toBeTrue();
+});
+
+test('hasSkills is false when skills are in stored config but running interactively without skills selected', function (): void {
+    $config = new Config();
+    $config->setSkills(['infer-conventions']);
+
+    $guidelineConfig = buildGuidelineConfigWith(
+        new Collection(['guidelines']),
+        $config,
+        explicitFlagMode: false,
+    );
+
+    expect($guidelineConfig->hasSkills)->toBeFalse();
+});

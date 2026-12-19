@@ -6,6 +6,7 @@ use Cake\Core\Configure;
 use Crustum\Ignis\Mcp\ToolRegistry;
 use Crustum\Ignis\Mcp\Tools\DatabaseConnections;
 use Crustum\Ignis\Mcp\Tools\DatabaseQuery;
+use Crustum\Ignis\Mcp\Tools\ReadLogEntries;
 use Crustum\Ignis\Test\Fixtures\ThrowingTool;
 
 beforeEach(function (): void {
@@ -84,4 +85,33 @@ it('resolves late-registered tools from the container on demand', function (): v
 
     $this->assertExitError();
     $this->assertErrorContains('Intentional test exception');
+});
+
+it('outputs error JSON when a tool exception message contains invalid UTF-8', function (): void {
+    Configure::write('Ignis.mcp.tools.include', [ThrowingTool::class]);
+    ToolRegistry::clearCache();
+    $this->mockService(ThrowingTool::class, static fn (): ThrowingTool => new ThrowingTool());
+
+    $this->exec('ignis execute-tool ' . ThrowingTool::class . ' ' . base64_encode(json_encode(['invalid_utf8' => true])));
+
+    $this->assertExitError();
+    $this->assertErrorContains('Intentional test exception \ufffd');
+});
+
+it('outputs valid JSON when tool content contains invalid UTF-8', function (): void {
+    $logFile = configureFeatureLogChannel('error', 'invalid-utf8-test');
+    file_put_contents($logFile, "2026-01-01 10:00:00 Error: bad binding \xE9\xFF here\n2026-01-01 10:01:00 Info: latest entry\n");
+
+    $this->exec('ignis execute-tool ' . ReadLogEntries::class . ' ' . base64_encode(json_encode([
+        'entries' => 2,
+        'channel' => 'error',
+    ])));
+
+    $this->assertExitSuccess();
+
+    $json = json_decode($this->out->messages()[0] ?? '', true);
+
+    expect($json['isError'])->toBeFalse()
+        ->and($json['content'][0]['text'])->toContain('latest entry')
+        ->and($json['content'][0]['text'])->toContain("\u{FFFD}");
 });

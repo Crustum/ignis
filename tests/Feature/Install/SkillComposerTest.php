@@ -35,9 +35,10 @@ function skillNamed(Collection $skills, string $name): ?Skill
 
 /**
  * @param list<\Crustum\Inspector\Package> $packages PHP packages
+ * @param list<\Crustum\Inspector\Package> $jsPackages JS packages
  * @return \JMac\Testing\OverriddenDouble
  */
-function mockSkillProject(array $packages): OverriddenDouble
+function mockSkillProject(array $packages, array $jsPackages = []): OverriddenDouble
 {
     $project = Double::for(ProjectManager::class, override: true);
     $php = Double::for(Ecosystem::class);
@@ -46,11 +47,13 @@ function mockSkillProject(array $packages): OverriddenDouble
     $project->allows('php')->returns($php);
     $project->allows('js')->returns($js);
     $php->allows('packages')->returns(new PackageCollection($packages));
-    $js->allows('packages')->returns(new PackageCollection([]));
+    $js->allows('packages')->returns(new PackageCollection($jsPackages));
     $php->allows('uses')->resolves(
         fn(string $name): bool => array_any($packages, fn(Package $package): bool => $package->name() === $name),
     );
-    $js->allows('uses')->returns(false);
+    $js->allows('uses')->resolves(
+        fn(string $name): bool => array_any($jsPackages, fn(Package $package): bool => $package->name() === $name),
+    );
 
     return $project;
 }
@@ -108,6 +111,39 @@ test('skills return a collection keyed by skill name', function (): void {
     expect($skills)
         ->toBeInstanceOf(Collection::class)
         ->and(skillNamed($skills, 'mcp-development'))->toBeInstanceOf(Skill::class);
+});
+
+test('discovers inertia react skill only when the react client package is present', function (): void {
+    $project = mockSkillProject([], [
+        new Package('@inertiajs/react', '3.0.0', PackageSource::Npm, direct: true),
+    ]);
+
+    $skills = (new SkillComposer($project->instance()))->skills();
+
+    expect(skillNamed($skills, 'inertia-react-development'))->not->toBeNull()
+        ->and(skillNamed($skills, 'inertia-vue-development'))->toBeNull();
+});
+
+test('discovers inertia vue skill only when the vue client package is present', function (): void {
+    $project = mockSkillProject([], [
+        new Package('@inertiajs/vue3', '3.0.0', PackageSource::Npm, direct: true),
+    ]);
+
+    $skills = (new SkillComposer($project->instance()))->skills();
+
+    expect(skillNamed($skills, 'inertia-vue-development'))->not->toBeNull()
+        ->and(skillNamed($skills, 'inertia-react-development'))->toBeNull();
+});
+
+test('discovers viator skill only when the viator package is present', function (): void {
+    $project = mockSkillProject([
+        new Package('crustum/viator', '1.0.0', PackageSource::Composer, direct: true),
+    ]);
+
+    $skills = (new SkillComposer($project->instance()))->skills();
+
+    expect(skillNamed($skills, 'viator-development'))->not->toBeNull()
+        ->and(skillNamed($skills, 'inertia-react-development'))->toBeNull();
 });
 
 test('ships the infer-conventions core skill regardless of installed packages', function (): void {
@@ -387,7 +423,7 @@ test('a skill whose frontmatter omits the name is skipped and records the failur
     }
 });
 
-test('a skill without frontmatter is treated as absent', function (): void {
+test('a user skill without frontmatter is skipped and records the failure', function (): void {
     $failures = sharedSkillParseFailures();
     $skillDir = stageFixtureSkill('no-frontmatter');
 
@@ -395,7 +431,8 @@ test('a skill without frontmatter is treated as absent', function (): void {
         $skills = new SkillComposer($this->project->instance())->skills();
 
         expect(skillNamed($skills, 'no-frontmatter'))->toBeNull()
-            ->and($failures->isEmpty())->toBeTrue();
+            ->and($failures->skillNames())->toBe(['no-frontmatter'])
+            ->and($failures->all()[0]['reason'])->toContain('[name] and [description]');
     } finally {
         Configure::delete('app.container');
         deleteDirectory($skillDir);

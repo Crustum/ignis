@@ -42,6 +42,8 @@ class ThrowingTool extends Tool
      */
     public function handle(Request $request): Response
     {
-        throw new RuntimeException('Intentional test exception');
+        throw new RuntimeException($request->get('invalid_utf8')
+            ? "Intentional test exception \xE9\xFF"
+            : 'Intentional test exception');
     }
 }

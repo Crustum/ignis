@@ -41,8 +41,7 @@ class ReadLogEntries extends Tool
                 ->description('Number of log entries to return.')
                 ->required(),
             'channel' => $schema->string()
-                ->description('CakePHP log channel name (for example error, debug, or queries).')
-                ->required(),
+                ->description('CakePHP log channel name (for example error, debug, or queries). Defaults to the error channel, or the first configured file log channel.'),
         ];
     }
 
@@ -60,13 +59,14 @@ class ReadLogEntries extends Tool
             return Response::error('The "entries" argument must be greater than 0.');
         }
 
-        $channel = $request->get('channel');
+        $channel = trim((string)$request->get('channel', ''));
 
-        if (!is_string($channel) || $channel === '') {
-            return Response::error(
-                'The "channel" argument is required. Configured file log channels: '
-                . $this->formatConfiguredFileLogChannels(),
-            );
+        if ($channel === '') {
+            $channel = $this->defaultFileLogChannel();
+        }
+
+        if ($channel === null) {
+            return Response::error('No file log channels are configured in this project.');
         }
 
         $channelError = $this->validateFileLogChannel($channel);

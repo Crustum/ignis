@@ -1,0 +1,54 @@
+# Inertia CakePHP (adapter)
+
+This project uses the `crustum/inertia-cakephp` adapter. The plugin wires its middleware automatically after authentication; shared props (`errors`, `auth`, `csrfToken`) come from the default middleware `share()`.
+
+## Setup conventions
+
+- Add `InertiaViewTrait` to the application `AppView` so the default rendering path works while host helpers and initialization survive.
+- The shared root template lives at `templates/Inertia/<rootView>` (default `app`) inside the application layout.
+- Customize middleware behavior by subclassing `InertiaMiddleware` (`version()`, `share()`, `shareOnce()`, `rootView()`); do not call `Inertia::version()` in controllers: the middleware overwrites it on every request.
+
+## Rendering pages
+
+- Default path: actions set view vars and the application view builds the page by convention: component `{Controller}/{Action}` (action ucwords-ed, e.g. `Users/Show`), public view vars become props except `_`-prefixed and reserved names (`component`, `inertiaPage`, `page`).
+- Explicit path: use `ControllerTrait`: `$this->inertia('Users/Show', ['user' => $user])` stores the component and props as view vars so `Controller.beforeRender` listeners (shared props) run first. `$this->inertia()` with no arguments returns the shared page factory.
+- Prebuilt page: `$page = Inertia::render('Users/Show', ['user' => $user]);` then `$this->set('inertiaPage', $page);`. Prefer constructor injection of `PageFactory` in application services; the static `Inertia` locator exists for prop closures and legacy call sites.
+- Component names accept a string, a `BackedEnum` (its value), or a `UnitEnum` (its name); `Inertia::transformComponentUsing(...)` renames components before checks/building.
+- Only return the minimum data each page needs: component names, URLs passed as props, and every prop value are visible client-side. Template-only root data goes through `Page::withViewData()` and is never sent to the client.
+
+## Shared and special props
+
+- Share data to every page with `Inertia::share(...)`; page props override shared props on key collision. Closures are lazy: they run only when the prop is actually resolved, so prefer them for expensive data. `ProvidesInertiaProperties` instances group props for reuse across pages.
+- `once(...)` / `shareOnce(...)` props are sent once and then remembered by the client until they expire (`until`), are forced fresh (`fresh()`), or stop being provided; register per-request once props by overriding the middleware `shareOnce()` hook.
+- `optional(callable)` props resolve only when a partial reload explicitly selects them (`only`/`except`); there is no `lazy()` API in this adapter.
+- `defer(callable, group, rescue)` props are announced on full visits and fetched afterwards per group; with `rescue: true` a throwing resolver is logged, omitted (never sent as `null`), and listed in `rescuedProps`. Clients must handle the undefined state (see the React/Vue development skills).
+- `always(...)` props ignore partial filters and are always evaluated (the middleware shares `errors` this way).
+- `merge(...)` / `deepMerge(...)` label props for append/prepend merging on partial reloads (`append(path)`/`prepend(path)`, `matchOn(keyField)`); full visits always replace. Merge props may not be live props.
+- `scroll(...)` wraps paginated data for infinite scroll with pagination metadata (`ScrollMetadata::fromPaginated(...)` for Cake paginators).
+- `live(...)` refreshes a prop with a partial reload when broadcast events arrive on its channels (`on`/`channel`/`throttle` parameters).
+
+## Validation and Precognition
+
+- Validate through request objects (the `ValidateRequest` attribute or the validating controller factory); failures write session errors that the middleware maps to the always-shared `errors` prop.
+- Precognition requests short-circuit to `204` on success or `422` with validation errors; test them with the adapter's precognition test support.
+
+## Flash data
+
+- Flash data rides the page object as `flash`, not as props; clients consume it via the `inertia:flash` event (and `router.flash()` writes it without a request).
+- Flash with `Inertia::flash(...)`, including chaining into `back()`/`render()`. CakePHP `FlashComponent` messages are mapped to toasts automatically; do not wire those by hand.
+
+## Redirects
+
+- `Inertia::location(...)` forces a full browser visit (409 `X-Inertia-Location` on Inertia requests). `Inertia::back(...)` redirects to the previous location (referer, then stored previous URL when `store_previous_url` is enabled, then the fallback).
+
+## Mutating requests and CSRF
+
+- The default middleware share includes the `csrfToken` prop. The InertiaUI scaffold entry sends the `X-CSRF-Token` header on mutating visits; do not add per-form token fields or duplicate header hooks to Inertia forms.
+
+## SSR
+
+- Check and manage the SSR server with `{{ assist.cakeCommand('inertia check-ssr') }}`, `{{ assist.cakeCommand('inertia start-ssr') }}`, and `{{ assist.cakeCommand('inertia stop-ssr') }}`.
+
+## Testing
+
+- Assert pages, partial reloads, deferred props, and flash data in integration tests with the plugin's `InertiaAssertionsTrait` / `AssertableInertia`; test precognitive validation with `PrecognitionTestTrait`.

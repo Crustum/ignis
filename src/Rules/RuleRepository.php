@@ -9,6 +9,7 @@ use Cake\Utility\Inflector;
 use Cake\Utility\Text;
 use Crustum\Ignis\Support\ProjectRoot;
 use RuntimeException;
+use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Yaml;
 use Throwable;
 
@@ -267,14 +268,11 @@ class RuleRepository
     {
         $allParsed = new Collection($this->parsedFiles());
 
-        $existing = null;
-
-        foreach ($allParsed as $parsed) {
-            if ($parsed['paths'] === [$glob]) {
-                $existing = $parsed;
-                break;
-            }
-        }
+        /** @var array{file: string, paths: array<int, string>, body: string}|null $existing */
+        $existing = $allParsed
+            ->filter(fn(array $parsed): bool => $parsed['paths'] === [$glob])
+            ->sortBy(fn(array $parsed): int => substr_count($this->relativePath($parsed['file']), '/'), SORT_ASC)
+            ->first();
 
         if ($existing !== null) {
             return ['path' => $existing['file'], 'heading' => ''];
@@ -453,13 +451,30 @@ class RuleRepository
     }
 
     /**
-     * Return markdown rule files in the rules directory.
+     * Project rule files at any depth, excluding the index and the Ignis-managed folder.
      *
      * @return array<int, string>
      */
     protected function files(): array
     {
-        return $this->markdownFilesIn($this->rulesDirectory(), excludeIndex: true);
+        if (!is_dir($this->rulesDirectory())) {
+            return [];
+        }
+
+        $finder = Finder::create()
+            ->files()
+            ->in($this->rulesDirectory())
+            ->name('*.md')
+            ->notPath(['#^' . preg_quote(self::MANAGED_DIRNAME, '#') . '/#', '#^' . preg_quote(self::INDEX_FILENAME, '#') . '$#'])
+            ->ignoreUnreadableDirs()
+            ->sortByName();
+
+        $files = [];
+        foreach ($finder as $file) {
+            $files[] = $file->getPathname();
+        }
+
+        return $files;
     }
 
     /**

@@ -19,6 +19,18 @@ it('reports configured when audit url is set', function (): void {
     expect(new SkillAuditor()->isConfigured())->toBeTrue();
 });
 
+it('disables ssl verification only for .test audit urls', function (): void {
+    $client = new ReflectionMethod(SkillAuditor::class, 'client');
+
+    $localClient = $client->invoke(new SkillAuditor(null, 'https://audit.example.test/api/audit'));
+    $remoteClient = $client->invoke(new SkillAuditor(null, 'https://audit.example.com/api/audit'));
+
+    expect($localClient->getConfig('ssl_verify_peer'))->toBeFalse()
+        ->and($localClient->getConfig('ssl_verify_peer_name'))->toBeFalse()
+        ->and($remoteClient->getConfig('ssl_verify_peer'))->toBeTrue()
+        ->and($remoteClient->getConfig('ssl_verify_peer_name'))->toBeTrue();
+});
+
 it('reports not configured when audit url is unset', function (): void {
     Configure::delete('Ignis.hosted.audit_url');
 

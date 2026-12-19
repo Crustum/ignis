@@ -394,9 +394,10 @@ if (!function_exists('registerMockFeatureDatabaseConnection')) {
      * @param string $prefix Table prefix
      * @param array<int, string>|null $expectedQueries Expected SQL statements in order
      * @param class-string<\Cake\Database\Driver> $driverClass Driver backing read-only enforcement
+     * @param array<int, array<string, mixed>>|null $rows Rows returned by fetchAll('assoc')
      * @return void
      */
-    function registerMockFeatureDatabaseConnection(string $prefix = '', ?array $expectedQueries = null, string $driverClass = Sqlite::class): void
+    function registerMockFeatureDatabaseConnection(string $prefix = '', ?array $expectedQueries = null, string $driverClass = Sqlite::class, ?array $rows = null): void
     {
         if (array_key_exists('default', ConnectionManager::aliases())) {
             ConnectionManager::dropAlias('default');
@@ -408,9 +409,9 @@ if (!function_exists('registerMockFeatureDatabaseConnection')) {
             }
         }
 
-        ConnectionManager::setConfig('default', function () use ($prefix, $expectedQueries, $driverClass): Connection {
+        ConnectionManager::setConfig('default', function () use ($prefix, $expectedQueries, $driverClass, $rows): Connection {
             $statement = Double::for(StatementInterface::class);
-            $statement->allows('fetchAll')->with('assoc')->returns([]);
+            $statement->allows('fetchAll')->with('assoc')->returns($rows ?? []);
 
             $connection = Double::for(Connection::class);
             $connection->allows('config')->returns(['prefix' => $prefix]);

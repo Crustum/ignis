@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Cake\Core\Configure;
 use Crustum\Ignis\Mcp\Tools\ReadLogEntries;
 use Crustum\Mcp\Request;
 use Cake\Log\Formatter\JsonFormatter;
@@ -10,16 +11,77 @@ beforeEach(function (): void {
     cleanFeatureLogDirectory();
 });
 
-it('requires a configured log channel name', function (): void {
+it('defaults to the error log channel when channel is omitted or blank', function (): void {
     configureFeatureAppLogChannels();
 
+    writeFeatureLog('debug', 'First log message');
+    writeFeatureLog('error', 'Error occurred');
+
     $tool = new ReadLogEntries();
-    $response = $tool->handle(new Request(['entries' => 2]));
+
+    foreach ([['entries' => 2], ['entries' => 2, 'channel' => '  ']] as $arguments) {
+        $response = $tool->handle(new Request($arguments));
+
+        expect($response)->isToolResult()
+            ->toolHasNoError()
+            ->toolTextContains('Error occurred')
+            ->toolTextDoesNotContain('First log message');
+    }
+});
+
+it('defaults to the first file channel when no error channel is configured', function (): void {
+    $debugFile = configureFeatureLogChannel('debug', 'debug', options: [
+        'levels' => ['notice', 'info', 'debug'],
+    ]);
+    file_put_contents($debugFile, "2026-01-01 10:00:00 Debug: Debug-only entry\n");
+
+    $response = (new ReadLogEntries())->handle(new Request(['entries' => 1]));
+
+    expect($response)->isToolResult()
+        ->toolHasNoError()
+        ->toolTextContains('Debug-only entry');
+});
+
+it('reads the registered file when the error channel engine is not a file engine', function (): void {
+    $logFile = configureFeatureLogChannel('error', 'error', options: [
+        'className' => 'CakeDC/CakePhpOtel.Otlp',
+    ]);
+    file_put_contents($logFile, "2026-01-01 10:00:00 Error: Mapped error entry\n2026-01-01 10:01:00 Info: Later entry\n");
+    Configure::write('Ignis.log_channel_files', ['error' => $logFile]);
+
+    try {
+        $response = (new ReadLogEntries())->handle(new Request(['entries' => 2]));
+
+        expect($response)->isToolResult()
+            ->toolHasNoError()
+            ->toolTextContains('Mapped error entry', 'Later entry');
+    } finally {
+        Configure::delete('Ignis.log_channel_files');
+    }
+});
+
+it('defaults to the first file channel when the error channel is not a file channel', function (): void {
+    configureFeatureLogChannel('error', 'error', options: ['className' => 'Syslog']);
+    $debugFile = configureFeatureLogChannel('debug', 'debug');
+    file_put_contents($debugFile, "2026-01-01 10:00:00 Debug: Debug channel entry\n");
+
+    $response = (new ReadLogEntries())->handle(new Request(['entries' => 1]));
+
+    expect($response)->isToolResult()
+        ->toolHasNoError()
+        ->toolTextContains('Debug channel entry');
+});
+
+it('lists configured file channels when the requested channel is not a file channel', function (): void {
+    configureFeatureLogChannel('error', 'error', options: ['className' => 'Syslog']);
+    configureFeatureLogChannel('debug', 'debug');
+
+    $response = (new ReadLogEntries())->handle(new Request(['entries' => 1, 'channel' => 'error']));
 
     expect($response)->isToolResult()
         ->toolHasError()
-        ->toolTextContains('The "channel" argument is required')
-        ->toolTextContains('debug, error, queries');
+        ->toolTextContains('Log channel `error` is not a file log channel')
+        ->toolTextContains('Configured file log channels: debug');
 });
 
 it('returns entries written to the error log channel', function (): void {

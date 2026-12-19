@@ -13,6 +13,8 @@ use Crustum\Ignis\Support\Npm;
 use Crustum\Ignis\Support\PackageRegistry;
 use Crustum\Ignis\Support\ProjectRoot;
 use Crustum\Inspector\Enums\JsPackageManager;
+use Crustum\Inspector\Enums\PackageSource;
+use Crustum\Inspector\Package;
 use Crustum\Inspector\PackageCollection;
 use Crustum\Inspector\ProjectManager;
 use JMac\Testing\Double;
@@ -53,6 +55,46 @@ test('includes package guidelines only for installed packages', function (): voi
         ->not->toContain('=== bake/core rules ===');
 });
 
+test('includes inertia guidelines only for installed inertia packages', function (): void {
+    Configure::write('Ignis.rules.enabled', false);
+
+    $packages = new PackageCollection([
+        inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0'),
+        inspectorPackage('crustum/inertia-cakephp', '3.0.0'),
+        inspectorPackage('crustum/inertia-ui', '1.0.0'),
+        new Package('@inertiajs/react', '3.0.0', PackageSource::Npm, direct: true),
+    ]);
+
+    mockProjectPackages($this->project, $packages);
+
+    $guidelines = $this->composer->compose();
+
+    expect($guidelines)
+        ->toContain('=== inertia-cakephp/core rules ===')
+        ->toContain('=== inertia-ui/core rules ===')
+        ->toContain('=== inertia-react/core rules ===')
+        ->not->toContain('=== inertia-vue/core rules ===');
+});
+
+test('includes viator guidelines only when the viator package is present', function (): void {
+    Configure::write('Ignis.rules.enabled', false);
+
+    mockProjectPackages($this->project, new PackageCollection([
+        inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0'),
+    ]));
+
+    expect($this->composer->compose())->not->toContain('=== viator/core rules ===');
+
+    mockProjectPackages($this->project, new PackageCollection([
+        inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0'),
+        inspectorPackage('crustum/viator', '1.0.0'),
+    ]));
+
+    $composer = new GuidelineComposer($this->project->instance());
+
+    expect($composer->compose())->toContain('=== viator/core rules ===');
+});
+
 test('excludes scoped block content from the composed blob when scoped guidelines are enabled', function (): void {
     Configure::write('Ignis.rules.scoped_guidelines', true);
 
@@ -86,6 +128,39 @@ test('inlines scoped block content by default since scoped guidelines are opt-in
         ->toContain('=== cakephp/core rules ===')
         ->toContain('URL Generation')
         ->toContain('Tables, Entities, and Fixtures');
+});
+
+test('omits bake test and factory guidance without test layout or fixture-factories', function (): void {
+    $packages = new PackageCollection([
+        inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0'),
+        inspectorPackage(PackageRegistry::PHPUNIT, '11.0.0'),
+    ]);
+
+    mockProjectPackages($this->project, $packages);
+
+    $guidelines = $this->composer->compose();
+
+    expect($guidelines)
+        ->toContain('Use **fixtures** for database state in integration tests. Reuse existing fixture classes before creating new setup code.')
+        ->not->toContain('Generate tests with')
+        ->not->toContain('factory helpers');
+});
+
+test('includes bake test and factory guidance with test layout and fixture-factories', function (): void {
+    ensureDirectoryExists(base_path('tests/TestCase'));
+
+    $packages = new PackageCollection([
+        inspectorPackage(PackageRegistry::CAKEPHP, '5.0.0'),
+        inspectorPackage(PackageRegistry::PHPUNIT, '11.0.0'),
+        inspectorPackage('dereuromark/cakephp-fixture-factories', '1.0.0'),
+    ]);
+
+    mockProjectPackages($this->project, $packages);
+
+    $guidelines = $this->composer->compose();
+
+    expect(substr_count($guidelines, 'Generate tests with'))->toBe(2)
+        ->and($guidelines)->toContain('and factory helpers before creating new setup code.');
 });
 
 test('strips only the scoped portion of a partially-scoped guideline, keeping the rest inline', function (): void {

@@ -228,3 +228,29 @@ it('only treats backslashes as escapes on mysql', function (string $driverClass,
     'mysql' => [Mysql::class, "SELECT 'a\\' AS x, 'b' AS y FROM users, 'c' AS z"],
     'sqlite' => [Sqlite::class, "SELECT 'a\\' AS x, 'b' AS y FROM wp_users, 'c' AS z"],
 ]);
+
+it('encodes binary values as hex', function (): void {
+    $stream = fopen('php://memory', 'r+');
+    fwrite($stream, "\x00\xFF\x10");
+    rewind($stream);
+
+    registerMockFeatureDatabaseConnection(rows: [[
+        'id' => "\x11\xEF\x8F",
+        'data' => $stream,
+        'name' => 'café',
+        'size' => 3,
+        'deleted_at' => null,
+    ]]);
+
+    $response = (new DatabaseQuery())->handle(new Request(['query' => 'SELECT * FROM files']));
+
+    expect($response)->isToolResult()
+        ->toolHasNoError()
+        ->toolJsonContentToMatchArray([[
+            'id' => '0x11ef8f',
+            'data' => '0x00ff10',
+            'name' => 'café',
+            'size' => 3,
+            'deleted_at' => null,
+        ]]);
+});
